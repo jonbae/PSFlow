@@ -7,6 +7,15 @@ export const rememberUserNode = (original, decoded) => {
 };
 export const originalUserNode = node => originals.get(node);
 
+// The child node behind a resizer's child record, and behind the position
+// change made from that record. See `rememberResizedChild`.
+const resizedChildren = new WeakMap();
+export const rememberResizedChild = (child, value) => {
+  resizedChildren.set(value, child);
+  return value;
+};
+export const resizedChildOf = value => resizedChildren.get(value);
+
 export const copyNodeRecord = record => {
   const copy = { ...record };
   const original = originals.get(record);

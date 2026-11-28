@@ -168,6 +168,7 @@ import System.Types.Node
   , NodeInternals
   , originalUserNode
   , rememberUserNode
+  , resizedChildOf
   )
 import System.Types.Opaque (opaque, unOpaque)
 import Unsafe.Coerce (unsafeCoerce)
@@ -1260,58 +1261,130 @@ nodeChangeIn c = case c.type of
 -- | The six-member node-change union. `type` carries the tag a consumer
 -- | switches on; every other field is present only on the members that have
 -- | it, which is what `Undefinable` says. Upstream builds each change with
--- | only the keys it sets, such as `{ id, type: 'select', selected }`, so the
--- | fields a member doesn't set are pruned rather than sent as `undefined`.
+-- | only the keys it sets, so the fields a member doesn't set are pruned
+-- | rather than sent as `undefined`.
+-- |
+-- | Upstream writes each change as an object literal where it makes it, so
+-- | `Object.keys` lists them in that literal's order. Each member below
+-- | writes its keys in the order upstream's producers write them:
+-- |
+-- | * `select`: `createSelectionChange`, `{ id, type, selected }`.
+-- | * `remove`: `elementToRemoveChange` and `getElementsDiffChanges`,
+-- |   `{ id, type }`.
+-- | * `add` and `replace`: `getElementsDiffChanges`, `{ item, type, index }`
+-- |   and `{ id, item, type }`.
+-- | * `position`: `updateNodePositions` writes `{ id, type, position,
+-- |   dragging }`, and `handleExpandParent` and the resizer write the first
+-- |   three. Upstream writes no `positionAbsolute`; it follows `position`.
+-- | * `dimensions`: `updateNodeInternals` writes `{ id, type, dimensions }`,
+-- |   `handleExpandParent` adds `setAttributes`, and the resizer adds
+-- |   `resizing` and then `setAttributes`, each ahead of `dimensions`.
+-- |
+-- | The one producer that writes another order is the resizer's child
+-- | change, which `resizedChildChangeOut` writes.
+-- |
+-- | An `add` or `replace` change's `item` is the consumer's own node, as
+-- | `getElementsDiffChanges` hands on the item it was given.
 nodeChangeOut :: NodeChange Foreign -> JsNodeChange
-nodeChangeOut = pruneUndefined <<< case _ of
-  NodeDimensionChange c -> emptyNodeChange
-    { type = "dimensions"
-    , id = toUndefinable (Just (unwrap c.id))
-    , dimensions = toUndefinable c.dimensions
-    , resizing = toUndefinable c.resizing
-    , setAttributes = toUndefinable (map setAttributesOut c.setAttributes)
+nodeChangeOut change = case change, toMaybe (resizedChildOf change) of
+  NodePositionChange c, Just child -> resizedChildChangeOut (unwrap c.id) (toUndefinable c.position) child
+  _, _ -> pruneUndefined (nodeChangeFields change)
+
+nodeChangeFields :: NodeChange Foreign -> JsNodeChange
+nodeChangeFields = case _ of
+  NodeDimensionChange c ->
+    { id: toUndefinable (Just (unwrap c.id))
+    , type: "dimensions"
+    , resizing: toUndefinable c.resizing
+    , setAttributes: toUndefinable (map setAttributesOut c.setAttributes)
+    , dimensions: toUndefinable c.dimensions
+    , position: undefined
+    , positionAbsolute: undefined
+    , dragging: undefined
+    , selected: undefined
+    , item: undefined
+    , index: undefined
     }
-  NodePositionChange c -> emptyNodeChange
-    { type = "position"
-    , id = toUndefinable (Just (unwrap c.id))
-    , position = toUndefinable c.position
-    , positionAbsolute = toUndefinable c.positionAbsolute
-    , dragging = toUndefinable c.dragging
+  NodePositionChange c ->
+    { id: toUndefinable (Just (unwrap c.id))
+    , type: "position"
+    , position: toUndefinable c.position
+    , positionAbsolute: toUndefinable c.positionAbsolute
+    , dragging: toUndefinable c.dragging
+    , resizing: undefined
+    , setAttributes: undefined
+    , dimensions: undefined
+    , selected: undefined
+    , item: undefined
+    , index: undefined
     }
-  NodeSelectionChange c -> emptyNodeChange
-    { type = "select"
-    , id = toUndefinable (Just (unwrap c.id))
-    , selected = toUndefinable (Just c.selected)
+  NodeSelectionChange c ->
+    { id: toUndefinable (Just (unwrap c.id))
+    , type: "select"
+    , selected: toUndefinable (Just c.selected)
+    , resizing: undefined
+    , setAttributes: undefined
+    , dimensions: undefined
+    , position: undefined
+    , positionAbsolute: undefined
+    , dragging: undefined
+    , item: undefined
+    , index: undefined
     }
-  NodeRemoveChange c -> emptyNodeChange
-    { type = "remove"
-    , id = toUndefinable (Just (unwrap c.id))
+  NodeRemoveChange c ->
+    { id: toUndefinable (Just (unwrap c.id))
+    , type: "remove"
+    , resizing: undefined
+    , setAttributes: undefined
+    , dimensions: undefined
+    , position: undefined
+    , positionAbsolute: undefined
+    , dragging: undefined
+    , selected: undefined
+    , item: undefined
+    , index: undefined
     }
-  NodeAddChange c -> emptyNodeChange
-    { type = "add"
-    , item = toUndefinable (Just (nodeOut c.item))
-    , index = toUndefinable (map Int.toNumber c.index)
+  NodeAddChange c ->
+    { item: toUndefinable (Just (nodeIdentityOut c.item))
+    , type: "add"
+    , index: toUndefinable (map Int.toNumber c.index)
+    , id: undefined
+    , resizing: undefined
+    , setAttributes: undefined
+    , dimensions: undefined
+    , position: undefined
+    , positionAbsolute: undefined
+    , dragging: undefined
+    , selected: undefined
     }
-  NodeReplaceChange c -> emptyNodeChange
-    { type = "replace"
-    , id = toUndefinable (Just (unwrap c.id))
-    , item = toUndefinable (Just (nodeOut c.item))
+  NodeReplaceChange c ->
+    { id: toUndefinable (Just (unwrap c.id))
+    , item: toUndefinable (Just (nodeIdentityOut c.item))
+    , type: "replace"
+    , resizing: undefined
+    , setAttributes: undefined
+    , dimensions: undefined
+    , position: undefined
+    , positionAbsolute: undefined
+    , dragging: undefined
+    , selected: undefined
+    , index: undefined
     }
 
-emptyNodeChange :: JsNodeChange
-emptyNodeChange =
-  { type: ""
-  , id: undefined
-  , dimensions: undefined
-  , resizing: undefined
-  , setAttributes: undefined
-  , position: undefined
-  , positionAbsolute: undefined
-  , dragging: undefined
-  , selected: undefined
-  , item: undefined
-  , index: undefined
-  }
+-- | Upstream's resizer hands each child's change on as `{ ...childChange,
+-- | type: 'position' }`, from a child record `{ id, position, extent:
+-- | child.extent }`. So the change carries `extent` after `position` and
+-- | ahead of `type`, and carries it when the child has none, as `undefined`.
+-- | That is the one key this change keeps unpruned. The child's `extent` is
+-- | the value on the consumer's own node, as upstream's internal node spreads
+-- | it from there.
+resizedChildChangeOut :: String -> Undefinable JsXYPosition -> NodeBase Foreign -> JsNodeChange
+resizedChildChangeOut id position child =
+  unsafeCoerce
+    ( unsafeSet "type" "position"
+        $ unsafeSet "extent" (nodeIdentityOut child).extent
+        $ pruneUndefined { id, position }
+    )
 
 -- | Upstream's `setAttributes` is `boolean | 'width' | 'height'`: `true` means
 -- | both dimensions, the strings mean one each. PureScript models it as a pair
@@ -1355,37 +1428,40 @@ edgeChangeIn c = case c.type of
     }
   other -> unknownChange "edge" other
 
--- | Pruned as `nodeChangeOut` is.
+-- | Pruned as `nodeChangeOut` is, and written in the order of upstream's
+-- | producers as it is: `{ id, type, selected }`, `{ id, type }`, `{ item,
+-- | type, index }` and `{ id, item, type }`. An `item` is the consumer's own
+-- | edge.
 edgeChangeOut :: EdgeChange Foreign -> JsEdgeChange
 edgeChangeOut = pruneUndefined <<< case _ of
-  EdgeSelectionChange c -> emptyEdgeChange
-    { type = "select"
-    , id = toUndefinable (Just c.id)
-    , selected = toUndefinable (Just c.selected)
+  EdgeSelectionChange c ->
+    { id: toUndefinable (Just c.id)
+    , type: "select"
+    , selected: toUndefinable (Just c.selected)
+    , item: undefined
+    , index: undefined
     }
-  EdgeRemoveChange c -> emptyEdgeChange
-    { type = "remove"
-    , id = toUndefinable (Just c.id)
+  EdgeRemoveChange c ->
+    { id: toUndefinable (Just c.id)
+    , type: "remove"
+    , selected: undefined
+    , item: undefined
+    , index: undefined
     }
-  EdgeAddChange c -> emptyEdgeChange
-    { type = "add"
-    , item = toUndefinable (Just (edgeOut c.item))
-    , index = toUndefinable (map Int.toNumber c.index)
+  EdgeAddChange c ->
+    { item: toUndefinable (Just (edgeIdentityOut c.item))
+    , type: "add"
+    , index: toUndefinable (map Int.toNumber c.index)
+    , id: undefined
+    , selected: undefined
     }
-  EdgeReplaceChange c -> emptyEdgeChange
-    { type = "replace"
-    , id = toUndefinable (Just c.id)
-    , item = toUndefinable (Just (edgeOut c.item))
+  EdgeReplaceChange c ->
+    { id: toUndefinable (Just c.id)
+    , item: toUndefinable (Just (edgeIdentityOut c.item))
+    , type: "replace"
+    , selected: undefined
+    , index: undefined
     }
-
-emptyEdgeChange :: JsEdgeChange
-emptyEdgeChange =
-  { type: ""
-  , id: undefined
-  , selected: undefined
-  , item: undefined
-  , index: undefined
-  }
 
 -- | `toMaybe` reads `undefined` as absent as well as `null`, which is what a
 -- | consumer hand-writing a connection gives — upstream's own `addEdge`

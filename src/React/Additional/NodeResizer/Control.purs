@@ -14,7 +14,8 @@ import System.Utils.Number as JsNumber
 
 import Data.Array (length) as Array
 import Data.Foldable (foldl, for_)
-import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Function.Uncurried (runFn2)
+import Data.Maybe (Maybe(..), fromMaybe, maybe)
 import Data.Newtype (class Newtype)
 import Data.Number as Number
 import System.Utils.Number (toString) as NumberFormat
@@ -40,6 +41,8 @@ import System.Types.Ids (NodeId(..), parentToNode)
 import System.Types.Node
   ( NodeChange(..)
   , ParentExpandChild
+  , rememberResizedChild
+  , resizedChildOf
   )
 import System.Utils.General (evaluateAbsolutePosition)
 import System.Utils.Store (handleExpandParent)
@@ -195,13 +198,19 @@ buildChanges store nid change childChanges resizeDirection = do
           ]
       _, _ -> []
 
+    -- Upstream spreads the child record into the change, so the change made
+    -- here keeps the child's node beside it, as the record does.
     childPositionChanges = map
-      ( \cc -> NodePositionChange
-          { id: cc.id
-          , position: Just cc.position
-          , positionAbsolute: Nothing
-          , dragging: Nothing
-          }
+      ( \cc ->
+          let
+            change = NodePositionChange
+              { id: cc.id
+              , position: Just cc.position
+              , positionAbsolute: Nothing
+              , dragging: Nothing
+              }
+          in
+            maybe change (\child -> runFn2 rememberResizedChild child change) (toMaybe (resizedChildOf cc))
       )
       childChanges
 

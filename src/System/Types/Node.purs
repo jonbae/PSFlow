@@ -8,6 +8,8 @@ module System.Types.Node
   , rememberDraggedNode
   , copyNodeRecord
   , rememberNodeUpdate
+  , rememberResizedChild
+  , resizedChildOf
   , userNodeIdentity
   , NodeHandleBounds
   , NodeBounds
@@ -128,6 +130,17 @@ type NodeInternals nodeData =
 
 foreign import rememberUserNode :: forall n. Fn2 Foreign (NodeBase n) (NodeBase n)
 foreign import originalUserNode :: forall n. NodeBase n -> Nullable Foreign
+
+-- | Upstream's resizer collects each child of the node it resizes as
+-- | `{ id, position, extent: child.extent }`, where `child` is the child's
+-- | internal node, and hands its change on as `{ ...childChange, type:
+-- | 'position' }`. So that change carries the child's `extent` key, set or
+-- | not, between `position` and `type`. `rememberResizedChild child value`
+-- | keeps the child's node beside the record ps-flow collects, and then
+-- | beside the change made from it, so the change crosses to JavaScript with
+-- | that key. `resizedChildOf` reads it back.
+foreign import rememberResizedChild :: forall n a. Fn2 (NodeBase n) a a
+foreign import resizedChildOf :: forall n a. a -> Nullable (NodeBase n)
 
 -- | Shallow-copy a node (or its measurement), retaining a shallow copy of
 -- | its consumer object when the record came from the JS boundary.
