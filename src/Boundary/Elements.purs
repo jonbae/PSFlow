@@ -1170,26 +1170,28 @@ defaultEdgeOptionsOut o = case originalOf o of
 -- Node props, and the node-type map that delivers them
 -- ────────────────────────────────────────────────────────────────────────
 
+-- | In the order `<NodeWrapper />` writes its attributes, with `width` and
+-- | `height` last, where it spreads the node's dimensions.
 nodePropsOut :: NodeProps Foreign -> JsNodeProps
 nodePropsOut p =
   { id: p.id
   , data: p.data
-  , width: p.width
-  , height: p.height
-  , sourcePosition: toUndefinable (map positionOut p.sourcePosition)
-  , targetPosition: toUndefinable (map positionOut p.targetPosition)
-  , dragHandle: toUndefinable p.dragHandle
-  , parentId: toUndefinable p.parentId
   , type: p.type
-  , dragging: p.dragging
-  , zIndex: p.zIndex
-  , selectable: p.selectable
-  , deletable: p.deletable
-  , selected: p.selected
-  , draggable: p.draggable
-  , isConnectable: p.isConnectable
   , positionAbsoluteX: p.positionAbsoluteX
   , positionAbsoluteY: p.positionAbsoluteY
+  , selected: p.selected
+  , selectable: p.selectable
+  , draggable: p.draggable
+  , deletable: p.deletable
+  , isConnectable: p.isConnectable
+  , sourcePosition: toUndefinable (map positionOut p.sourcePosition)
+  , targetPosition: toUndefinable (map positionOut p.targetPosition)
+  , dragging: p.dragging
+  , dragHandle: toUndefinable p.dragHandle
+  , zIndex: p.zIndex
+  , parentId: toUndefinable p.parentId
+  , width: p.width
+  , height: p.height
   }
 
 -- | `nodeTypes` is the one prop whose *values* are consumer code that PSFlow

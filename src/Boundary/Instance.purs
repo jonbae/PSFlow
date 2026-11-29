@@ -295,16 +295,15 @@ type JsReactFlowInstance =
 -- | compile error, and a member whose shape is wrong is one too. Only the
 -- | four options bags and the two narrowings are lifted out, because each has
 -- | more than one caller.
+-- |
+-- | The members are in upstream's order: `useReactFlow` builds its instance as
+-- | `{ ...generalHelper, ...viewportHelper, viewportInitialized }`, and
+-- | `Object.keys` lists them as those objects write them.
 instanceOut :: ReactFlowInstance Foreign Foreign -> JsReactFlowInstance
 instanceOut i =
   -- Upstream's `nodes.map((n) => ({ ...n }))`: a copy of each node the
   -- consumer gave, custom keys and all.
   { getNodes: copiesOut nodeIdentityOut <$> i.getNodes
-
-  , setNodes: setStateOut nodeIn nodeIdentityOut i.setNodes
-
-  -- `Node | Node[]`. ps-flow takes the array, which is the wider form.
-  , addNodes: mkEffectFn1 \payload -> i.addNodes (map jsNode (oneOrMany payload))
 
   -- Upstream's `internals.userNode`: the consumer's own node, not a copy.
   , getNode: mkEffectFn1 \id -> toUndefinable <<< map nodeIdentityOut <$> i.getNode id
@@ -314,12 +313,17 @@ instanceOut i =
 
   , getEdges: copiesOut edgeIdentityOut <$> i.getEdges
 
-  , setEdges: setStateOut edgeIn edgeIdentityOut i.setEdges
-
-  , addEdges: mkEffectFn1 \payload -> i.addEdges (map jsEdge (oneOrMany payload))
-
   -- Upstream's `edgeLookup.get(id)`: the consumer's own edge.
   , getEdge: mkEffectFn1 \id -> toUndefinable <<< map edgeIdentityOut <$> i.getEdge id
+
+  , setNodes: setStateOut nodeIn nodeIdentityOut i.setNodes
+
+  , setEdges: setStateOut edgeIn edgeIdentityOut i.setEdges
+
+  -- `Node | Node[]`. ps-flow takes the array, which is the wider form.
+  , addNodes: mkEffectFn1 \payload -> i.addNodes (map jsNode (oneOrMany payload))
+
+  , addEdges: mkEffectFn1 \payload -> i.addEdges (map jsEdge (oneOrMany payload))
 
   , toObject: do
       o <- i.toObject

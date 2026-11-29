@@ -537,30 +537,31 @@ type JsEdgeProps =
   , interactionWidth :: Undefinable Number
   }
 
+-- | In the order `<EdgeWrapper />` writes its attributes.
 edgePropsOut :: EdgeProps Foreign -> JsEdgeProps
 edgePropsOut p =
   { id: p.id
-  , type: toUndefinable p.type
-  , animated: toUndefinable p.animated
-  , data: toUndefinable p.data
-  , style: toUndefinable (map fromCssStyle p.style)
-  , selected: toUndefinable p.selected
   , source: p.source
   , target: p.target
+  , type: toUndefinable p.type
+  , selected: toUndefinable p.selected
+  , animated: toUndefinable p.animated
   , selectable: toUndefinable p.selectable
   , deletable: toUndefinable p.deletable
-  , sourceX: p.sourceX
-  , sourceY: p.sourceY
-  , targetX: p.targetX
-  , targetY: p.targetY
-  , sourcePosition: positionOut p.sourcePosition
-  , targetPosition: positionOut p.targetPosition
   , label: toUndefinable p.label
   , labelStyle: toUndefinable (map fromCssStyle p.labelStyle)
   , labelShowBg: toUndefinable p.labelShowBg
   , labelBgStyle: toUndefinable (map fromCssStyle p.labelBgStyle)
   , labelBgPadding: toUndefinable (map labelBgPaddingOut p.labelBgPadding)
   , labelBgBorderRadius: toUndefinable p.labelBgBorderRadius
+  , sourceX: p.sourceX
+  , sourceY: p.sourceY
+  , targetX: p.targetX
+  , targetY: p.targetY
+  , sourcePosition: positionOut p.sourcePosition
+  , targetPosition: positionOut p.targetPosition
+  , data: toUndefinable p.data
+  , style: toUndefinable (map fromCssStyle p.style)
   , sourceHandleId: toUndefinable p.sourceHandleId
   , targetHandleId: toUndefinable p.targetHandleId
   , markerStart: toUndefinable p.markerStart
@@ -620,10 +621,11 @@ type JsConnectionLineComponentProps =
   , pointer :: JsXYPosition
   }
 
+-- | In the order `<ConnectionLine />` writes its attributes.
 connectionLinePropsOut :: ConnectionLineComponentProps Foreign -> JsConnectionLineComponentProps
 connectionLinePropsOut p =
-  { connectionLineStyle: toUndefinable (map fromCssStyle p.connectionLineStyle)
-  , connectionLineType: connectionLineTypeOut p.connectionLineType
+  { connectionLineType: connectionLineTypeOut p.connectionLineType
+  , connectionLineStyle: toUndefinable (map fromCssStyle p.connectionLineStyle)
   , fromNode: internalNodeOut p.fromNode
   , fromHandle: handleOut p.fromHandle
   , fromX: p.fromX
