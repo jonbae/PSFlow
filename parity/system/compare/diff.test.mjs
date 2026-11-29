@@ -96,3 +96,29 @@ test("path segments carrying a slash survive rendering", () => {
   const differences = diffValues({ "a/b": 1 }, { "a/b": 2 }, ["api", "queries"]);
   assert.equal(formatPath(differences[0].path), "api/queries/a~1b");
 });
+
+test("an object whose keys come in another order is one order difference at the object", () => {
+  const left = { id: "a", type: "select", selected: true };
+  const right = { type: "select", id: "a", selected: true };
+  const differences = diffValues({ args: [left] }, { args: [right] }, ["callbacks", 0]);
+
+  assert.deepEqual(
+    differences.map((d) => [formatPath(d.path), d.kind, d.left, d.right]),
+    [["callbacks/0/args/0", "order", ["id", "type", "selected"], ["type", "id", "selected"]]]
+  );
+});
+
+test("key order is judged over the keys both sides have", () => {
+  const differences = diffValues({ a: 1, b: 2, c: 3 }, { a: 1, c: 3 }, ["api"]);
+  assert.deepEqual(
+    differences.map((d) => [formatPath(d.path), d.kind]),
+    [["api/b", "left-only"]]
+  );
+});
+
+test("the dom section still compares an element's attributes as a set", () => {
+  const left = { tag: "div", attrs: { class: "a", "data-id": "1" }, children: [] };
+  const right = { tag: "div", attrs: { "data-id": "1", class: "a" }, children: [] };
+  assert.deepEqual(diffValues(left, right, ["dom", "root"]), []);
+  assert.equal(diffValues(left, right, ["props"]).length, 1);
+});
