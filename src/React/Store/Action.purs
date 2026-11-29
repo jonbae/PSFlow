@@ -151,6 +151,11 @@ data Effect_ n e
   -- the lookups as they are then.
   | RunReplaceNodeSelection (Set NodeId)
   | RunReplaceEdgeSelection (Set String)
+  -- The second statement of `unselectNodesAndEdges` or
+  -- `resetSelectedElements`: TS works out the edge changes before its first
+  -- statement, and triggers them once the node changes' `set` and
+  -- `onNodesChange` are done, applying them to the edges as they are then.
+  | RunTriggerEdgeChanges (Array (EdgeChange e))
   -- TS `if (debug) console.log('React Flow: trigger node changes', changes)`,
   -- and its edge counterpart. The reducer emits them when the state it
   -- reduced has `debug` set, which is when upstream's `get()` reads it.

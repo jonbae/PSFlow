@@ -644,12 +644,8 @@ reduceUnselectNodesAndEdges setup state params =
       state
 
     afterNodes = reduceTriggerNodeChanges setup s1 nodeChanges
-    afterEdges = reduceTriggerEdgeChanges afterNodes.state edgeChanges
   in
-    { state: afterEdges.state
-    , effects: afterNodes.effects <> afterEdges.effects
-    , writes: afterNodes.writes <> afterEdges.writes
-    }
+    afterNodes { effects = afterNodes.effects <> triggerEdgeChangesAfter edgeChanges }
 
 -- SetNodeExtent ---------------------------------------------------------
 
@@ -737,9 +733,13 @@ reduceResetSelectedElements setup state
           state.edges
 
         afterNodes = reduceTriggerNodeChanges setup state nodeChanges
-        afterEdges = reduceTriggerEdgeChanges afterNodes.state edgeChanges
       in
-        { state: afterEdges.state
-        , effects: afterNodes.effects <> afterEdges.effects
-        , writes: afterNodes.writes <> afterEdges.writes
-        }
+        afterNodes { effects = afterNodes.effects <> triggerEdgeChangesAfter edgeChanges }
+
+-- | The second statement of `unselectNodesAndEdges` and
+-- | `resetSelectedElements`, `triggerEdgeChanges(edgeChanges)`. TS runs it
+-- | after the first statement's `set` and `onNodesChange`, so an uncontrolled
+-- | flow notifies once for each, and `onNodesChange` reads the edges as they
+-- | were. An empty list does nothing in TS, so it isn't dispatched.
+triggerEdgeChangesAfter :: forall n e. Array (EdgeChange e) -> Array (Effect_ n e)
+triggerEdgeChangesAfter changes = if Array.null changes then [] else [ RunTriggerEdgeChanges changes ]
