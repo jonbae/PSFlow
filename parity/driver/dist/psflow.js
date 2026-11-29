@@ -29762,7 +29762,7 @@ var setAttributesOut = function(m) {
     return false;
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1417, column 22 - line 1421, column 37): " + [m.width.constructor.name, m.height.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1419, column 22 - line 1423, column 37): " + [m.width.constructor.name, m.height.constructor.name]);
 };
 var setAttributesIn = function(raw) {
   var v = asBoolean(raw);
@@ -29792,7 +29792,7 @@ var setAttributesIn = function(raw) {
     return unsafeThrow("ps-flow: a dimension change's `setAttributes` must be a boolean, " + ('"width" or "height", got ' + (typeName(raw) + ".")));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1424, column 23 - line 1434, column 17): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1426, column 23 - line 1436, column 17): " + [v.constructor.name]);
 };
 var requiredMember = function(tag) {
   return function(member13) {
@@ -29842,22 +29842,22 @@ var nodePropsOut = function(p) {
   return {
     id: p.id,
     data: p.data,
-    width: p.width,
-    height: p.height,
+    type: p.type,
+    positionAbsoluteX: p.positionAbsoluteX,
+    positionAbsoluteY: p.positionAbsoluteY,
+    selected: p.selected,
+    selectable: p.selectable,
+    draggable: p.draggable,
+    deletable: p.deletable,
+    isConnectable: p.isConnectable,
     sourcePosition: toUndefinable(map9(positionOut)(p.sourcePosition)),
     targetPosition: toUndefinable(map9(positionOut)(p.targetPosition)),
-    dragHandle: toUndefinable(p.dragHandle),
-    parentId: toUndefinable(p.parentId),
-    type: p.type,
     dragging: p.dragging,
+    dragHandle: toUndefinable(p.dragHandle),
     zIndex: p.zIndex,
-    selectable: p.selectable,
-    deletable: p.deletable,
-    selected: p.selected,
-    draggable: p.draggable,
-    isConnectable: p.isConnectable,
-    positionAbsoluteX: p.positionAbsoluteX,
-    positionAbsoluteY: p.positionAbsoluteY
+    parentId: toUndefinable(p.parentId),
+    width: p.width,
+    height: p.height
   };
 };
 var wrapNodeComponent = function(userComponent) {
@@ -30299,7 +30299,7 @@ var edgeChangeOut = function($158) {
       };
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 1459, column 36 - line 1487, column 6): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Elements (line 1461, column 36 - line 1489, column 6): " + [v.constructor.name]);
   }($158));
 };
 var edgeAriaLabelIn = function(u) {
@@ -30520,7 +30520,7 @@ var nodeChangeFields = function(v) {
     };
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1317, column 20 - line 1395, column 6): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1319, column 20 - line 1397, column 6): " + [v.constructor.name]);
 };
 var resizedChildChangeOut = function(id3) {
   return function(position3) {
@@ -30658,7 +30658,7 @@ var connectionParamsOut = function(c) {
     return spreadUnder(defaultEdgeOptionsOut(v.value0), connectionOut(c));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1517, column 25 - line 1522, column 24): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1519, column 25 - line 1524, column 24): " + [v.constructor.name]);
 };
 var connectionIn = function(c) {
   return {
@@ -32258,7 +32258,7 @@ var resolveUpdate = function(update2) {
       return update2;
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Instance (line 527, column 32 - line 529, column 20): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Instance (line 531, column 32 - line 533, column 20): " + [v.constructor.name]);
   };
 };
 var replaceWanted = function(options2) {
@@ -32420,7 +32420,7 @@ var copiesOut = function(out) {
       })(items);
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Instance (line 666, column 1 - line 666, column 59): " + [out.constructor.name, items.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Instance (line 670, column 1 - line 670, column 59): " + [out.constructor.name, items.constructor.name]);
   };
 };
 var badArgument = function(field2) {
@@ -32441,7 +32441,7 @@ var elementRef = function(field2) {
       return badArgument(field2)("elements carrying an `id`")(typeName(raw));
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Instance (line 468, column 24 - line 470, column 74): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Instance (line 472, column 24 - line 474, column 74): " + [v.constructor.name]);
   };
 };
 var nodeOrIdOrRect = function(field2) {
@@ -32464,10 +32464,10 @@ var nodeOrIdOrRect = function(field2) {
         return badArgument(field2)("a node, `{ id }` or a rect ({ x, y, width, height })")(typeName(raw));
       }
       ;
-      throw new Error("Failed pattern match at Boundary.Instance (line 446, column 17 - line 451, column 25): " + [v.constructor.name]);
+      throw new Error("Failed pattern match at Boundary.Instance (line 450, column 17 - line 455, column 25): " + [v.constructor.name]);
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Instance (line 442, column 1 - line 442, column 62): " + [field2.constructor.name, raw.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Instance (line 446, column 1 - line 446, column 62): " + [field2.constructor.name, raw.constructor.name]);
   };
 };
 var nodeRefForBounds = function(field2) {
@@ -32492,16 +32492,12 @@ var nodeRefForBounds = function(field2) {
       ;
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Instance (line 456, column 30 - line 462, column 81): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Instance (line 460, column 30 - line 466, column 81): " + [v.constructor.name]);
   };
 };
 var instanceOut = function(i) {
   return {
     getNodes: map23(copiesOut(nodeIdentityOut))(i.getNodes),
-    setNodes: setStateOut(nodeIn)(nodeIdentityOut)(i.setNodes),
-    addNodes: function(payload) {
-      return i.addNodes(map15(jsNode)(oneOrMany(payload)))();
-    },
     getNode: function(id3) {
       return map23(function() {
         var $53 = map14(nodeIdentityOut);
@@ -32519,10 +32515,6 @@ var instanceOut = function(i) {
       }())(i.getInternalNode(id3))();
     },
     getEdges: map23(copiesOut(edgeIdentityOut))(i.getEdges),
-    setEdges: setStateOut(edgeIn)(edgeIdentityOut)(i.setEdges),
-    addEdges: function(payload) {
-      return i.addEdges(map15(jsEdge)(oneOrMany(payload)))();
-    },
     getEdge: function(id3) {
       return map23(function() {
         var $57 = map14(edgeIdentityOut);
@@ -32530,6 +32522,14 @@ var instanceOut = function(i) {
           return toUndefinable($57($58));
         };
       }())(i.getEdge(id3))();
+    },
+    setNodes: setStateOut(nodeIn)(nodeIdentityOut)(i.setNodes),
+    setEdges: setStateOut(edgeIn)(edgeIdentityOut)(i.setEdges),
+    addNodes: function(payload) {
+      return i.addNodes(map15(jsNode)(oneOrMany(payload)))();
+    },
+    addEdges: function(payload) {
+      return i.addEdges(map15(jsEdge)(oneOrMany(payload)))();
     },
     toObject: function __do5() {
       var o = i.toObject();
@@ -45599,27 +45599,27 @@ var pathOptionsOut = function($102) {
 var edgePropsOut = function(p) {
   return {
     id: p.id,
-    type: toUndefinable(p.type),
-    animated: toUndefinable(p.animated),
-    data: toUndefinable(p.data),
-    style: toUndefinable(map38(fromCssStyle)(p.style)),
-    selected: toUndefinable(p.selected),
     source: p.source,
     target: p.target,
+    type: toUndefinable(p.type),
+    selected: toUndefinable(p.selected),
+    animated: toUndefinable(p.animated),
     selectable: toUndefinable(p.selectable),
     deletable: toUndefinable(p.deletable),
-    sourceX: p.sourceX,
-    sourceY: p.sourceY,
-    targetX: p.targetX,
-    targetY: p.targetY,
-    sourcePosition: positionOut(p.sourcePosition),
-    targetPosition: positionOut(p.targetPosition),
     label: toUndefinable(p.label),
     labelStyle: toUndefinable(map38(fromCssStyle)(p.labelStyle)),
     labelShowBg: toUndefinable(p.labelShowBg),
     labelBgStyle: toUndefinable(map38(fromCssStyle)(p.labelBgStyle)),
     labelBgPadding: toUndefinable(map38(labelBgPaddingOut)(p.labelBgPadding)),
     labelBgBorderRadius: toUndefinable(p.labelBgBorderRadius),
+    sourceX: p.sourceX,
+    sourceY: p.sourceY,
+    targetX: p.targetX,
+    targetY: p.targetY,
+    sourcePosition: positionOut(p.sourcePosition),
+    targetPosition: positionOut(p.targetPosition),
+    data: toUndefinable(p.data),
+    style: toUndefinable(map38(fromCssStyle)(p.style)),
     sourceHandleId: toUndefinable(p.sourceHandleId),
     targetHandleId: toUndefinable(p.targetHandleId),
     markerStart: toUndefinable(p.markerStart),
@@ -45688,13 +45688,13 @@ var connectionStatusOut = function(v) {
     return "invalid";
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Edges (line 650, column 23 - line 652, column 33): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Edges (line 652, column 23 - line 654, column 33): " + [v.constructor.name]);
 };
 var connectionLinePropsOut = function(p) {
   var orNull = maybe(nullUndefinable)(defined);
   return {
-    connectionLineStyle: toUndefinable(map38(fromCssStyle)(p.connectionLineStyle)),
     connectionLineType: connectionLineTypeOut(p.connectionLineType),
+    connectionLineStyle: toUndefinable(map38(fromCssStyle)(p.connectionLineStyle)),
     fromNode: internalNodeOut(p.fromNode),
     fromHandle: handleOut(p.fromHandle),
     fromX: p.fromX,
