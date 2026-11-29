@@ -94,19 +94,10 @@ const mounts = [
   ['inside ReactFlowProvider', { provider: true }],
 ];
 
-// Upstream's uncontrolled `unselectNodesAndEdges` notifies once for its node
-// changes and again for its edge changes, where ps-flow's notifies once for
-// both. That difference is not the log's, so this case compares the logs and
-// the callbacks without the listener.
-const withoutListener = (calls) => calls.filter(([name]) => name !== 'listener');
-const comparedAs = (mode, name) =>
-  mode === 'uncontrolled' && name === 'unselectNodesAndEdges' ? withoutListener : (calls) => calls;
-
 for (const [mode, options] of mounts) {
   for (const [name, step] of steps) {
     test(`${mode}: ${name} logs as upstream's does`, () => {
-      const compared = comparedAs(mode, name);
-      const { up, ps } = both((library) => compared(observed(library, options, step)));
+      const { up, ps } = both((library) => observed(library, options, step));
       assert.deepEqual(ps, up);
     });
   }

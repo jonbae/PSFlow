@@ -195,6 +195,7 @@ createStoreWith changeLog opts = do
         logChanges "React Flow: trigger edge changes" (changeLog.edgeChanges (unsafeToForeign changes))
       RunReplaceNodeSelection ids -> dispatch_ (ReplaceNodeSelection ids)
       RunReplaceEdgeSelection ids -> dispatch_ (ReplaceEdgeSelection ids)
+      RunTriggerEdgeChanges changes -> dispatch_ (TriggerEdgeChanges changes)
       RunNodesChangeMiddleware changes -> do
         s <- readState
         filtered <- runNodesChangeMiddleware s.onNodesChangeMiddlewareMap changes

@@ -203,14 +203,14 @@ buildChanges store nid change childChanges resizeDirection = do
     childPositionChanges = map
       ( \cc ->
           let
-            change = NodePositionChange
+            childChange = NodePositionChange
               { id: cc.id
               , position: Just cc.position
               , positionAbsolute: Nothing
               , dragging: Nothing
               }
           in
-            maybe change (\child -> runFn2 rememberResizedChild child change) (toMaybe (resizedChildOf cc))
+            maybe childChange (\child -> runFn2 rememberResizedChild child childChange) (toMaybe (resizedChildOf cc))
       )
       childChanges
 
