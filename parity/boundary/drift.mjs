@@ -649,8 +649,9 @@ function pairInput(pair) {
 // discriminated union upstream declares — one record whose members are present
 // only on the variants that have them. So there is no set equality to check;
 // there are three separate claims, and the first is the one that matters,
-// because `nodeChangeOut` builds each variant by record *update* on a
-// prototype and would drop a new field with no complaint from the compiler.
+// because `nodeChangeOut` writes out each variant's fields by hand, in
+// upstream's key order, and would drop a field a variant gains with no
+// complaint from the compiler.
 
 const unions = [
   {

@@ -22,7 +22,7 @@ import System.FFI.D3Drag (D3DragEvent, applyDrag, dragBehavior, dragSourceEvent,
 import System.FFI.D3Selection (d3Select, d3SelectionOnNull)
 import System.Types.Geometry (CoordinateExtent(..), NodeOrigin(..), mkSnapGrid)
 import System.Types.Ids (parentToNode)
-import System.Types.Node (InternalNodeBase, NodeExtent(..))
+import System.Types.Node (InternalNodeBase, NodeExtent(..), rememberResizedChild)
 import System.Utils.Dom (DOMRect, PointerPosition, elementBoundingRect, getPointerPosition)
 import System.Utils.Number (min, max)
 import System.XYResizer.Types (ControlLinePosition(..), ControlPosition(..), CornerPosition(..), OnResize, OnResizeEnd, OnResizeStart, RequiredXYResizerChange, ResizeBoundaries, ResizeControlDirection(..), ResizeControlVariant(..), ResizeDragEvent(..), ResizeParams, ResizeParamsWithDirection, ResizerStoreItems, ShouldResize, XYResizerChange, XYResizerChildChange, XYResizerInstance, XYResizerParams, XYResizerUpdateParams, xyResizerHandlePositions, xyResizerLinePositions) as Types
@@ -140,7 +140,9 @@ onStart params state upd event = do
     Ref.write Nothing state.childExtent
     for_ store.nodeOrder \childId -> for_ (Lookup.get childId store.nodeLookup) \child ->
       when (map parentToNode child.parentId == Just params.nodeId) do
-        Ref.modify_ (_ <> [ { id: childId, position: { x: child.position.x, y: child.position.y }, extent: child.extent } ]) state.childNodes
+        let
+          record = { id: childId, position: { x: child.position.x, y: child.position.y }, extent: child.extent }
+        Ref.modify_ (_ <> [ runFn2 rememberResizedChild child.internals.userNode record ]) state.childNodes
         when (child.extent == Just ParentExtent || child.expandParent == Just true) do
           let
             NodeOrigin childOrigin = fromMaybe store.nodeOrigin child.origin

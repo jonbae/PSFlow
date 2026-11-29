@@ -28207,6 +28207,12 @@ var rememberUserNode = (original, decoded) => {
   return decoded;
 };
 var originalUserNode = (node2) => originals2.get(node2);
+var resizedChildren = /* @__PURE__ */ new WeakMap();
+var rememberResizedChild = (child, value12) => {
+  resizedChildren.set(value12, child);
+  return value12;
+};
+var resizedChildOf = (value12) => resizedChildren.get(value12);
 var copyNodeRecord = (record2) => {
   const copy = { ...record2 };
   const original = originals2.get(record2);
@@ -29744,7 +29750,7 @@ var setAttributesOut = function(m) {
     return false;
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1321, column 22 - line 1325, column 37): " + [m.width.constructor.name, m.height.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1394, column 22 - line 1398, column 37): " + [m.width.constructor.name, m.height.constructor.name]);
 };
 var setAttributesIn = function(raw) {
   var v = asBoolean(raw);
@@ -29774,16 +29780,16 @@ var setAttributesIn = function(raw) {
     return unsafeThrow("ps-flow: a dimension change's `setAttributes` must be a boolean, " + ('"width" or "height", got ' + (typeName(raw) + ".")));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1328, column 23 - line 1338, column 17): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1401, column 23 - line 1411, column 17): " + [v.constructor.name]);
 };
 var requiredMember = function(tag) {
   return function(member13) {
     var $$throw = function(v) {
       return unsafeThrow("ps-flow: a `" + (tag + ("` change must carry `" + (member13 + "`."))));
     };
-    var $152 = fromMaybe$prime($$throw);
-    return function($153) {
-      return $152(fromUndefinable($153));
+    var $148 = fromMaybe$prime($$throw);
+    return function($149) {
+      return $148(fromUndefinable($149));
     };
   };
 };
@@ -29798,7 +29804,7 @@ var readKey = function(field2) {
       return unsafeThrow("ps-flow: every entry of `" + (field2 + ("` must be a string, got " + (typeName(raw) + "."))));
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 509, column 21 - line 515, column 15): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Elements (line 510, column 21 - line 516, column 15): " + [v.constructor.name]);
   };
 };
 var pairError = function(field2) {
@@ -29852,8 +29858,8 @@ var nodeTypesIn = function(types) {
     return function(c) {
       return wrapNodeComponent(c);
     };
-  })(filter3(function($154) {
-    return truthy2(unsafeToForeign($154));
+  })(filter3(function($150) {
+    return truthy2(unsafeToForeign($150));
   })(types));
 };
 var nodeOriginOut = function(o) {
@@ -29931,10 +29937,10 @@ var keyCodeValueIn = function(field2) {
         return unsafeThrow("ps-flow: `" + (field2 + ("` must be a string or an array of strings, got " + (typeName(raw) + "."))));
       }
       ;
-      throw new Error("Failed pattern match at Boundary.Elements (line 500, column 16 - line 506, column 19): " + [v1.constructor.name]);
+      throw new Error("Failed pattern match at Boundary.Elements (line 501, column 16 - line 507, column 19): " + [v1.constructor.name]);
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 498, column 3 - line 506, column 19): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Elements (line 499, column 3 - line 507, column 19): " + [v.constructor.name]);
   };
 };
 var keyCodeIn = function(v) {
@@ -29959,7 +29965,7 @@ var handleIdOut = function(v) {
     return defined(v.value0);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 786, column 15 - line 789, column 29): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 787, column 15 - line 790, column 29): " + [v.constructor.name]);
 };
 var handleOut = function(h) {
   return {
@@ -29993,7 +29999,7 @@ var handleIdIn = function(u) {
     return maybe(HandleIdUnset.value)(HandleIdSet.create)(fromUndefinable(u));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 780, column 1 - line 780, column 50): " + [u.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 781, column 1 - line 781, column 50): " + [u.constructor.name]);
 };
 var handleIn = function(field2) {
   return function(h) {
@@ -30022,58 +30028,38 @@ var nodeHandleIn = function(h) {
 };
 var handleBoundsOut = function(b) {
   return {
-    source: toNullable(map9(map12(function($155) {
-      return handleOut(unSourceHandle($155));
+    source: toNullable(map9(map12(function($151) {
+      return handleOut(unSourceHandle($151));
     }))(b.source)),
-    target: toNullable(map9(map12(function($156) {
-      return handleOut(unTargetHandle($156));
+    target: toNullable(map9(map12(function($152) {
+      return handleOut(unTargetHandle($152));
     }))(b.target))
   };
 };
 var handleBoundsIn = function(b) {
   return {
     source: map9(map12(function() {
-      var $157 = handleIn("internals.handleBounds.source");
-      return function($158) {
-        return SourceHandle($157($158));
+      var $153 = handleIn("internals.handleBounds.source");
+      return function($154) {
+        return SourceHandle($153($154));
       };
     }()))(toMaybe(b.source)),
     target: map9(map12(function() {
-      var $159 = handleIn("internals.handleBounds.target");
-      return function($160) {
-        return TargetHandle($159($160));
+      var $155 = handleIn("internals.handleBounds.target");
+      return function($156) {
+        return TargetHandle($155($156));
       };
     }()))(toMaybe(b.target))
   };
 };
 var fromCssStyle = unsafeCoerce2;
 var fromCssObject = unsafeCoerce2;
-var emptyNodeChange = {
-  type: "",
-  id: undefined2,
-  dimensions: undefined2,
-  resizing: undefined2,
-  setAttributes: undefined2,
-  position: undefined2,
-  positionAbsolute: undefined2,
-  dragging: undefined2,
-  selected: undefined2,
-  item: undefined2,
-  index: undefined2
-};
 var emptyMeasured = /* @__PURE__ */ function() {
   return {
     width: Nothing.value,
     height: Nothing.value
   };
 }();
-var emptyEdgeChange = {
-  type: "",
-  id: undefined2,
-  selected: undefined2,
-  item: undefined2,
-  index: undefined2
-};
 var edgeReconnectableOut = function(v) {
   if (v instanceof ReconnectableFlag) {
     return unsafeToForeign(v.value0);
@@ -30083,7 +30069,7 @@ var edgeReconnectableOut = function(v) {
     return unsafeToForeign(handleTypeOut(v.value0));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 942, column 24 - line 944, column 62): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 943, column 24 - line 945, column 62): " + [v.constructor.name]);
 };
 var edgeReconnectableIn = function(field2) {
   return function(raw) {
@@ -30102,10 +30088,10 @@ var edgeReconnectableIn = function(field2) {
         return unsafeThrow("ps-flow: `" + (field2 + ('` must be a boolean, "source" or "target", got ' + (typeName(raw) + "."))));
       }
       ;
-      throw new Error("Failed pattern match at Boundary.Elements (line 933, column 14 - line 939, column 17): " + [v1.constructor.name]);
+      throw new Error("Failed pattern match at Boundary.Elements (line 934, column 14 - line 940, column 17): " + [v1.constructor.name]);
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 931, column 33 - line 939, column 17): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Elements (line 932, column 33 - line 940, column 17): " + [v.constructor.name]);
   };
 };
 var edgePathOptionsOut = function(o) {
@@ -30123,7 +30109,7 @@ var edgePathOptionsOut = function(o) {
     });
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 967, column 24 - line 974, column 6): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 968, column 24 - line 975, column 6): " + [v.constructor.name]);
 };
 var edgePathOptionsIn = /* @__PURE__ */ remembering(function(o) {
   return {
@@ -30153,7 +30139,7 @@ var markerOut = function(v) {
     return edgeMarkerOut(v.value0);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1000, column 13 - line 1002, column 51): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1001, column 13 - line 1003, column 51): " + [v.constructor.name]);
 };
 var edgeMarkerIn = function(field2) {
   return function(m) {
@@ -30179,7 +30165,7 @@ var markerIn = function(field2) {
       return new CustomMarker(edgeMarkerIn(field2)(raw));
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 995, column 22 - line 997, column 66): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Elements (line 996, column 22 - line 998, column 66): " + [v.constructor.name]);
   };
 };
 var edgeAriaLabelOut = function(v) {
@@ -30195,7 +30181,7 @@ var edgeAriaLabelOut = function(v) {
     return defined(v.value0.value0);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 987, column 20 - line 990, column 34): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 988, column 20 - line 991, column 34): " + [v.constructor.name]);
 };
 var edgeOut = function(e) {
   return pruneUndefined({
@@ -30231,51 +30217,6 @@ var edgeOut = function(e) {
     pathOptions: toUndefinable(map9(edgePathOptionsOut)(e.pathOptions))
   });
 };
-var edgeChangeOut = function($161) {
-  return pruneUndefined(function(v) {
-    if (v instanceof EdgeSelectionChange) {
-      return {
-        index: emptyEdgeChange.index,
-        item: emptyEdgeChange.item,
-        type: "select",
-        id: toUndefinable(new Just(v.value0.id)),
-        selected: toUndefinable(new Just(v.value0.selected))
-      };
-    }
-    ;
-    if (v instanceof EdgeRemoveChange) {
-      return {
-        index: emptyEdgeChange.index,
-        item: emptyEdgeChange.item,
-        selected: emptyEdgeChange.selected,
-        type: "remove",
-        id: toUndefinable(new Just(v.value0.id))
-      };
-    }
-    ;
-    if (v instanceof EdgeAddChange) {
-      return {
-        id: emptyEdgeChange.id,
-        selected: emptyEdgeChange.selected,
-        type: "add",
-        item: toUndefinable(new Just(edgeOut(v.value0.item))),
-        index: toUndefinable(map9(toNumber)(v.value0.index))
-      };
-    }
-    ;
-    if (v instanceof EdgeReplaceChange) {
-      return {
-        index: emptyEdgeChange.index,
-        selected: emptyEdgeChange.selected,
-        type: "replace",
-        id: toUndefinable(new Just(v.value0.id)),
-        item: toUndefinable(new Just(edgeOut(v.value0.item)))
-      };
-    }
-    ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 1360, column 36 - line 1379, column 6): " + [v.constructor.name]);
-  }($161));
-};
 var edgeIdentityOut = function(e) {
   if (isHeld(e)) {
     return e;
@@ -30285,7 +30226,52 @@ var edgeIdentityOut = function(e) {
     return maybe(edgeOut(e))(unsafeCoerce2)(toMaybe(originalUserEdge(e)));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 918, column 1 - line 918, column 50): " + [e.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 919, column 1 - line 919, column 50): " + [e.constructor.name]);
+};
+var edgeChangeOut = function($157) {
+  return pruneUndefined(function(v) {
+    if (v instanceof EdgeSelectionChange) {
+      return {
+        id: toUndefinable(new Just(v.value0.id)),
+        type: "select",
+        selected: toUndefinable(new Just(v.value0.selected)),
+        item: undefined2,
+        index: undefined2
+      };
+    }
+    ;
+    if (v instanceof EdgeRemoveChange) {
+      return {
+        id: toUndefinable(new Just(v.value0.id)),
+        type: "remove",
+        selected: undefined2,
+        item: undefined2,
+        index: undefined2
+      };
+    }
+    ;
+    if (v instanceof EdgeAddChange) {
+      return {
+        item: toUndefinable(new Just(edgeIdentityOut(v.value0.item))),
+        type: "add",
+        index: toUndefinable(map9(toNumber)(v.value0.index)),
+        id: undefined2,
+        selected: undefined2
+      };
+    }
+    ;
+    if (v instanceof EdgeReplaceChange) {
+      return {
+        id: toUndefinable(new Just(v.value0.id)),
+        item: toUndefinable(new Just(edgeIdentityOut(v.value0.item))),
+        type: "replace",
+        selected: undefined2,
+        index: undefined2
+      };
+    }
+    ;
+    throw new Error("Failed pattern match at Boundary.Elements (line 1436, column 36 - line 1464, column 6): " + [v.constructor.name]);
+  }($157));
 };
 var edgeAriaLabelIn = function(u) {
   if (isNull2(u)) {
@@ -30296,7 +30282,7 @@ var edgeAriaLabelIn = function(u) {
     return map9(AriaLabel.create)(fromUndefinable(u));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 979, column 1 - line 979, column 61): " + [u.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 980, column 1 - line 980, column 61): " + [u.constructor.name]);
 };
 var defaultEdgeOptionsOut = function(o) {
   var v = originalOf(o);
@@ -30332,7 +30318,7 @@ var defaultEdgeOptionsOut = function(o) {
     });
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1117, column 27 - line 1143, column 6): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1118, column 27 - line 1144, column 6): " + [v.constructor.name]);
 };
 var coordinateExtentOut = function(e) {
   return [[unwrap3(e).minX, unwrap3(e).minY], [unwrap3(e).maxX, unwrap3(e).maxY]];
@@ -30346,7 +30332,7 @@ var nodeExtentOut = function(v) {
     return coordinateExtentOut(v.value0);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 773, column 17 - line 775, column 56): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 774, column 17 - line 776, column 56): " + [v.constructor.name]);
 };
 var nodeOut = function(n) {
   return pruneUndefined({
@@ -30377,8 +30363,8 @@ var nodeOut = function(n) {
     origin: toUndefinable(map9(nodeOriginOut)(n.origin)),
     handles: toUndefinable(map9(map12(nodeHandleOut))(n.handles)),
     measured: function() {
-      var $122 = eq5(n.measured)(emptyMeasured);
-      if ($122) {
+      var $114 = eq5(n.measured)(emptyMeasured);
+      if ($114) {
         return undefined2;
       }
       ;
@@ -30391,107 +30377,6 @@ var nodeOut = function(n) {
     domAttributes: toUndefinable(map9(unOpaque)(n.domAttributes))
   });
 };
-var nodeChangeOut = function($162) {
-  return pruneUndefined(function(v) {
-    if (v instanceof NodeDimensionChange) {
-      return {
-        dragging: emptyNodeChange.dragging,
-        index: emptyNodeChange.index,
-        item: emptyNodeChange.item,
-        position: emptyNodeChange.position,
-        positionAbsolute: emptyNodeChange.positionAbsolute,
-        selected: emptyNodeChange.selected,
-        type: "dimensions",
-        id: toUndefinable(new Just(unwrap3(v.value0.id))),
-        dimensions: toUndefinable(v.value0.dimensions),
-        resizing: toUndefinable(v.value0.resizing),
-        setAttributes: toUndefinable(map9(setAttributesOut)(v.value0.setAttributes))
-      };
-    }
-    ;
-    if (v instanceof NodePositionChange) {
-      return {
-        dimensions: emptyNodeChange.dimensions,
-        index: emptyNodeChange.index,
-        item: emptyNodeChange.item,
-        resizing: emptyNodeChange.resizing,
-        selected: emptyNodeChange.selected,
-        setAttributes: emptyNodeChange.setAttributes,
-        type: "position",
-        id: toUndefinable(new Just(unwrap3(v.value0.id))),
-        position: toUndefinable(v.value0.position),
-        positionAbsolute: toUndefinable(v.value0.positionAbsolute),
-        dragging: toUndefinable(v.value0.dragging)
-      };
-    }
-    ;
-    if (v instanceof NodeSelectionChange) {
-      return {
-        dimensions: emptyNodeChange.dimensions,
-        dragging: emptyNodeChange.dragging,
-        index: emptyNodeChange.index,
-        item: emptyNodeChange.item,
-        position: emptyNodeChange.position,
-        positionAbsolute: emptyNodeChange.positionAbsolute,
-        resizing: emptyNodeChange.resizing,
-        setAttributes: emptyNodeChange.setAttributes,
-        type: "select",
-        id: toUndefinable(new Just(unwrap3(v.value0.id))),
-        selected: toUndefinable(new Just(v.value0.selected))
-      };
-    }
-    ;
-    if (v instanceof NodeRemoveChange) {
-      return {
-        dimensions: emptyNodeChange.dimensions,
-        dragging: emptyNodeChange.dragging,
-        index: emptyNodeChange.index,
-        item: emptyNodeChange.item,
-        position: emptyNodeChange.position,
-        positionAbsolute: emptyNodeChange.positionAbsolute,
-        resizing: emptyNodeChange.resizing,
-        selected: emptyNodeChange.selected,
-        setAttributes: emptyNodeChange.setAttributes,
-        type: "remove",
-        id: toUndefinable(new Just(unwrap3(v.value0.id)))
-      };
-    }
-    ;
-    if (v instanceof NodeAddChange) {
-      return {
-        dimensions: emptyNodeChange.dimensions,
-        dragging: emptyNodeChange.dragging,
-        id: emptyNodeChange.id,
-        position: emptyNodeChange.position,
-        positionAbsolute: emptyNodeChange.positionAbsolute,
-        resizing: emptyNodeChange.resizing,
-        selected: emptyNodeChange.selected,
-        setAttributes: emptyNodeChange.setAttributes,
-        type: "add",
-        item: toUndefinable(new Just(nodeOut(v.value0.item))),
-        index: toUndefinable(map9(toNumber)(v.value0.index))
-      };
-    }
-    ;
-    if (v instanceof NodeReplaceChange) {
-      return {
-        dimensions: emptyNodeChange.dimensions,
-        dragging: emptyNodeChange.dragging,
-        index: emptyNodeChange.index,
-        position: emptyNodeChange.position,
-        positionAbsolute: emptyNodeChange.positionAbsolute,
-        resizing: emptyNodeChange.resizing,
-        selected: emptyNodeChange.selected,
-        setAttributes: emptyNodeChange.setAttributes,
-        type: "replace",
-        id: toUndefinable(new Just(unwrap3(v.value0.id))),
-        item: toUndefinable(new Just(nodeOut(v.value0.item)))
-      };
-    }
-    ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 1266, column 36 - line 1299, column 6): " + [v.constructor.name]);
-  }($162));
-};
 var nodeIdentityOut = function(n) {
   if (isHeld(n)) {
     return n;
@@ -30501,13 +30386,130 @@ var nodeIdentityOut = function(n) {
     return maybe(nodeOut(n))(unsafeCoerce2)(toMaybe(originalUserNode(n)));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 924, column 1 - line 924, column 46): " + [n.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 925, column 1 - line 925, column 46): " + [n.constructor.name]);
 };
 var graphSelectionOut = function(s) {
   return {
     nodes: map12(nodeIdentityOut)(s.nodes),
     edges: map12(edgeIdentityOut)(s.edges)
   };
+};
+var nodeChangeFields = function(v) {
+  if (v instanceof NodeDimensionChange) {
+    return {
+      id: toUndefinable(new Just(unwrap3(v.value0.id))),
+      type: "dimensions",
+      resizing: toUndefinable(v.value0.resizing),
+      setAttributes: toUndefinable(map9(setAttributesOut)(v.value0.setAttributes)),
+      dimensions: toUndefinable(v.value0.dimensions),
+      position: undefined2,
+      positionAbsolute: undefined2,
+      dragging: undefined2,
+      selected: undefined2,
+      item: undefined2,
+      index: undefined2
+    };
+  }
+  ;
+  if (v instanceof NodePositionChange) {
+    return {
+      id: toUndefinable(new Just(unwrap3(v.value0.id))),
+      type: "position",
+      position: toUndefinable(v.value0.position),
+      positionAbsolute: toUndefinable(v.value0.positionAbsolute),
+      dragging: toUndefinable(v.value0.dragging),
+      resizing: undefined2,
+      setAttributes: undefined2,
+      dimensions: undefined2,
+      selected: undefined2,
+      item: undefined2,
+      index: undefined2
+    };
+  }
+  ;
+  if (v instanceof NodeSelectionChange) {
+    return {
+      id: toUndefinable(new Just(unwrap3(v.value0.id))),
+      type: "select",
+      selected: toUndefinable(new Just(v.value0.selected)),
+      resizing: undefined2,
+      setAttributes: undefined2,
+      dimensions: undefined2,
+      position: undefined2,
+      positionAbsolute: undefined2,
+      dragging: undefined2,
+      item: undefined2,
+      index: undefined2
+    };
+  }
+  ;
+  if (v instanceof NodeRemoveChange) {
+    return {
+      id: toUndefinable(new Just(unwrap3(v.value0.id))),
+      type: "remove",
+      resizing: undefined2,
+      setAttributes: undefined2,
+      dimensions: undefined2,
+      position: undefined2,
+      positionAbsolute: undefined2,
+      dragging: undefined2,
+      selected: undefined2,
+      item: undefined2,
+      index: undefined2
+    };
+  }
+  ;
+  if (v instanceof NodeAddChange) {
+    return {
+      item: toUndefinable(new Just(nodeIdentityOut(v.value0.item))),
+      type: "add",
+      index: toUndefinable(map9(toNumber)(v.value0.index)),
+      id: undefined2,
+      resizing: undefined2,
+      setAttributes: undefined2,
+      dimensions: undefined2,
+      position: undefined2,
+      positionAbsolute: undefined2,
+      dragging: undefined2,
+      selected: undefined2
+    };
+  }
+  ;
+  if (v instanceof NodeReplaceChange) {
+    return {
+      id: toUndefinable(new Just(unwrap3(v.value0.id))),
+      item: toUndefinable(new Just(nodeIdentityOut(v.value0.item))),
+      type: "replace",
+      resizing: undefined2,
+      setAttributes: undefined2,
+      dimensions: undefined2,
+      position: undefined2,
+      positionAbsolute: undefined2,
+      dragging: undefined2,
+      selected: undefined2,
+      index: undefined2
+    };
+  }
+  ;
+  throw new Error("Failed pattern match at Boundary.Elements (line 1294, column 20 - line 1372, column 6): " + [v.constructor.name]);
+};
+var resizedChildChangeOut = function(id3) {
+  return function(position3) {
+    return function(child) {
+      return unsafeSet("type")("position")(unsafeSet("extent")(nodeIdentityOut(child).extent)(pruneUndefined({
+        id: id3,
+        position: position3
+      })));
+    };
+  };
+};
+var nodeChangeOut = function(change) {
+  var v = toMaybe(resizedChildOf(change));
+  if (change instanceof NodePositionChange && v instanceof Just) {
+    return resizedChildChangeOut(unwrap3(change.value0.id))(toUndefinable(change.value0.position))(v.value0);
+  }
+  ;
+  return pruneUndefined(nodeChangeFields(change));
 };
 var nodeInternalsOut = function(i) {
   return unsafeSet("handleBounds")(toUndefinable(map9(handleBoundsOut)(i.handleBounds)))(pruneUndefined({
@@ -30566,7 +30568,7 @@ var internalNodeOut = function(n) {
     return spreadUnder(v.value0, converted);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 608, column 21 - line 612, column 57): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 609, column 21 - line 613, column 57): " + [v.constructor.name]);
 };
 var coordinateExtentIn = function(field2) {
   return function(v) {
@@ -30602,10 +30604,10 @@ var nodeExtentIn = function(raw) {
       return unsafeThrow('ps-flow: `node.extent` accepts the string "parent" or ' + ("[[minX, minY], [maxX, maxY]], got " + (typeName(raw) + ".")));
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 763, column 14 - line 770, column 17): " + [v1.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Elements (line 764, column 14 - line 771, column 17): " + [v1.constructor.name]);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 755, column 20 - line 770, column 17): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 756, column 20 - line 771, column 17): " + [v.constructor.name]);
 };
 var connectionOut = function(c) {
   return {
@@ -30625,7 +30627,7 @@ var connectionParamsOut = function(c) {
     return spreadUnder(defaultEdgeOptionsOut(v.value0), connectionOut(c));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1416, column 25 - line 1421, column 24): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1492, column 25 - line 1497, column 24): " + [v.constructor.name]);
 };
 var connectionIn = function(c) {
   return {
@@ -30707,8 +30709,8 @@ var defaultEdgeOptionsIn = function(js) {
       return function(edge) {
         var params = spreadUnder(js, connectionOut(connection));
         var withId = function() {
-          var $147 = hasProperty("id", params);
-          if ($147) {
+          var $143 = hasProperty("id", params);
+          if ($143) {
             return params;
           }
           ;
@@ -30717,16 +30719,16 @@ var defaultEdgeOptionsIn = function(js) {
           });
         }();
         var withoutSource = function() {
-          var $148 = isNull2(withId.sourceHandle);
-          if ($148) {
+          var $144 = isNull2(withId.sourceHandle);
+          if ($144) {
             return omitKey("sourceHandle", withId);
           }
           ;
           return withId;
         }();
         var withoutTarget = function() {
-          var $149 = isNull2(withoutSource.targetHandle);
-          if ($149) {
+          var $145 = isNull2(withoutSource.targetHandle);
+          if ($145) {
             return omitKey("targetHandle", withoutSource);
           }
           ;
@@ -66311,49 +66313,52 @@ var onStart2 = function(params) {
               write(Nothing.value)(state3.childExtent)();
               for_210(store.nodeOrder)(function(childId) {
                 return for_111(get34(childId)(store.nodeLookup))(function(child) {
-                  return when29(eq213(map127(parentToNode)(child.parentId))(new Just(params.nodeId)))(function __do7() {
-                    modify_(function(v) {
-                      return append29(v)([{
-                        id: childId,
-                        position: {
-                          x: child.position.x,
-                          y: child.position.y
-                        },
-                        extent: child.extent
-                      }]);
-                    })(state3.childNodes)();
-                    return when29(eq48(child.extent)(new Just(ParentExtent.value)) || eq118(child.expandParent)(new Just(true)))(function() {
-                      var v = fromMaybe(store.nodeOrigin)(child.origin);
-                      var y = node2.position.y + child.position.y;
-                      var x = node2.position.x + child.position.x;
-                      var width8 = fromMaybe(0)(child.measured.width);
-                      var height8 = fromMaybe(0)(child.measured.height);
-                      var childBounds = {
-                        minX: x - v.ox * width8,
-                        minY: y - v.oy * height8,
-                        maxX: x + width8 - v.ox * width8,
-                        maxY: y + height8 - v.oy * height8
-                      };
-                      return modify_(function($77) {
-                        return Just.create(CoordinateExtent(function(v1) {
-                          if (v1 instanceof Nothing) {
-                            return childBounds;
-                          }
-                          ;
-                          if (v1 instanceof Just) {
-                            return {
-                              minX: min3(childBounds.minX)(v1.value0.minX),
-                              minY: min3(childBounds.minY)(v1.value0.minY),
-                              maxX: max3(childBounds.maxX)(v1.value0.maxX),
-                              maxY: max3(childBounds.maxY)(v1.value0.maxY)
-                            };
-                          }
-                          ;
-                          throw new Error("Failed pattern match at System.XYResizer (line 155, column 54 - line 160, column 16): " + [v1.constructor.name]);
-                        }($77)));
-                      })(state3.childExtent);
-                    }())();
-                  });
+                  return when29(eq213(map127(parentToNode)(child.parentId))(new Just(params.nodeId)))(function() {
+                    var record2 = {
+                      id: childId,
+                      position: {
+                        x: child.position.x,
+                        y: child.position.y
+                      },
+                      extent: child.extent
+                    };
+                    return function __do7() {
+                      modify_(function(v) {
+                        return append29(v)([rememberResizedChild(child.internals.userNode, record2)]);
+                      })(state3.childNodes)();
+                      return when29(eq48(child.extent)(new Just(ParentExtent.value)) || eq118(child.expandParent)(new Just(true)))(function() {
+                        var v = fromMaybe(store.nodeOrigin)(child.origin);
+                        var y = node2.position.y + child.position.y;
+                        var x = node2.position.x + child.position.x;
+                        var width8 = fromMaybe(0)(child.measured.width);
+                        var height8 = fromMaybe(0)(child.measured.height);
+                        var childBounds = {
+                          minX: x - v.ox * width8,
+                          minY: y - v.oy * height8,
+                          maxX: x + width8 - v.ox * width8,
+                          maxY: y + height8 - v.oy * height8
+                        };
+                        return modify_(function($77) {
+                          return Just.create(CoordinateExtent(function(v1) {
+                            if (v1 instanceof Nothing) {
+                              return childBounds;
+                            }
+                            ;
+                            if (v1 instanceof Just) {
+                              return {
+                                minX: min3(childBounds.minX)(v1.value0.minX),
+                                minY: min3(childBounds.minY)(v1.value0.minY),
+                                maxX: max3(childBounds.maxX)(v1.value0.maxX),
+                                maxY: max3(childBounds.maxY)(v1.value0.maxY)
+                              };
+                            }
+                            ;
+                            throw new Error("Failed pattern match at System.XYResizer (line 157, column 54 - line 162, column 16): " + [v1.constructor.name]);
+                          }($77)));
+                        })(state3.childExtent);
+                      }())();
+                    };
+                  }());
                 });
               })();
               return for_111(upd.onResizeStart)(function(callback3) {
@@ -66568,7 +66573,7 @@ var onDrag = function(params) {
                       return upd.shouldResize.value0(event)(nextValues)();
                     }
                     ;
-                    throw new Error("Failed pattern match at System.XYResizer (line 226, column 20 - line 228, column 86): " + [upd.shouldResize.constructor.name]);
+                    throw new Error("Failed pattern match at System.XYResizer (line 228, column 20 - line 230, column 86): " + [upd.shouldResize.constructor.name]);
                   }();
                   return when29(allowed)(function __do7() {
                     write(true)(state3.resizeDetected)();
@@ -66678,7 +66683,7 @@ var variantString = function(v) {
     return "handle";
   }
   ;
-  throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 75, column 17 - line 77, column 28): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 78, column 17 - line 80, column 28): " + [v.constructor.name]);
 };
 var toForeignStyle15 = unsafeCoerce2;
 var selectScale = function(enabled) {
@@ -66723,7 +66728,7 @@ var positionClassParts = function(v) {
     return ["bottom", "right"];
   }
   ;
-  throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 64, column 22 - line 72, column 59): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 67, column 22 - line 75, column 59): " + [v.constructor.name]);
 };
 var opaque2 = /* @__PURE__ */ map(functorMaybe)(function($147) {
   return UnsafeReference($147);
@@ -66779,7 +66784,7 @@ var defaultControlPosition = function(v) {
     return new ControlCorner(CornerBottomRight.value);
   }
   ;
-  throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 80, column 26 - line 82, column 51): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 83, column 26 - line 85, column 51): " + [v.constructor.name]);
 };
 var buildChanges = function(store) {
   return function(nid) {
@@ -66851,10 +66856,10 @@ var buildChanges = function(store) {
                   });
                 }
                 ;
-                throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 132, column 14 - line 168, column 58): " + [mNode.value0.parentId.constructor.name]);
+                throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 135, column 14 - line 171, column 58): " + [mNode.value0.parentId.constructor.name]);
               }
               ;
-              throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 128, column 40 - line 168, column 58): " + [mNode.constructor.name]);
+              throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 131, column 40 - line 171, column 58): " + [mNode.constructor.name]);
             }();
             var positionChange = function() {
               if (v.value1.x instanceof Just && v.value1.y instanceof Just) {
@@ -66895,7 +66900,7 @@ var buildChanges = function(store) {
                     });
                   }
                   ;
-                  throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 184, column 22 - line 187, column 65): " + [resizeDirection.constructor.name]);
+                  throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 187, column 22 - line 190, column 65): " + [resizeDirection.constructor.name]);
                 }();
                 return [new NodeDimensionChange({
                   id: nid,
@@ -66911,12 +66916,15 @@ var buildChanges = function(store) {
               return [];
             }();
             var childPositionChanges = map81(function(cc) {
-              return new NodePositionChange({
+              var change1 = new NodePositionChange({
                 id: cc.id,
                 position: new Just(cc.position),
                 positionAbsolute: Nothing.value,
                 dragging: Nothing.value
               });
+              return maybe(change1)(function(child) {
+                return rememberResizedChild(child, change1);
+              })(toMaybe(resizedChildOf(cc)));
             })(childChanges);
             return append30(v.value0)(append30(positionChange)(append30(dimensionChange)(childPositionChanges)));
           };
@@ -66938,7 +66946,7 @@ var nodeResizeControl = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo
           return contextNodeId;
         }
         ;
-        throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 217, column 18 - line 219, column 35): " + [v.nodeId.constructor.name]);
+        throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 226, column 18 - line 228, column 35): " + [v.nodeId.constructor.name]);
       }();
       var isHandle = eq49(variant)(HandleVariant.value);
       var controlPosition = fromMaybe(defaultControlPosition(variant))(v.position);
@@ -67019,7 +67027,7 @@ var nodeResizeControl = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo
                         return r;
                       }
                       ;
-                      throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 251, column 25 - line 284, column 27): " + [mExisting.constructor.name]);
+                      throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 260, column 25 - line 293, column 27): " + [mExisting.constructor.name]);
                     }();
                     inst.update({
                       controlPosition: deps.controlPosition,
@@ -67044,11 +67052,11 @@ var nodeResizeControl = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo
                     };
                   }
                   ;
-                  throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 246, column 13 - line 302, column 40): " + [mDom.constructor.name]);
+                  throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 255, column 13 - line 311, column 40): " + [mDom.constructor.name]);
                 };
               }
               ;
-              throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 242, column 9 - line 302, column 40): " + [nodeId.constructor.name]);
+              throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 251, column 9 - line 311, column 40): " + [nodeId.constructor.name]);
             }()))(function() {
               var userClass = fromMaybe("")(v.className);
               var posClasses = positionClassParts(controlPosition);
@@ -67074,7 +67082,7 @@ var nodeResizeControl = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo
                   return baseStyle;
                 }
                 ;
-                throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 311, column 26 - line 313, column 31): " + [mScale.constructor.name]);
+                throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 320, column 26 - line 322, column 31): " + [mScale.constructor.name]);
               }();
               var styleWithColor = function() {
                 if (v.color instanceof Nothing) {
@@ -67092,7 +67100,7 @@ var nodeResizeControl = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo
                   return insert(key2)(v.color.value0)(styleWithScale);
                 }
                 ;
-                throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 314, column 26 - line 318, column 50): " + [v.color.constructor.name]);
+                throw new Error("Failed pattern match at React.Additional.NodeResizer.Control (line 323, column 26 - line 327, column 50): " + [v.color.constructor.name]);
               }();
               return pure138(div_({
                 className: className3,
