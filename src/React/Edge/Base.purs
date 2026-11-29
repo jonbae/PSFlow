@@ -24,6 +24,7 @@ import React.Basic.Hooks (memo, reactComponent)
 import React.Edge.Text (edgeText, labelShown)
 import System.Utils.General (isNumeric)
 import React.FFI.DOM (opt, path_, spreadUnder)
+import Unsafe.Coerce (unsafeCoerce)
 import React.Types.Edges (BaseEdgeProps)
 
 baseEdge :: ReactComponent BaseEdgeProps
@@ -35,15 +36,29 @@ baseEdge = unsafePerformEffect $ memo $ reactComponent "BaseEdge" \(props :: Bas
         Just c -> "react-flow__edge-path " <> c
         Nothing -> "react-flow__edge-path"
       mainPath :: JSX
+      -- TS `<path {...props} d={path} fill="none" className={…} />`, where
+      -- `props` is what its caller passed less the label and path props:
+      -- every built-in edge passes `id`, `style`, `markerEnd` and
+      -- `markerStart` in that order. A key the rest already has keeps its
+      -- place, so from JavaScript, where `pathAttributes` carries the
+      -- consumer's props in their order, the element lists them in it. React
+      -- writes `style` after every other attribute, wherever it is listed.
       mainPath = path_
-        ( spreadUnder props.pathAttributes
-            { id: opt props.id
-            , d: props.path
+        ( spreadUnder
+            ( Just
+                ( unsafeCoerce
+                    ( spreadUnder props.pathAttributes
+                        { id: opt props.id
+                        , style: opt props.style
+                        , markerEnd: opt props.markerEnd
+                        , markerStart: opt props.markerStart
+                        }
+                    )
+                )
+            )
+            { d: props.path
             , fill: "none"
-            , style: opt props.style
             , className: pathClass
-            , markerStart: opt props.markerStart
-            , markerEnd: opt props.markerEnd
             }
         )
         []

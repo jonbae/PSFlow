@@ -76,9 +76,9 @@ edgeText = unsafePerformEffect $ reactComponent "EdgeText" \(props :: EdgeTextPr
         bg :: JSX
         bg
           | showBg = rect_
-              { x: -pad.x
+              { width: bbox.width + 2.0 * pad.x
+              , x: -pad.x
               , y: -pad.y
-              , width: bbox.width + 2.0 * pad.x
               , height: bbox.height + 2.0 * pad.y
               , className: "react-flow__edge-textbg"
               , style: opt props.labelBgStyle

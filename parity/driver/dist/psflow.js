@@ -26869,6 +26869,14 @@ var elemIndex = function(dictEq) {
     });
   };
 };
+var notElem2 = function(dictEq) {
+  var elemIndex1 = elemIndex(dictEq);
+  return function(a) {
+    return function(arr) {
+      return isNothing(elemIndex1(a)(arr));
+    };
+  };
+};
 var elem2 = function(dictEq) {
   var elemIndex1 = elemIndex(dictEq);
   return function(a) {
@@ -33221,6 +33229,7 @@ var adaptedFrom = function($57) {
 };
 
 // output/Boundary.Rest/index.js
+var notElem3 = /* @__PURE__ */ notElem2(eqString);
 var rowLabelsNil = {
   rowLabels: function(v) {
     return [];
@@ -33245,12 +33254,31 @@ var restOf = function() {
     var rowLabels1 = rowLabels(dictRowLabels);
     return function(props) {
       var rest = foldr2($$delete)(props)(rowLabels1($$Proxy.value));
-      var $11 = isEmpty(rest);
-      if ($11) {
+      var $14 = isEmpty(rest);
+      if ($14) {
         return Nothing.value;
       }
       ;
       return new Just(rest);
+    };
+  };
+};
+var restKeeping = function() {
+  return function(dictRowLabels) {
+    var rowLabels1 = rowLabels(dictRowLabels);
+    return function(kept) {
+      return function(props) {
+        var dropped = filter(function(label4) {
+          return notElem3(label4)(kept);
+        })(rowLabels1($$Proxy.value));
+        var rest = foldr2($$delete)(props)(dropped);
+        var $15 = isEmpty(rest);
+        if ($15) {
+          return Nothing.value;
+        }
+        ;
+        return new Just(rest);
+      };
     };
   };
 };
@@ -42612,8 +42640,8 @@ var panel = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE_
   return pure17(div_({
     className: className3,
     style: opt(v.style),
-    "aria-label": opt(v["aria-label"]),
     "data-testid": opt(v["data-testid"]),
+    "aria-label": opt(v["aria-label"]),
     "data-message": opt(v["data-message"]),
     ref: v.innerRef
   })(reactChildrenToArray(v.children)));
@@ -45069,9 +45097,9 @@ var edgeText = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponen
             var bg = function() {
               if (showBg) {
                 return rect_({
+                  width: v1.value0.width + 2 * pad.x,
                   x: -pad.x,
                   y: -pad.y,
-                  width: v1.value0.width + 2 * pad.x,
                   height: v1.value0.height + 2 * pad.y,
                   className: "react-flow__edge-textbg",
                   style: opt(v.labelBgStyle),
@@ -45122,16 +45150,17 @@ var baseEdge = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PU
         return "react-flow__edge-path";
       }
       ;
-      throw new Error("Failed pattern match at React.Edge.Base (line 34, column 19 - line 36, column 43): " + [v.className.constructor.name]);
+      throw new Error("Failed pattern match at React.Edge.Base (line 35, column 19 - line 37, column 43): " + [v.className.constructor.name]);
     }();
-    var mainPath = path_(spreadUnder2(v.pathAttributes)({
+    var mainPath = path_(spreadUnder2(new Just(spreadUnder2(v.pathAttributes)({
       id: opt(v.id),
+      style: opt(v.style),
+      markerEnd: opt(v.markerEnd),
+      markerStart: opt(v.markerStart)
+    })))({
       d: v.path,
       fill: "none",
-      style: opt(v.style),
-      className: pathClass,
-      markerStart: opt(v.markerStart),
-      markerEnd: opt(v.markerEnd)
+      className: pathClass
     }))([]);
     var label4 = function() {
       if (v.label instanceof Just && (v.labelX instanceof Just && (v.labelY instanceof Just && (labelShown(v.label.value0) && (isNumeric(v.labelX.value0) && isNumeric(v.labelY.value0)))))) {
@@ -45165,7 +45194,7 @@ var baseEdge = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PU
         return mempty6;
       }
       ;
-      throw new Error("Failed pattern match at React.Edge.Base (line 50, column 7 - line 50, column 29): ");
+      throw new Error("Failed pattern match at React.Edge.Base (line 65, column 7 - line 65, column 29): ");
     }();
     return append14(mainPath)(append14(interactionPath)(label4));
   }());
@@ -45500,7 +45529,6 @@ var ConnectionInvalid = /* @__PURE__ */ function() {
 var map38 = /* @__PURE__ */ map(functorMaybe);
 var reactComponent9 = /* @__PURE__ */ reactComponent()()();
 var pure114 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var restOf2 = /* @__PURE__ */ restOf();
 var rowLabelsCons2 = /* @__PURE__ */ rowLabelsCons({
   reflectSymbol: function() {
     return "className";
@@ -45511,7 +45539,7 @@ var rowLabelsCons1 = /* @__PURE__ */ rowLabelsCons({
     return "style";
   }
 });
-var restOf1 = /* @__PURE__ */ restOf2(/* @__PURE__ */ rowLabelsCons({
+var restOf2 = /* @__PURE__ */ restOf()(/* @__PURE__ */ rowLabelsCons({
   reflectSymbol: function() {
     return "alignX";
   }
@@ -45540,7 +45568,7 @@ var restOf1 = /* @__PURE__ */ restOf2(/* @__PURE__ */ rowLabelsCons({
     return "y";
   }
 })(rowLabelsNil))))))))));
-var restOf22 = /* @__PURE__ */ restOf2(/* @__PURE__ */ rowLabelsCons2(/* @__PURE__ */ rowLabelsCons({
+var restKeeping2 = /* @__PURE__ */ restKeeping()(/* @__PURE__ */ rowLabelsCons2(/* @__PURE__ */ rowLabelsCons({
   reflectSymbol: function() {
     return "id";
   }
@@ -45593,8 +45621,8 @@ var restOf22 = /* @__PURE__ */ restOf2(/* @__PURE__ */ rowLabelsCons2(/* @__PURE
     return "path";
   }
 })(/* @__PURE__ */ rowLabelsCons1(rowLabelsNil))))))))))))))));
-var pathOptionsOut = function($102) {
-  return unsafeToForeign(edgePathOptionsOut($102));
+var pathOptionsOut = function($103) {
+  return unsafeToForeign(edgePathOptionsOut($103));
 };
 var edgePropsOut = function(p) {
   return {
@@ -45638,8 +45666,8 @@ var edgeTypesIn = function(types) {
     return function(c) {
       return wrapEdgeComponent(c);
     };
-  })(filter3(function($103) {
-    return truthy2(unsafeToForeign($103));
+  })(filter3(function($104) {
+    return truthy2(unsafeToForeign($104));
   })(types));
 };
 var convertEdgeToolbar = function(p) {
@@ -45653,7 +45681,7 @@ var convertEdgeToolbar = function(p) {
     style: map38(asCssObject)(fromUndefinable(p.style)),
     className: fromUndefinable(p.className),
     children: p.children,
-    restAttributes: restOf1(p)
+    restAttributes: restOf2(p)
   };
 };
 var edgeToolbar2 = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponentWithChildren()()("EdgeToolbar")(function(v) {
@@ -45676,7 +45704,7 @@ var convertBaseEdge = function(p) {
     markerStart: fromUndefinable(p.markerStart),
     interactionWidth: fromUndefinable(p.interactionWidth),
     className: fromUndefinable(p.className),
-    pathAttributes: restOf22(p)
+    pathAttributes: restKeeping2(["id", "markerEnd", "markerStart", "className"])(p)
   };
 };
 var connectionStatusOut = function(v) {
@@ -45688,7 +45716,7 @@ var connectionStatusOut = function(v) {
     return "invalid";
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Edges (line 652, column 23 - line 654, column 33): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Edges (line 654, column 23 - line 656, column 33): " + [v.constructor.name]);
 };
 var connectionLinePropsOut = function(p) {
   var orNull = maybe(nullUndefinable)(defined);
@@ -52338,13 +52366,11 @@ var handle = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE
             flags
           });
           return pure118(div_(spreadOver(map52(unsafeToForeign)(v.restAttributes))({
-            className: className3,
-            ref: v.innerRef,
-            style: opt(v.style),
             "data-handleid": opt(handleId),
             "data-nodeid": nodeIdStr,
             "data-handlepos": positionString(v.position),
             "data-id": dataId,
+            className: className3,
             onMouseDown: onPointerDown2,
             onTouchStart: onPointerDown2,
             onClick: function() {
@@ -52355,7 +52381,9 @@ var handle = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE
               return handler(syntheticEvent)(function(v1) {
                 return pure47(unit);
               });
-            }()
+            }(),
+            ref: v.innerRef,
+            style: opt(v.style)
           }))(reactChildrenToArray(v.children)));
         });
       });
@@ -65544,7 +65572,7 @@ var rowLabelsCons32 = /* @__PURE__ */ rowLabelsCons({
     return "style";
   }
 });
-var restOf12 = /* @__PURE__ */ restOf4(/* @__PURE__ */ rowLabelsCons({
+var restOf1 = /* @__PURE__ */ restOf4(/* @__PURE__ */ rowLabelsCons({
   reflectSymbol: function() {
     return "align";
   }
@@ -65562,7 +65590,7 @@ var restOf12 = /* @__PURE__ */ restOf4(/* @__PURE__ */ rowLabelsCons({
   }
 })(/* @__PURE__ */ rowLabelsCons22(/* @__PURE__ */ rowLabelsCons32(rowLabelsNil)))))))));
 var pure89 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var restOf23 = /* @__PURE__ */ restOf4(/* @__PURE__ */ rowLabelsCons3(/* @__PURE__ */ rowLabelsCons12(/* @__PURE__ */ rowLabelsCons({
+var restOf22 = /* @__PURE__ */ restOf4(/* @__PURE__ */ rowLabelsCons3(/* @__PURE__ */ rowLabelsCons12(/* @__PURE__ */ rowLabelsCons({
   reflectSymbol: function() {
     return "id";
   }
@@ -65646,7 +65674,7 @@ var convertNodeToolbar = function(p) {
     style: map126(asCssObject)(fromUndefinable(p.style)),
     className: fromUndefinable(p.className),
     children: p.children,
-    restAttributes: restOf12(p)
+    restAttributes: restOf1(p)
   };
 };
 var nodeToolbar2 = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponentWithChildren()()("NodeToolbar")(function(v) {
@@ -65669,7 +65697,7 @@ var convertHandle = function(p) {
       innerRef: orNullable(p.ref)(forwarded),
       onMouseDown: fromUndefinable(p.onMouseDown),
       onTouchStart: fromUndefinable(p.onTouchStart),
-      restAttributes: restOf23(p)
+      restAttributes: restOf22(p)
     };
   };
 };
