@@ -27310,6 +27310,18 @@ var eqPosition = {
 };
 var eqCoordinateExtent = /* @__PURE__ */ eqRec2(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons2(minYIsSymbol)(eqNumber))()(minXIsSymbol)(eqNumber))()(maxYIsSymbol)(eqNumber))()(maxXIsSymbol)(eqNumber));
 
+// output/System.Types.Handle/foreign.js
+var declared = /* @__PURE__ */ new WeakSet();
+var declaredHandle = (handle3) => {
+  declared.add(handle3);
+  return handle3;
+};
+var isDeclaredHandle = (handle3) => declared.has(handle3);
+var keepDeclared = (source, copy) => {
+  if (declared.has(source)) declared.add(copy);
+  return copy;
+};
+
 // output/System.Types.Ids/index.js
 var NodeId = function(x) {
   return x;
@@ -27385,7 +27397,7 @@ var mkTargetHandle = function(h) {
     return Nothing.value;
   }
   ;
-  throw new Error("Failed pattern match at System.Types.Handle (line 111, column 20 - line 113, column 20): " + [h.handleType.constructor.name]);
+  throw new Error("Failed pattern match at System.Types.Handle (line 127, column 20 - line 129, column 20): " + [h.handleType.constructor.name]);
 };
 var mkSourceHandle = function(h) {
   if (h.handleType instanceof Source) {
@@ -27396,7 +27408,7 @@ var mkSourceHandle = function(h) {
     return Nothing.value;
   }
   ;
-  throw new Error("Failed pattern match at System.Types.Handle (line 106, column 20 - line 108, column 20): " + [h.handleType.constructor.name]);
+  throw new Error("Failed pattern match at System.Types.Handle (line 122, column 20 - line 124, column 20): " + [h.handleType.constructor.name]);
 };
 var handleIdString = function(v) {
   if (v instanceof HandleIdSet) {
@@ -27415,7 +27427,7 @@ var genericHandleType = {
       return Target.value;
     }
     ;
-    throw new Error("Failed pattern match at System.Types.Handle (line 32, column 1 - line 32, column 58): " + [x.constructor.name]);
+    throw new Error("Failed pattern match at System.Types.Handle (line 36, column 1 - line 36, column 58): " + [x.constructor.name]);
   },
   from: function(x) {
     if (x instanceof Source) {
@@ -27426,7 +27438,7 @@ var genericHandleType = {
       return new Inr(NoArguments.value);
     }
     ;
-    throw new Error("Failed pattern match at System.Types.Handle (line 32, column 1 - line 32, column 58): " + [x.constructor.name]);
+    throw new Error("Failed pattern match at System.Types.Handle (line 36, column 1 - line 36, column 58): " + [x.constructor.name]);
   }
 };
 var showHandleType = {
@@ -29750,7 +29762,7 @@ var setAttributesOut = function(m) {
     return false;
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1394, column 22 - line 1398, column 37): " + [m.width.constructor.name, m.height.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1417, column 22 - line 1421, column 37): " + [m.width.constructor.name, m.height.constructor.name]);
 };
 var setAttributesIn = function(raw) {
   var v = asBoolean(raw);
@@ -29780,16 +29792,16 @@ var setAttributesIn = function(raw) {
     return unsafeThrow("ps-flow: a dimension change's `setAttributes` must be a boolean, " + ('"width" or "height", got ' + (typeName(raw) + ".")));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1401, column 23 - line 1411, column 17): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1424, column 23 - line 1434, column 17): " + [v.constructor.name]);
 };
 var requiredMember = function(tag) {
   return function(member13) {
     var $$throw = function(v) {
       return unsafeThrow("ps-flow: a `" + (tag + ("` change must carry `" + (member13 + "`."))));
     };
-    var $148 = fromMaybe$prime($$throw);
-    return function($149) {
-      return $148(fromUndefinable($149));
+    var $149 = fromMaybe$prime($$throw);
+    return function($150) {
+      return $149(fromUndefinable($150));
     };
   };
 };
@@ -29858,8 +29870,8 @@ var nodeTypesIn = function(types) {
     return function(c) {
       return wrapNodeComponent(c);
     };
-  })(filter3(function($150) {
-    return truthy2(unsafeToForeign($150));
+  })(filter3(function($151) {
+    return truthy2(unsafeToForeign($151));
   })(types));
 };
 var nodeOriginOut = function(o) {
@@ -29965,19 +29977,36 @@ var handleIdOut = function(v) {
     return defined(v.value0);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 787, column 15 - line 790, column 29): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 810, column 15 - line 813, column 29): " + [v.constructor.name]);
 };
 var handleOut = function(h) {
-  return {
-    id: handleIdOut(h.id),
-    nodeId: unwrap3(h.nodeId),
-    x: h.x,
-    y: h.y,
-    position: positionOut(h.position),
-    type: handleTypeOut(h.handleType),
-    width: h.width,
-    height: h.height
-  };
+  if (isDeclaredHandle(h)) {
+    return {
+      id: handleIdOut(h.id),
+      width: h.width,
+      height: h.height,
+      nodeId: unwrap3(h.nodeId),
+      x: h.x,
+      y: h.y,
+      position: positionOut(h.position),
+      type: handleTypeOut(h.handleType)
+    };
+  }
+  ;
+  if (otherwise) {
+    return {
+      id: handleIdOut(h.id),
+      type: handleTypeOut(h.handleType),
+      nodeId: unwrap3(h.nodeId),
+      position: positionOut(h.position),
+      x: h.x,
+      y: h.y,
+      width: h.width,
+      height: h.height
+    };
+  }
+  ;
+  throw new Error("Failed pattern match at Boundary.Elements (line 740, column 1 - line 740, column 32): " + [h.constructor.name]);
 };
 var nodeHandleOut = function(h) {
   return {
@@ -29999,7 +30028,7 @@ var handleIdIn = function(u) {
     return maybe(HandleIdUnset.value)(HandleIdSet.create)(fromUndefinable(u));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 781, column 1 - line 781, column 50): " + [u.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 804, column 1 - line 804, column 50): " + [u.constructor.name]);
 };
 var handleIn = function(field2) {
   return function(h) {
@@ -30028,26 +30057,26 @@ var nodeHandleIn = function(h) {
 };
 var handleBoundsOut = function(b) {
   return {
-    source: toNullable(map9(map12(function($151) {
-      return handleOut(unSourceHandle($151));
+    source: toNullable(map9(map12(function($152) {
+      return handleOut(unSourceHandle($152));
     }))(b.source)),
-    target: toNullable(map9(map12(function($152) {
-      return handleOut(unTargetHandle($152));
+    target: toNullable(map9(map12(function($153) {
+      return handleOut(unTargetHandle($153));
     }))(b.target))
   };
 };
 var handleBoundsIn = function(b) {
   return {
     source: map9(map12(function() {
-      var $153 = handleIn("internals.handleBounds.source");
-      return function($154) {
-        return SourceHandle($153($154));
+      var $154 = handleIn("internals.handleBounds.source");
+      return function($155) {
+        return SourceHandle($154($155));
       };
     }()))(toMaybe(b.source)),
     target: map9(map12(function() {
-      var $155 = handleIn("internals.handleBounds.target");
-      return function($156) {
-        return TargetHandle($155($156));
+      var $156 = handleIn("internals.handleBounds.target");
+      return function($157) {
+        return TargetHandle($156($157));
       };
     }()))(toMaybe(b.target))
   };
@@ -30069,7 +30098,7 @@ var edgeReconnectableOut = function(v) {
     return unsafeToForeign(handleTypeOut(v.value0));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 943, column 24 - line 945, column 62): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 966, column 24 - line 968, column 62): " + [v.constructor.name]);
 };
 var edgeReconnectableIn = function(field2) {
   return function(raw) {
@@ -30088,10 +30117,10 @@ var edgeReconnectableIn = function(field2) {
         return unsafeThrow("ps-flow: `" + (field2 + ('` must be a boolean, "source" or "target", got ' + (typeName(raw) + "."))));
       }
       ;
-      throw new Error("Failed pattern match at Boundary.Elements (line 934, column 14 - line 940, column 17): " + [v1.constructor.name]);
+      throw new Error("Failed pattern match at Boundary.Elements (line 957, column 14 - line 963, column 17): " + [v1.constructor.name]);
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 932, column 33 - line 940, column 17): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Elements (line 955, column 33 - line 963, column 17): " + [v.constructor.name]);
   };
 };
 var edgePathOptionsOut = function(o) {
@@ -30109,7 +30138,7 @@ var edgePathOptionsOut = function(o) {
     });
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 968, column 24 - line 975, column 6): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 991, column 24 - line 998, column 6): " + [v.constructor.name]);
 };
 var edgePathOptionsIn = /* @__PURE__ */ remembering(function(o) {
   return {
@@ -30139,7 +30168,7 @@ var markerOut = function(v) {
     return edgeMarkerOut(v.value0);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1001, column 13 - line 1003, column 51): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1024, column 13 - line 1026, column 51): " + [v.constructor.name]);
 };
 var edgeMarkerIn = function(field2) {
   return function(m) {
@@ -30165,7 +30194,7 @@ var markerIn = function(field2) {
       return new CustomMarker(edgeMarkerIn(field2)(raw));
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 996, column 22 - line 998, column 66): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Elements (line 1019, column 22 - line 1021, column 66): " + [v.constructor.name]);
   };
 };
 var edgeAriaLabelOut = function(v) {
@@ -30181,7 +30210,7 @@ var edgeAriaLabelOut = function(v) {
     return defined(v.value0.value0);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 988, column 20 - line 991, column 34): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1011, column 20 - line 1014, column 34): " + [v.constructor.name]);
 };
 var edgeOut = function(e) {
   return pruneUndefined({
@@ -30226,9 +30255,9 @@ var edgeIdentityOut = function(e) {
     return maybe(edgeOut(e))(unsafeCoerce2)(toMaybe(originalUserEdge(e)));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 919, column 1 - line 919, column 50): " + [e.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 942, column 1 - line 942, column 50): " + [e.constructor.name]);
 };
-var edgeChangeOut = function($157) {
+var edgeChangeOut = function($158) {
   return pruneUndefined(function(v) {
     if (v instanceof EdgeSelectionChange) {
       return {
@@ -30270,8 +30299,8 @@ var edgeChangeOut = function($157) {
       };
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 1436, column 36 - line 1464, column 6): " + [v.constructor.name]);
-  }($157));
+    throw new Error("Failed pattern match at Boundary.Elements (line 1459, column 36 - line 1487, column 6): " + [v.constructor.name]);
+  }($158));
 };
 var edgeAriaLabelIn = function(u) {
   if (isNull2(u)) {
@@ -30282,7 +30311,7 @@ var edgeAriaLabelIn = function(u) {
     return map9(AriaLabel.create)(fromUndefinable(u));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 980, column 1 - line 980, column 61): " + [u.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1003, column 1 - line 1003, column 61): " + [u.constructor.name]);
 };
 var defaultEdgeOptionsOut = function(o) {
   var v = originalOf(o);
@@ -30318,7 +30347,7 @@ var defaultEdgeOptionsOut = function(o) {
     });
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1118, column 27 - line 1144, column 6): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1141, column 27 - line 1167, column 6): " + [v.constructor.name]);
 };
 var coordinateExtentOut = function(e) {
   return [[unwrap3(e).minX, unwrap3(e).minY], [unwrap3(e).maxX, unwrap3(e).maxY]];
@@ -30332,7 +30361,7 @@ var nodeExtentOut = function(v) {
     return coordinateExtentOut(v.value0);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 774, column 17 - line 776, column 56): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 797, column 17 - line 799, column 56): " + [v.constructor.name]);
 };
 var nodeOut = function(n) {
   return pruneUndefined({
@@ -30363,8 +30392,8 @@ var nodeOut = function(n) {
     origin: toUndefinable(map9(nodeOriginOut)(n.origin)),
     handles: toUndefinable(map9(map12(nodeHandleOut))(n.handles)),
     measured: function() {
-      var $114 = eq5(n.measured)(emptyMeasured);
-      if ($114) {
+      var $115 = eq5(n.measured)(emptyMeasured);
+      if ($115) {
         return undefined2;
       }
       ;
@@ -30386,7 +30415,7 @@ var nodeIdentityOut = function(n) {
     return maybe(nodeOut(n))(unsafeCoerce2)(toMaybe(originalUserNode(n)));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 925, column 1 - line 925, column 46): " + [n.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 948, column 1 - line 948, column 46): " + [n.constructor.name]);
 };
 var graphSelectionOut = function(s) {
   return {
@@ -30491,7 +30520,7 @@ var nodeChangeFields = function(v) {
     };
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1294, column 20 - line 1372, column 6): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1317, column 20 - line 1395, column 6): " + [v.constructor.name]);
 };
 var resizedChildChangeOut = function(id3) {
   return function(position3) {
@@ -30512,12 +30541,14 @@ var nodeChangeOut = function(change) {
   return pruneUndefined(nodeChangeFields(change));
 };
 var nodeInternalsOut = function(i) {
-  return unsafeSet("handleBounds")(toUndefinable(map9(handleBoundsOut)(i.handleBounds)))(pruneUndefined({
+  return spreadUnder({
     positionAbsolute: i.positionAbsolute,
+    handleBounds: toUndefinable(map9(handleBoundsOut)(i.handleBounds)),
     z: i.z,
-    rootParentIndex: toUndefinable(map9(toNumber)(i.rootParentIndex)),
-    bounds: toUndefinable(map9(nodeBoundsOut)(i.bounds)),
     userNode: maybe(nodeOut(i.userNode))(unsafeCoerce2)(toMaybe(originalUserNode(i.userNode)))
+  }, pruneUndefined({
+    rootParentIndex: toUndefinable(map9(toNumber)(i.rootParentIndex)),
+    bounds: toUndefinable(map9(nodeBoundsOut)(i.bounds))
   }));
 };
 var internalNodeFields = function(n) {
@@ -30604,16 +30635,16 @@ var nodeExtentIn = function(raw) {
       return unsafeThrow('ps-flow: `node.extent` accepts the string "parent" or ' + ("[[minX, minY], [maxX, maxY]], got " + (typeName(raw) + ".")));
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Elements (line 764, column 14 - line 771, column 17): " + [v1.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Elements (line 787, column 14 - line 794, column 17): " + [v1.constructor.name]);
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 756, column 20 - line 771, column 17): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 779, column 20 - line 794, column 17): " + [v.constructor.name]);
 };
 var connectionOut = function(c) {
   return {
     source: unwrap3(c.source),
-    target: unwrap3(c.target),
     sourceHandle: toNullable(c.sourceHandle),
+    target: unwrap3(c.target),
     targetHandle: toNullable(c.targetHandle)
   };
 };
@@ -30627,7 +30658,7 @@ var connectionParamsOut = function(c) {
     return spreadUnder(defaultEdgeOptionsOut(v.value0), connectionOut(c));
   }
   ;
-  throw new Error("Failed pattern match at Boundary.Elements (line 1492, column 25 - line 1497, column 24): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at Boundary.Elements (line 1517, column 25 - line 1522, column 24): " + [v.constructor.name]);
 };
 var connectionIn = function(c) {
   return {
@@ -30709,8 +30740,8 @@ var defaultEdgeOptionsIn = function(js) {
       return function(edge) {
         var params = spreadUnder(js, connectionOut(connection));
         var withId = function() {
-          var $143 = hasProperty("id", params);
-          if ($143) {
+          var $144 = hasProperty("id", params);
+          if ($144) {
             return params;
           }
           ;
@@ -30719,16 +30750,16 @@ var defaultEdgeOptionsIn = function(js) {
           });
         }();
         var withoutSource = function() {
-          var $144 = isNull2(withId.sourceHandle);
-          if ($144) {
+          var $145 = isNull2(withId.sourceHandle);
+          if ($145) {
             return omitKey("sourceHandle", withId);
           }
           ;
           return withId;
         }();
         var withoutTarget = function() {
-          var $145 = isNull2(withoutSource.targetHandle);
-          if ($145) {
+          var $146 = isNull2(withoutSource.targetHandle);
+          if ($146) {
             return omitKey("targetHandle", withoutSource);
           }
           ;
@@ -40700,18 +40731,18 @@ var parseHandles = function(userNode) {
           if (h.handleType instanceof Source) {
             return {
               target: acc.target,
-              source: snoc(acc.source)(bounds)
+              source: snoc(acc.source)(declaredHandle(bounds))
             };
           }
           ;
           if (h.handleType instanceof Target) {
             return {
               source: acc.source,
-              target: snoc(acc.target)(bounds)
+              target: snoc(acc.target)(declaredHandle(bounds))
             };
           }
           ;
-          throw new Error("Failed pattern match at System.Utils.Store (line 563, column 11 - line 565, column 83): " + [h.handleType.constructor.name]);
+          throw new Error("Failed pattern match at System.Utils.Store (line 563, column 11 - line 565, column 100): " + [h.handleType.constructor.name]);
         };
       };
       var empty7 = {
@@ -49035,7 +49066,7 @@ var isConnectionValid = function(isInsideConnectionRadius) {
       return Nothing.value;
     }
     ;
-    throw new Error("Failed pattern match at System.XYHandle.Utils (line 238, column 1 - line 238, column 57): " + [isInsideConnectionRadius.constructor.name, isHandleValid.constructor.name]);
+    throw new Error("Failed pattern match at System.XYHandle.Utils (line 239, column 1 - line 239, column 57): " + [isInsideConnectionRadius.constructor.name, isHandleValid.constructor.name]);
   };
 };
 var infinity2 = /* @__PURE__ */ function() {
@@ -49068,10 +49099,10 @@ var getHandleType = function(edgeUpdaterType) {
         };
       }
       ;
-      throw new Error("Failed pattern match at System.XYHandle.Utils (line 225, column 14 - line 232, column 62): " + [handleDomNode.constructor.name]);
+      throw new Error("Failed pattern match at System.XYHandle.Utils (line 226, column 14 - line 233, column 62): " + [handleDomNode.constructor.name]);
     }
     ;
-    throw new Error("Failed pattern match at System.XYHandle.Utils (line 223, column 47 - line 232, column 62): " + [edgeUpdaterType.constructor.name]);
+    throw new Error("Failed pattern match at System.XYHandle.Utils (line 224, column 47 - line 233, column 62): " + [edgeUpdaterType.constructor.name]);
   };
 };
 var getHandle2 = function(nodeId) {
@@ -49101,7 +49132,7 @@ var getHandle2 = function(nodeId) {
                       }));
                     }
                     ;
-                    throw new Error("Failed pattern match at System.XYHandle.Utils (line 191, column 34 - line 193, column 88): " + [handleType.constructor.name]);
+                    throw new Error("Failed pattern match at System.XYHandle.Utils (line 192, column 34 - line 194, column 88): " + [handleType.constructor.name]);
                   }());
                 }
                 ;
@@ -49113,7 +49144,7 @@ var getHandle2 = function(nodeId) {
                   }))));
                 }
                 ;
-                throw new Error("Failed pattern match at System.XYHandle.Utils (line 190, column 19 - line 195, column 92): " + [mode.constructor.name]);
+                throw new Error("Failed pattern match at System.XYHandle.Utils (line 191, column 19 - line 196, column 92): " + [mode.constructor.name]);
               }();
               var match = function() {
                 if (handleId instanceof Just) {
@@ -49126,7 +49157,7 @@ var getHandle2 = function(nodeId) {
                   return head(handles);
                 }
                 ;
-                throw new Error("Failed pattern match at System.XYHandle.Utils (line 198, column 17 - line 200, column 40): " + [handleId.constructor.name]);
+                throw new Error("Failed pattern match at System.XYHandle.Utils (line 199, column 17 - line 201, column 40): " + [handleId.constructor.name]);
               }();
               if (match instanceof Nothing) {
                 return Nothing.value;
@@ -49135,16 +49166,16 @@ var getHandle2 = function(nodeId) {
               if (match instanceof Just) {
                 if (withAbsolutePosition) {
                   var abs4 = getHandlePosition(v.value0)(new Just(match.value0))(match.value0.position)(true);
-                  return new Just({
-                    handleType: match.value0.handleType,
-                    height: match.value0.height,
+                  return new Just(keepDeclared(match.value0, {
                     id: match.value0.id,
                     nodeId: match.value0.nodeId,
                     position: match.value0.position,
+                    handleType: match.value0.handleType,
                     width: match.value0.width,
+                    height: match.value0.height,
                     x: abs4.x,
                     y: abs4.y
-                  });
+                  }));
                 }
                 ;
                 if (otherwise) {
@@ -49153,10 +49184,10 @@ var getHandle2 = function(nodeId) {
                 ;
               }
               ;
-              throw new Error("Failed pattern match at System.XYHandle.Utils (line 202, column 9 - line 208, column 34): " + [match.constructor.name]);
+              throw new Error("Failed pattern match at System.XYHandle.Utils (line 203, column 9 - line 209, column 34): " + [match.constructor.name]);
             }
             ;
-            throw new Error("Failed pattern match at System.XYHandle.Utils (line 185, column 3 - line 208, column 34): " + [v.constructor.name]);
+            throw new Error("Failed pattern match at System.XYHandle.Utils (line 186, column 3 - line 209, column 34): " + [v.constructor.name]);
           };
         };
       };
@@ -49177,7 +49208,7 @@ var getClosestHandle = function(position3) {
             return Source.value;
           }
           ;
-          throw new Error("Failed pattern match at System.XYHandle.Utils (line 161, column 20 - line 163, column 23): " + [fromHandle.handleType.constructor.name]);
+          throw new Error("Failed pattern match at System.XYHandle.Utils (line 162, column 20 - line 164, column 23): " + [fromHandle.handleType.constructor.name]);
         }();
         var isFromHandle = function(h) {
           return eq110(fromHandle.nodeId)(h.nodeId) && (eq25(fromHandle.handleType)(h.handleType) && eq34(fromHandle.id)(h.id));
@@ -49212,16 +49243,16 @@ var getClosestHandle = function(position3) {
             }
             ;
             return append9(acc)([{
-              handle: {
-                handleType: v2.value1.handleType,
-                height: v2.value1.height,
+              handle: keepDeclared(v2.value1, {
                 id: v2.value1.id,
                 nodeId: v2.value1.nodeId,
                 position: v2.value1.position,
+                handleType: v2.value1.handleType,
                 width: v2.value1.width,
+                height: v2.value1.height,
                 x: abs4.x,
                 y: abs4.y
-              },
+              }),
               distance: d
             }]);
           };
@@ -49271,7 +49302,7 @@ var getClosestHandle = function(position3) {
           return head(closest);
         }
         ;
-        throw new Error("Failed pattern match at System.XYHandle.Utils (line 168, column 12 - line 170, column 38): " + [v.constructor.name]);
+        throw new Error("Failed pattern match at System.XYHandle.Utils (line 169, column 12 - line 171, column 38): " + [v.constructor.name]);
       };
     };
   };
