@@ -70,7 +70,7 @@ import System.Types.Geometry
   , XYPosition
   , mkNodeOrigin
   )
-import System.Types.Handle (Handle, HandleType(..), SourceHandle(..), TargetHandle(..), mkSourceHandle, mkTargetHandle)
+import System.Types.Handle (Handle, HandleType(..), SourceHandle(..), TargetHandle(..), declaredHandle, mkSourceHandle, mkTargetHandle)
 import System.Types.Ids (ParentId, parentToNode, nodeToParent)
 import System.Types.Node
   ( InternalNodeBase
@@ -561,8 +561,8 @@ parseHandles userNode internalNode = case userNode.handles of
           -- The branch establishes `h.handleType`, so the data constructor
           -- is sound here without going through `mkSourceHandle`/`mkTargetHandle`.
           case h.handleType of
-            Source -> acc { source = Array.snoc acc.source (SourceHandle bounds) }
-            Target -> acc { target = Array.snoc acc.target (TargetHandle bounds) }
+            Source -> acc { source = Array.snoc acc.source (SourceHandle (declaredHandle bounds)) }
+            Target -> acc { target = Array.snoc acc.target (TargetHandle (declaredHandle bounds)) }
     in
       let parsed = Foldable.foldl go empty handles
       in Just { source: Just parsed.source, target: Just parsed.target }

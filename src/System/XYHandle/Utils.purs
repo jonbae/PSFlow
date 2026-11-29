@@ -18,6 +18,7 @@ import System.Utils.Lookup as Lookup
 
 import Data.Array (concat, find, foldl, head) as Array
 import Data.Either (Either(..))
+import Data.Function.Uncurried (runFn2)
 import Data.Maybe (Maybe(..), fromMaybe)
 import Data.Number (sqrt)
 import Data.Tuple (Tuple(..))
@@ -25,7 +26,7 @@ import Effect (Effect)
 import Web.DOM.Element (Element)
 import System.Types.Connection (ConnectionMode(..))
 import System.Types.Geometry (NodeOrigin, XYPosition, mkNodeOrigin)
-import System.Types.Handle (Handle, HandleIdField, HandleType(..), handleIdString, unSourceHandle, unTargetHandle)
+import System.Types.Handle (Handle, HandleIdField, HandleType(..), handleIdString, keepDeclared, unSourceHandle, unTargetHandle)
 import System.Types.Ids (NodeId)
 import System.Types.Node (InternalNodeBase, NodeLookup)
 import System.Utils.Edges.Positions (getHandlePosition)
@@ -136,7 +137,7 @@ getClosestHandle position connectionRadius lookup fromHandle =
             in
               if d > connectionRadius then acc
               else acc <>
-                [ { handle: h { x = abs.x, y = abs.y }
+                [ { handle: runFn2 keepDeclared h (h { x = abs.x, y = abs.y })
                   , distance: d
                   }
                 ]
@@ -204,7 +205,7 @@ getHandle nodeId handleType handleId lookup mode withAbsolutePosition =
           Just h
             | withAbsolutePosition ->
                 let abs = getHandlePosition node (Just h) h.position true
-                in Just (h { x = abs.x, y = abs.y })
+                in Just (runFn2 keepDeclared h (h { x = abs.x, y = abs.y }))
             | otherwise -> Just h
 
 -- | Reads `element.classList.contains(className)`. Implemented in JS because
