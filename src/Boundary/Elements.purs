@@ -156,7 +156,7 @@ import System.Types.Edge
   , rememberUserEdge
   )
 import System.Types.Geometry (CoordinateExtent, NodeOrigin, SnapGrid)
-import System.Types.Handle (Handle, HandleIdField(..), SourceHandle(..), TargetHandle(..), unSourceHandle, unTargetHandle)
+import System.Types.Handle (Handle, HandleIdField(..), SourceHandle(..), TargetHandle(..), isDeclaredHandle, unSourceHandle, unTargetHandle)
 import System.Types.Node
   ( InternalNodeBase
   , NodeBase
@@ -651,20 +651,28 @@ internalNodeFields n = pruneUndefined
   , internals: nodeInternalsOut n.internals
   }
 
--- | Upstream's `adoptUserNodes` builds `internals` with `positionAbsolute`,
--- | `z`, and `handleBounds`, which is `undefined` until the node is measured.
--- | `rootParentIndex` is written only on a parent node, and `bounds` never
--- | is. So the two optional keys are pruned, and `handleBounds` is set on the
--- | pruned record whether or not it holds a value.
+-- | Upstream's `adoptUserNodes` builds `internals` as `{ positionAbsolute,
+-- | handleBounds, z, userNode }`, with `handleBounds` `undefined` until the
+-- | node is measured, and every later update spreads it. `updateChildNode`
+-- | adds `rootParentIndex` to a parent's `internals` afterwards, and nothing
+-- | writes `bounds`. So the four keys are written in that order whether or
+-- | not `handleBounds` holds a value, and the two optional keys follow them,
+-- | pruned.
 nodeInternalsOut :: NodeInternals Foreign -> JsNodeInternals
 nodeInternalsOut i =
-  unsafeSet "handleBounds" (toUndefinable (map handleBoundsOut i.handleBounds)) $ pruneUndefined
-    { positionAbsolute: i.positionAbsolute
-    , z: i.z
-    , rootParentIndex: toUndefinable (map Int.toNumber i.rootParentIndex)
-    , bounds: toUndefinable (map nodeBoundsOut i.bounds)
-    , userNode: maybe (nodeOut i.userNode) unsafeCoerce (toMaybe (originalUserNode i.userNode))
-    }
+  unsafeCoerce
+    ( runFn2 spreadUnder
+        { positionAbsolute: i.positionAbsolute
+        , handleBounds: toUndefinable (map handleBoundsOut i.handleBounds)
+        , z: i.z
+        , userNode: maybe (nodeOut i.userNode) unsafeCoerce (toMaybe (originalUserNode i.userNode))
+        }
+        ( pruneUndefined
+            { rootParentIndex: toUndefinable (map Int.toNumber i.rootParentIndex)
+            , bounds: toUndefinable (map nodeBoundsOut i.bounds)
+            }
+        )
+    )
 
 -- | The way back, for a JavaScript consumer writing an internal node into the
 -- | store with `setState`. Upstream stores whatever it is handed; the base
@@ -725,17 +733,32 @@ nodeBoundsOut b =
   , height: toUndefinable b.height
   }
 
+-- | In the order upstream wrote the handle: `getHandleBounds` writes a
+-- | measured handle as `{ id, type, nodeId, position, x, y, width, height }`,
+-- | and `parseHandles` writes a declared one as `{ id, width, height, nodeId,
+-- | x, y, position, type }`. See `System.Types.Handle.declaredHandle`.
 handleOut :: Handle -> JsHandle
-handleOut h =
-  { id: handleIdOut h.id
-  , nodeId: unwrap h.nodeId
-  , x: h.x
-  , y: h.y
-  , position: positionOut h.position
-  , type: handleTypeOut h.handleType
-  , width: h.width
-  , height: h.height
-  }
+handleOut h
+  | isDeclaredHandle h =
+      { id: handleIdOut h.id
+      , width: h.width
+      , height: h.height
+      , nodeId: unwrap h.nodeId
+      , x: h.x
+      , y: h.y
+      , position: positionOut h.position
+      , type: handleTypeOut h.handleType
+      }
+  | otherwise =
+      { id: handleIdOut h.id
+      , type: handleTypeOut h.handleType
+      , nodeId: unwrap h.nodeId
+      , position: positionOut h.position
+      , x: h.x
+      , y: h.y
+      , width: h.width
+      , height: h.height
+      }
 
 emptyMeasured :: { width :: Maybe Number, height :: Maybe Number }
 emptyMeasured = { width: Nothing, height: Nothing }
@@ -1474,11 +1497,13 @@ connectionIn c =
   , targetHandle: toMaybe c.targetHandle
   }
 
+-- | Upstream's `XYHandle` writes a connection as `{ source, sourceHandle,
+-- | target, targetHandle }`.
 connectionOut :: Connection -> JsConnection
 connectionOut c =
   { source: unwrap c.source
-  , target: unwrap c.target
   , sourceHandle: toNullable c.sourceHandle
+  , target: unwrap c.target
   , targetHandle: toNullable c.targetHandle
   }
 

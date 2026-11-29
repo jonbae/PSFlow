@@ -11,11 +11,15 @@ module System.Types.Handle
   , unTargetHandle
   , HandleProps
   , defaultHandleProps
+  , declaredHandle
+  , isDeclaredHandle
+  , keepDeclared
   ) where
 
 import Prelude
 
 import Data.Enum (class BoundedEnum, class Enum, Cardinality(..))
+import Data.Function.Uncurried (Fn2)
 import Data.Enum.Generic (genericFromEnum, genericPred, genericSucc, genericToEnum)
 import Data.Generic.Rep (class Generic)
 import Data.Maybe (Maybe(..))
@@ -85,6 +89,18 @@ type Handle =
   , width :: Number
   , height :: Number
   }
+
+-- | Upstream writes a handle in one of two orders, and copies it only by
+-- | spreading, so every copy keeps the order its first object had.
+-- | `getHandleBounds` writes a measured handle as `{ id, type, nodeId,
+-- | position, x, y, width, height }`, and `parseHandles` writes a handle the
+-- | node declares as `{ id, width, height, nodeId, x, y, position, type }`.
+-- | `declaredHandle` marks a handle `parseHandles` made, `keepDeclared source
+-- | copy` carries the mark to a copy, and `isDeclaredHandle` reads it, so a
+-- | handle crosses to JavaScript in its own order.
+foreign import declaredHandle :: Handle -> Handle
+foreign import isDeclaredHandle :: Handle -> Boolean
+foreign import keepDeclared :: Fn2 Handle Handle Handle
 
 -- | A `Handle` whose value-level `handleType` has been verified to be
 -- | `Source`. Lets connection-validation signatures encode the
