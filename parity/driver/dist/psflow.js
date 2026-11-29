@@ -36554,6 +36554,16 @@ var RunReplaceEdgeSelection = /* @__PURE__ */ function() {
   };
   return RunReplaceEdgeSelection2;
 }();
+var RunTriggerEdgeChanges = /* @__PURE__ */ function() {
+  function RunTriggerEdgeChanges2(value0) {
+    this.value0 = value0;
+  }
+  ;
+  RunTriggerEdgeChanges2.create = function(value0) {
+    return new RunTriggerEdgeChanges2(value0);
+  };
+  return RunTriggerEdgeChanges2;
+}();
 var LogNodeChanges = /* @__PURE__ */ function() {
   function LogNodeChanges2(value0) {
     this.value0 = value0;
@@ -59250,6 +59260,14 @@ var fromFoldable24 = /* @__PURE__ */ fromFoldable15(ordNodeId);
 var eq114 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var get29 = /* @__PURE__ */ get3(ordNodeId);
 var eq210 = /* @__PURE__ */ eq(eqNodeId);
+var triggerEdgeChangesAfter = function(changes) {
+  var $54 = $$null(changes);
+  if ($54) {
+    return [];
+  }
+  ;
+  return [new RunTriggerEdgeChanges(changes)];
+};
 var setNodesWrites = function(fits) {
   if (fits) {
     return ["nodes", "nodesInitialized", "fitViewQueued", "fitViewOptions", "nodesSelectionActive"];
@@ -59375,7 +59393,7 @@ var reduceSetNodeExtent = function(state3) {
       };
     }
     ;
-    throw new Error("Failed pattern match at React.Store.Reduce (line 656, column 1 - line 660, column 22): " + [state3.constructor.name, ext.constructor.name]);
+    throw new Error("Failed pattern match at React.Store.Reduce (line 652, column 1 - line 656, column 22): " + [state3.constructor.name, ext.constructor.name]);
   };
 };
 var keepLookups = function(state3) {
@@ -59889,8 +59907,8 @@ var reduceMergeNodeInternals = function(state3) {
         return [];
       }();
       var changes = function() {
-        var $62 = $$null(r.changes);
-        if ($62) {
+        var $65 = $$null(r.changes);
+        if ($65) {
           return [];
         }
         ;
@@ -60760,8 +60778,8 @@ var reduceResetSelectedElements = function(setup) {
     if (otherwise) {
       var nodeChanges = reduced(function(res) {
         return function(n) {
-          var $85 = eq114(n.selected)(new Just(true));
-          if ($85) {
+          var $88 = eq114(n.selected)(new Just(true));
+          if ($88) {
             return snoc(res)(new NodeSelectionChange({
               id: n.id,
               selected: false
@@ -60773,8 +60791,8 @@ var reduceResetSelectedElements = function(setup) {
       })([])(state3.nodes);
       var edgeChanges = reduced(function(res) {
         return function(e) {
-          var $86 = eq114(e.selected)(new Just(true));
-          if ($86) {
+          var $89 = eq114(e.selected)(new Just(true));
+          if ($89) {
             return snoc(res)(new EdgeSelectionChange({
               id: e.id,
               selected: false
@@ -60785,15 +60803,14 @@ var reduceResetSelectedElements = function(setup) {
         };
       })([])(state3.edges);
       var afterNodes = reduceTriggerNodeChanges(setup)(state3)(nodeChanges);
-      var afterEdges = reduceTriggerEdgeChanges(afterNodes.state)(edgeChanges);
       return {
-        state: afterEdges.state,
-        effects: append25(afterNodes.effects)(afterEdges.effects),
-        writes: append25(afterNodes.writes)(afterEdges.writes)
+        state: afterNodes.state,
+        writes: afterNodes.writes,
+        effects: append25(afterNodes.effects)(triggerEdgeChangesAfter(edgeChanges))
       };
     }
     ;
-    throw new Error("Failed pattern match at React.Store.Reduce (line 709, column 1 - line 713, column 22): " + [setup.constructor.name, state3.constructor.name]);
+    throw new Error("Failed pattern match at React.Store.Reduce (line 705, column 1 - line 709, column 22): " + [setup.constructor.name, state3.constructor.name]);
   };
 };
 var reduceUnselectNodesAndEdges = function(setup) {
@@ -60977,11 +60994,10 @@ var reduceUnselectNodesAndEdges = function(setup) {
         return eq114(e.selected)(new Just(true));
       })(targetEdges));
       var afterNodes = reduceTriggerNodeChanges(setup)(s1)(nodeChanges);
-      var afterEdges = reduceTriggerEdgeChanges(afterNodes.state)(edgeChanges);
       return {
-        state: afterEdges.state,
-        effects: append25(afterNodes.effects)(afterEdges.effects),
-        writes: append25(afterNodes.writes)(afterEdges.writes)
+        state: afterNodes.state,
+        writes: afterNodes.writes,
+        effects: append25(afterNodes.effects)(triggerEdgeChangesAfter(edgeChanges))
       };
     };
   };
@@ -61074,8 +61090,8 @@ var reduceUpdateNodePositions = function(setup) {
           connection: state3.connection
         })(items);
         var nextState = function() {
-          var $104 = unsafeRefEq(state3.connection)(stepped.connection);
-          if ($104) {
+          var $107 = unsafeRefEq(state3.connection)(stepped.connection);
+          if ($107) {
             return state3;
           }
           ;
@@ -61168,24 +61184,24 @@ var reduceUpdateNodePositions = function(setup) {
           };
         }();
         var expandChanges = function() {
-          var $105 = $$null(stepped.parentExpandChildren);
-          if ($105) {
+          var $108 = $$null(stepped.parentExpandChildren);
+          if ($108) {
             return [];
           }
           ;
           return handleExpandParent(stepped.parentExpandChildren)(state3.nodeLookup)(state3.parentLookup)(state3.nodeOrigin);
         }();
         var connectionWrites = function() {
-          var $106 = unsafeRefEq(state3.connection)(stepped.connection);
-          if ($106) {
+          var $109 = unsafeRefEq(state3.connection)(stepped.connection);
+          if ($109) {
             return [];
           }
           ;
           return ["connection"];
         }();
         var changes = append25(stepped.changes)(expandChanges);
-        var $107 = hasMiddleware(state3.onNodesChangeMiddlewareMap);
-        if ($107) {
+        var $110 = hasMiddleware(state3.onNodesChangeMiddlewareMap);
+        if ($110) {
           return {
             state: nextState,
             effects: [new RunNodesChangeMiddleware(changes)],
@@ -62326,7 +62342,7 @@ var firstAfter = function(after2) {
             return;
           }
           ;
-          throw new Error("Failed pattern match at React.Store.Shell (line 356, column 3 - line 362, column 73): " + [low2.constructor.name, high2.constructor.name]);
+          throw new Error("Failed pattern match at React.Store.Shell (line 357, column 3 - line 363, column 73): " + [low2.constructor.name, high2.constructor.name]);
         }
         ;
         while (!$tco_done) {
@@ -62379,7 +62395,7 @@ var createStoreWith = function(changeLog) {
                 return new Loop(v.value0.key);
               }
               ;
-              throw new Error("Failed pattern match at React.Store.Shell (line 258, column 7 - line 262, column 30): " + [v.constructor.name]);
+              throw new Error("Failed pattern match at React.Store.Shell (line 259, column 7 - line 263, column 30): " + [v.constructor.name]);
             };
           });
         };
@@ -62482,6 +62498,10 @@ var createStoreWith = function(changeLog) {
             return dispatch_(new ReplaceEdgeSelection(eff.value0));
           }
           ;
+          if (eff instanceof RunTriggerEdgeChanges) {
+            return dispatch_(new TriggerEdgeChanges(eff.value0));
+          }
+          ;
           if (eff instanceof RunNodesChangeMiddleware) {
             return function __do6() {
               var s = readState();
@@ -62544,7 +62564,7 @@ var createStoreWith = function(changeLog) {
               }));
             }
             ;
-            throw new Error("Failed pattern match at React.Store.Shell (line 231, column 9 - line 244, column 83): " + [eff.value0.panZoom.constructor.name]);
+            throw new Error("Failed pattern match at React.Store.Shell (line 232, column 9 - line 245, column 83): " + [eff.value0.panZoom.constructor.name]);
           }
           ;
           if (eff instanceof LogError) {
@@ -62558,11 +62578,11 @@ var createStoreWith = function(changeLog) {
                 return unit;
               }
               ;
-              throw new Error("Failed pattern match at React.Store.Shell (line 247, column 9 - line 249, column 31): " + [s.onError.constructor.name]);
+              throw new Error("Failed pattern match at React.Store.Shell (line 248, column 9 - line 250, column 31): " + [s.onError.constructor.name]);
             };
           }
           ;
-          throw new Error("Failed pattern match at React.Store.Shell (line 151, column 37 - line 249, column 31): " + [eff.constructor.name]);
+          throw new Error("Failed pattern match at React.Store.Shell (line 151, column 37 - line 250, column 31): " + [eff.constructor.name]);
         };
       };
       var addSubscriber = function(identity10) {
@@ -62612,8 +62632,8 @@ var createStoreWith = function(changeLog) {
               return function(next) {
                 var prevV = selector4(prev);
                 var nextV = selector4(next);
-                var $81 = eq50(prevV)(nextV);
-                if ($81) {
+                var $82 = eq50(prevV)(nextV);
+                if ($82) {
                   return pure75(unit);
                 }
                 ;
@@ -66916,14 +66936,14 @@ var buildChanges = function(store) {
               return [];
             }();
             var childPositionChanges = map81(function(cc) {
-              var change1 = new NodePositionChange({
+              var childChange = new NodePositionChange({
                 id: cc.id,
                 position: new Just(cc.position),
                 positionAbsolute: Nothing.value,
                 dragging: Nothing.value
               });
-              return maybe(change1)(function(child) {
-                return rememberResizedChild(child, change1);
+              return maybe(childChange)(function(child) {
+                return rememberResizedChild(child, childChange);
               })(toMaybe(resizedChildOf(cc)));
             })(childChanges);
             return append30(v.value0)(append30(positionChange)(append30(dimensionChange)(childPositionChanges)));
