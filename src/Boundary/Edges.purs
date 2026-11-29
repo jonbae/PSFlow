@@ -107,7 +107,7 @@ import Boundary.Enums
   , positionOut
   )
 import Boundary.Undefined (Undefinable, defined, fromUndefinable, nullUndefinable, requiredProp, toUndefinable)
-import Boundary.Rest (restOf)
+import Boundary.Rest (restKeeping, restOf)
 import Data.Maybe (Maybe, maybe)
 import Boundary.Wrapper (mkComponentWrapper)
 import Effect.Uncurried (mkEffectFn1)
@@ -233,11 +233,13 @@ convertBaseEdge p =
   , markerStart: fromUndefinable p.markerStart
   , interactionWidth: fromUndefinable p.interactionWidth
   , className: fromUndefinable p.className
-  -- Upstream's `...props` rest, less the members ps-flow models on the path:
-  -- `id`, `style`, `markerStart`, `markerEnd`, and `className` cross through
-  -- their fields, and the rest crosses as written, so a `data-*` attribute
-  -- or `aria-label` reaches the DOM under the name the consumer gave it.
-  , pathAttributes: restOf p
+  -- Upstream's `...props` rest: every prop but the path and label ones, in
+  -- the consumer's order, so a `data-*` attribute or `aria-label` reaches the
+  -- DOM under the name the consumer gave it and every attribute in the place
+  -- the consumer wrote it. `id`, `markerStart`, `markerEnd` and `className`
+  -- cross through their fields too, which the path reads. `style` crosses
+  -- through its field alone: React writes it after every other attribute.
+  , pathAttributes: restKeeping [ "id", "markerEnd", "markerStart", "className" ] p
   }
 
 -- | Not memoized, because upstream's is not. ps-flow's own `<BaseEdge />` is —

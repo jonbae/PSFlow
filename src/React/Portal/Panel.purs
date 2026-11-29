@@ -50,8 +50,10 @@ panel =
         pure $ div_
           { className
           , style: opt props.style
-          , "aria-label": opt props."aria-label"
+          -- Upstream's `{...rest}`, in the order its callers write it:
+          -- `<Controls />` passes `data-testid` and then `aria-label`.
           , "data-testid": opt props."data-testid"
+          , "aria-label": opt props."aria-label"
           , "data-message": opt props."data-message"
           -- Straight through, `null` included: React reads a null ref as no
           -- ref, which is exactly what the caller who passed none meant.

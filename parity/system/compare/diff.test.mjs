@@ -116,9 +116,11 @@ test("key order is judged over the keys both sides have", () => {
   );
 });
 
-test("the dom section still compares an element's attributes as a set", () => {
-  const left = { tag: "div", attrs: { class: "a", "data-id": "1" }, children: [] };
-  const right = { tag: "div", attrs: { "data-id": "1", class: "a" }, children: [] };
-  assert.deepEqual(diffValues(left, right, ["dom", "root"]), []);
-  assert.equal(diffValues(left, right, ["props"]).length, 1);
+test("an element's attributes in another order are one order difference at its attrs", () => {
+  const left = { tag: "div", attrs: { "data-id": "1", class: "a" }, children: [] };
+  const right = { tag: "div", attrs: { class: "a", "data-id": "1" }, children: [] };
+  assert.deepEqual(
+    diffValues(left, right, ["dom", "root"]).map((d) => [formatPath(d.path), d.kind, d.left, d.right]),
+    [["dom/root/attrs", "order", ["data-id", "class"], ["class", "data-id"]]]
+  );
 });

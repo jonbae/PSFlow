@@ -578,19 +578,22 @@ handle = unsafePerformEffect $ memo $ reactComponentWithChildren "Handle" \(prop
             store.dispatch
               (Assign (partial { connectionClickStartHandle: Nothing :: Maybe ConnectionClickStartHandle }))
 
-  -- TS `<div … ref={ref} {...rest}>`: the rest comes last.
+  -- TS `<div data-handleid data-nodeid data-handlepos data-id className
+  -- onMouseDown onTouchStart onClick ref {...rest}>`, so the element lists its
+  -- attributes in that order and the rest's in the consumer's. React writes
+  -- `style` after every other attribute, wherever the props list it.
   pure $ div_
     ( spreadOver (map unsafeToForeign props.restAttributes)
-    { className
-    , ref: props.innerRef
-    , style: opt props.style
-    , "data-handleid": opt handleId
-    , "data-nodeid": nodeIdStr
-    , "data-handlepos": positionString props.position
-    , "data-id": dataId
-    , onMouseDown: onPointerDown
-    , onTouchStart: onPointerDown
-    , onClick: if slice.connectOnClick then onClick else handler syntheticEvent \_ -> pure unit
-    }
+        { "data-handleid": opt handleId
+        , "data-nodeid": nodeIdStr
+        , "data-handlepos": positionString props.position
+        , "data-id": dataId
+        , className
+        , onMouseDown: onPointerDown
+        , onTouchStart: onPointerDown
+        , onClick: if slice.connectOnClick then onClick else handler syntheticEvent \_ -> pure unit
+        , ref: props.innerRef
+        , style: opt props.style
+        }
     )
     (reactChildrenToArray props.children)

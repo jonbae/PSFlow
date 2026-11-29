@@ -11,9 +11,10 @@ module Boundary.Rest
   ( class RowLabels
   , rowLabels
   , restOf
+  , restKeeping
   ) where
 
-import Data.Array (foldr, (:))
+import Data.Array (filter, foldr, notElem, (:))
 import Data.Maybe (Maybe(..))
 import Data.Symbol (class IsSymbol, reflectSymbol)
 import Foreign (Foreign)
@@ -40,5 +41,24 @@ restOf :: forall r rl. RowToList r rl => RowLabels rl => Record r -> Maybe (Obje
 restOf props =
   let
     rest = foldr Object.delete (unsafeCoerce props :: Object Foreign) (rowLabels (Proxy :: Proxy rl))
+  in
+    if Object.isEmpty rest then Nothing else Just rest
+
+-- | `restOf`, keeping the named props in the rest. Upstream destructures
+-- | some props a JS-shaped record names and leaves others in its `...rest`,
+-- | and the element lists the rest's attributes in the order the consumer
+-- | wrote them. A prop ps-flow converts, such as `style`, but that upstream
+-- | leaves in the rest is kept here, in its place.
+restKeeping
+  :: forall r rl
+   . RowToList r rl
+  => RowLabels rl
+  => Array String
+  -> Record r
+  -> Maybe (Object Foreign)
+restKeeping kept props =
+  let
+    dropped = filter (\label -> notElem label kept) (rowLabels (Proxy :: Proxy rl))
+    rest = foldr Object.delete (unsafeCoerce props :: Object Foreign) dropped
   in
     if Object.isEmpty rest then Nothing else Just rest
