@@ -12,6 +12,9 @@
 import { Component } from 'react';
 import { click, connect, drag, node, pane, pressKey } from './browser/gestures.mjs';
 
+// Marks a step as a gesture, which `run` awaits without its patience.
+const gesture = (input) => Object.assign((c) => input(c), { gesture: true });
+
 const common = [
   ['a string', () => 'x'],
   ['a number', () => 5],
@@ -157,12 +160,12 @@ const groups = {
   input: {
     props: flow(),
     steps: [
-      ['pane click', (c) => click(pane(c.container))],
-      ['node click', (c) => click(node(c.container, 'b'))],
-      ['node drag', (c) => drag(c, node(c.container, 'b'))],
-      ['connection', (c) => connect(c)],
-      ['Backspace', (c) => pressKey(c, 'Backspace')],
-      ['selection box', (c) => drag(c, pane(c.container), { from: { x: 700, y: 500 }, dx: -120, dy: -90, modifiers: { shiftKey: true } })],
+      ['pane click', gesture((c) => click(pane(c.container)))],
+      ['node click', gesture((c) => click(node(c.container, 'b')))],
+      ['node drag', gesture((c) => drag(c, node(c.container, 'b')))],
+      ['connection', gesture((c) => connect(c))],
+      ['Backspace', gesture((c) => pressKey(c, 'Backspace'))],
+      ['selection box', gesture((c) => drag(c, pane(c.container), { from: { x: 700, y: 500 }, dx: -120, dy: -90, modifiers: { shiftKey: true } }))],
     ],
   },
   // The hooks a consumer reads the store through, and the writes that
@@ -200,6 +203,10 @@ const kindOf = (error) => error?.constructor?.name ?? typeof error;
 
 // A step's promise that has not settled within `patience` is recorded as
 // pending: a fit or a zoom over a store that cannot be read may never settle.
+// A gesture is this file's own pointer or key input, which waits for frames
+// and always settles, so it is awaited without the patience. How long its
+// frames take depends on the machine, and on a loaded one a drag can take
+// longer than the patience on either side. `gesture` marks one.
 const patience = 200;
 const pending = Symbol('pending');
 
@@ -207,7 +214,9 @@ const run = async (c, steps) => {
   const outcomes = [];
   for (const [label, step] of steps) {
     try {
-      const value = await Promise.race([step(c), c.sleep(patience).then(() => pending)]);
+      const value = step.gesture
+        ? await step(c)
+        : await Promise.race([step(c), c.sleep(patience).then(() => pending)]);
       if (value === pending) outcomes.push([label, 'pending']);
       else outcomes.push([label, 'returned', value === undefined ? null : value]);
     } catch (error) {
