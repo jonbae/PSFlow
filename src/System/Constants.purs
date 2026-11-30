@@ -71,13 +71,13 @@ errorId = case _ of
 errorMessage :: ErrorCode -> String
 errorMessage = case _ of
   E001 ->
-    "[React Flow]: Seems like you have not used zustand provider as an ancestor. Help: https://reactflow.dev/error#001"
+    "Seems like you have not used zustand provider as an ancestor. Help: https://reactflow.dev/error#001"
   E002 ->
     "It looks like you've created a new nodeTypes or edgeTypes object. If this wasn't on purpose please define the nodeTypes/edgeTypes outside of the component or memoize them."
   E003 nodeType ->
     "Node type \"" <> nodeType <> "\" not found. Using fallback type \"default\"."
   E004 ->
-    "The React Flow parent container needs a width and a height to render the graph."
+    "The parent container needs a width and a height to render the graph."
   E005 ->
     "Only child nodes can use a parent extent."
   E006 ->
