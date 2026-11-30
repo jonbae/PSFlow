@@ -169,6 +169,8 @@ type JsEdgeTextProps =
   , labelBgStyle :: Undefinable Foreign
   , labelBgPadding :: Undefinable (Array Number)
   , labelBgBorderRadius :: Undefinable Number
+  , className :: Undefinable String
+  , children :: ReactChildren JSX
   }
 
 convertEdgeText :: JsEdgeTextProps -> EdgeTextProps
@@ -182,11 +184,15 @@ convertEdgeText p =
   , labelBgPadding:
       map (labelBgPaddingIn "EdgeText.labelBgPadding") (fromUndefinable p.labelBgPadding)
   , labelBgBorderRadius: fromUndefinable p.labelBgBorderRadius
+  , className: fromUndefinable p.className
+  , children: p.children
+  -- Upstream's `...rest`, which its `<g>` spreads last.
+  , restAttributes: restOf p
   }
 
 edgeText :: ReactComponent JsEdgeTextProps
 edgeText =
-  unsafePerformEffect $ memo $ reactComponent "EdgeText"
+  unsafePerformEffect $ memo $ reactComponentWithChildren "EdgeText"
     \(props :: JsEdgeTextProps) -> pure (element PS.edgeText (convertEdgeText props))
 
 -- ────────────────────────────────────────────────────────────────────────

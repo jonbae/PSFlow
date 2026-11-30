@@ -212,6 +212,9 @@ const pairs = [
     ps: { file: "src/React/Types/Component.purs", type: "PanelProps" },
     js: { file: "src/Boundary/Chrome.purs", type: "JsPanelProps" },
     renames: { innerRef: "ref" },
+    // The rest of upstream's `HTMLAttributes<HTMLDivElement>`, collected
+    // with `Boundary.Rest.restKeeping`.
+    rest: "restAttributes",
   },
   {
     what: "BackgroundProps",
@@ -327,6 +330,9 @@ const pairs = [
     ps: { file: "src/React/Types/Edges.purs", type: "EdgeTextProps" },
     js: { file: "src/Boundary/Edges.purs", type: "JsEdgeTextProps" },
     renames: {},
+    // The rest of upstream's `SVGAttributes<SVGElement>`, collected with
+    // `Boundary.Rest.restOf`.
+    rest: "restAttributes",
   },
   {
     what: "BaseEdgeProps",

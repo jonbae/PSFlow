@@ -377,6 +377,10 @@ type PanelProps =
   -- | to React unread, and `forwardRef` hands `null` when the caller passed
   -- | none.
   , innerRef :: Nullable Foreign
+  -- | Upstream's `...rest`, the rest of `HTMLAttributes<HTMLDivElement>`,
+  -- | which its `<div>` spreads after `className`, `style` and `ref`. A caller
+  -- | with nothing more to add passes `Nothing`.
+  , restAttributes :: Maybe (Object Foreign)
   }
 
 -- Ticket 044 — `<EdgeLabelRenderer />` portal target.

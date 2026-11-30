@@ -38,6 +38,7 @@ import Foreign (Foreign)
 import Foreign.Object (Object)
 import Effect (Effect)
 import React.Basic (JSX)
+import React.Basic.Hooks (ReactChildren)
 import React.Types.Nodes (InternalNode)
 import System.Types.Connection (Connection, FinalConnectionState)
 import System.Types.Edge
@@ -281,6 +282,14 @@ type EdgeTextProps =
   , labelBgStyle :: Maybe Style
   , labelBgPadding :: Maybe { x :: Number, y :: Number }
   , labelBgBorderRadius :: Maybe Number
+  -- | Added to the wrapper's `react-flow__edge-textwrapper` class.
+  , className :: Maybe String
+  -- | Drawn after the label's text, inside its group.
+  , children :: ReactChildren JSX
+  -- | Upstream's `...rest`, the rest of `SVGAttributes<SVGElement>`, which
+  -- | its `<g>` spreads after `transform`, `className` and `visibility`. A
+  -- | caller with nothing more to add passes `Nothing`.
+  , restAttributes :: Maybe (Object Foreign)
   }
 
 -- | Connection validity tag shown on the connection-line during drag.

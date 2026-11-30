@@ -19,11 +19,11 @@ import Data.Nullable (Nullable, toMaybe, toNullable)
 import Data.Tuple.Nested ((/\))
 import Effect (Effect)
 import Effect.Unsafe (unsafePerformEffect)
-import Foreign (Foreign)
+import Foreign (Foreign, unsafeToForeign)
 import React.Basic (JSX, ReactComponent)
-import React.Basic.Hooks (reactComponent, readRef, useEffect, useRef, useState)
+import React.Basic.Hooks (reactChildrenToArray, reactComponentWithChildren, readRef, useEffect, useRef, useState)
 import React.Basic.Hooks as React
-import React.FFI.DOM (g_, opt, rect_, text_, textContent)
+import React.FFI.DOM (g_, opt, rect_, spreadOver, text_, textContent)
 import React.Types.Edges (EdgeTextProps)
 
 defaultPadding :: { x :: Number, y :: Number }
@@ -55,7 +55,7 @@ labelTransform x y width height =
     <> ")"
 
 edgeText :: ReactComponent EdgeTextProps
-edgeText = unsafePerformEffect $ reactComponent "EdgeText" \(props :: EdgeTextProps) -> React.do
+edgeText = unsafePerformEffect $ reactComponentWithChildren "EdgeText" \(props :: EdgeTextProps) -> React.do
   bbox /\ setBBox <- useState initialBBox
   textRef <- useRef (toNullable Nothing :: Nullable Foreign)
 
@@ -97,10 +97,17 @@ edgeText = unsafePerformEffect $ reactComponent "EdgeText" \(props :: EdgeTextPr
           }
           [ textContent lbl ]
       in
+        -- TS `<g transform className visibility {...rest}>`, with the
+        -- consumer's class after the wrapper's, skipped when empty, as `cc`
+        -- skips it, and the children after the text.
         g_
-          { transform
-          , className: "react-flow__edge-textwrapper"
-          , visibility: if bbox.width == 0.0 then "hidden" else "visible"
-          }
-          [ bg, labelText ]
+          ( spreadOver (map unsafeToForeign props.restAttributes)
+              { transform
+              , className: case props.className of
+                  Just c | c /= "" -> "react-flow__edge-textwrapper " <> c
+                  _ -> "react-flow__edge-textwrapper"
+              , visibility: if bbox.width == 0.0 then "hidden" else "visible"
+              }
+          )
+          ([ bg, labelText ] <> reactChildrenToArray props.children)
     _ -> mempty

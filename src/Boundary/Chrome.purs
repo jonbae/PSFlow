@@ -80,7 +80,7 @@ import Boundary.Undefined
   , toUndefinable
   )
 import Boundary.Untagged (asArray, asFunction, asNumber, asString, typeName)
-import Boundary.Rest (restOf)
+import Boundary.Rest (restKeeping)
 import Boundary.Wrapper (mkComponentWrapper)
 import Data.Either (Either(..))
 import Data.Maybe (Maybe(..), fromMaybe)
@@ -125,12 +125,10 @@ import Unsafe.Coerce (unsafeCoerce)
 -- Panel
 -- ────────────────────────────────────────────────────────────────────────
 
--- | Upstream's `PanelProps` is `HTMLAttributes<HTMLDivElement> & { position }`,
--- | and ps-flow models the five attributes its own component forwards. The
--- | rest of `HTMLAttributes` is a gap in the internals: ps-flow's `Panel` has
--- | no rest field, as `BaseEdge` and `ReactFlow` do, for `Boundary.Rest` to
--- | fill, so an unmodelled DOM attribute is dropped here as silently as it
--- | is on the PureScript surface.
+-- | Upstream's `PanelProps` is `HTMLAttributes<HTMLDivElement> & { position }`.
+-- | This record names the members ps-flow's component reads, and
+-- | `Boundary.Rest` collects the rest of `HTMLAttributes` from the props
+-- | object into `restAttributes`.
 type JsPanelProps =
   { position :: Undefinable String
   , className :: Undefinable String
@@ -157,6 +155,9 @@ convertPanel p forwarded =
   , "data-message": fromUndefinable p."data-message"
   , children: p.children
   , innerRef: orNullable p.ref forwarded
+  -- Upstream's `...rest`, in the consumer's order. The three attributes the
+  -- record names are in it too, in their places, as upstream leaves them.
+  , restAttributes: restKeeping [ "aria-label", "data-testid", "data-message" ] p
   }
 
 -- | `forwardRef`, and no `memo` — which is upstream's shape and not the one
@@ -378,10 +379,8 @@ miniMap =
 -- The button `<Controls />` renders for each of its own controls, and the one
 -- a consumer adds their own beside them with. Upstream's props are
 -- `ButtonHTMLAttributes<HTMLButtonElement>`, of which ps-flow models the six
--- its component forwards. The rest is missing from the internals, exactly as
--- it is on `JsPanelProps` against `HTMLAttributes`: the component has no rest
--- field to fill, so an unmodelled DOM attribute is dropped here as silently
--- as it is on the PureScript surface.
+-- its component reads. `Boundary.Rest` collects the rest from the props
+-- object into `restAttributes`.
 -- ────────────────────────────────────────────────────────────────────────
 
 type JsControlButtonProps =
@@ -403,7 +402,9 @@ convertControlButton p =
   , "aria-label": fromUndefinable p."aria-label"
   , style: map asCssObject (fromUndefinable p.style)
   , children: p.children
-  , restAttributes: restOf p
+  -- Upstream's `...rest`, in the consumer's order, with the four props the
+  -- record names in their places.
+  , restAttributes: restKeeping [ "onClick", "disabled", "title", "aria-label" ] p
   }
 
 -- | Not memoized, because upstream's is not — the opposite direction to

@@ -178,4 +178,5 @@ controls =
         , "data-message": Nothing
         , children: reactChildrenFromArray allChildren
         , innerRef: null
+        , restAttributes: Nothing
         }

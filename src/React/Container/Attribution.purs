@@ -52,4 +52,5 @@ attribution =
                 "Please only hide this attribution when you are subscribed to React Flow Pro: https://pro.reactflow.dev"
             , children: reactChildrenFromArray [ link ]
             , innerRef: null
+            , restAttributes: Nothing
             }

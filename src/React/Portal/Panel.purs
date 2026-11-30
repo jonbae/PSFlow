@@ -14,13 +14,15 @@ module React.Portal.Panel
 
 import Prelude
 
-import Data.Maybe (fromMaybe)
+import Data.Maybe (Maybe(..), fromMaybe)
 import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (ReactComponent)
 import React.Basic.Hooks (memo, reactChildrenToArray, reactComponentWithChildren)
-import React.FFI.DOM (div_, opt)
+import Foreign (unsafeToForeign)
+import React.FFI.DOM (div_, opt, spreadOver, spreadUnder)
 import React.Types.Component (PanelProps)
 import System.Types.Connection (PanelPosition(..))
+import Unsafe.Coerce (unsafeCoerce)
 
 panelPositionClasses :: PanelPosition -> String
 panelPositionClasses = case _ of
@@ -47,16 +49,29 @@ panel =
           <> " "
           <> panelPositionClasses props.position
       in
+        -- TS `<div className style ref {...rest}>`. The three attributes
+        -- ps-flow names are upstream's rest too: from JavaScript,
+        -- `restAttributes` keeps them in the consumer's place, and a caller
+        -- inside ps-flow writes them in the order upstream's callers do —
+        -- `<Controls />` passes `data-testid` and then `aria-label`.
         pure $ div_
-          { className
-          , style: opt props.style
-          -- Upstream's `{...rest}`, in the order its callers write it:
-          -- `<Controls />` passes `data-testid` and then `aria-label`.
-          , "data-testid": opt props."data-testid"
-          , "aria-label": opt props."aria-label"
-          , "data-message": opt props."data-message"
-          -- Straight through, `null` included: React reads a null ref as no
-          -- ref, which is exactly what the caller who passed none meant.
-          , ref: props.innerRef
-          }
+          ( spreadUnder
+              ( Just
+                  ( unsafeCoerce
+                      ( spreadOver (map unsafeToForeign props.restAttributes)
+                          { className
+                          , style: opt props.style
+                          -- Straight through, `null` included: React reads a
+                          -- null ref as no ref, which is exactly what the
+                          -- caller who passed none meant.
+                          , ref: props.innerRef
+                          }
+                      )
+                  )
+              )
+              { "data-testid": opt props."data-testid"
+              , "aria-label": opt props."aria-label"
+              , "data-message": opt props."data-message"
+              }
+          )
           (reactChildrenToArray props.children)
