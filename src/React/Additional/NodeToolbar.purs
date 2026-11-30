@@ -24,7 +24,7 @@ import Data.Number (infinity)
 import System.Utils.Number (toString) as Number
 import Data.String (trim) as String
 import Effect.Unsafe (unsafePerformEffect)
-import Foreign (Foreign)
+import Foreign (Foreign, unsafeToForeign)
 import Foreign.Object (Object)
 import Foreign.Object as Object
 import React.Basic (ReactComponent, element)
@@ -32,7 +32,7 @@ import React.Basic.Hooks (reactChildrenFromArray, reactChildrenToArray, reactCom
 import React.Basic.Hooks as React
 import React.Additional.NodeToolbar.Portal (nodeToolbarPortal)
 import React.Context.NodeId (useNodeId)
-import React.FFI.DOM (div_, spreadUnder)
+import React.FFI.DOM (div_, spreadOver, spreadUnder)
 import React.Hook.Store (shallow, useStoreWith)
 import React.Types.Component (NodeToolbarProps)
 import React.Types.Nodes (InternalNode)
@@ -171,14 +171,22 @@ nodeToolbar =
           -- selector resolves (upstream NodeToolbar.tsx:136).
           dataIdStr = String.trim
             (Array.foldl (\acc n -> acc <> unwrap n.id <> " ") "" nodesArr)
-          -- TS `<div style className {...rest} data-id>`: the rest can set
-          -- neither of the first two, and the `data-id` after it wins.
+          -- TS `<div style className {...rest} data-id>`: the element lists
+          -- `style` and `className`, then the rest in the consumer's order,
+          -- then `data-id`, whose value wins. The rest can set neither of
+          -- the first two.
           toolbarDiv = div_
-            ( spreadUnder props.restAttributes
-                { style: toForeignStyle wrapperStyle
-                , className
-                , "data-id": dataIdStr
-                }
+            ( spreadUnder
+                ( Just
+                    ( unsafeCoerce
+                        ( spreadOver (map unsafeToForeign props.restAttributes)
+                            { style: toForeignStyle wrapperStyle
+                            , className
+                            }
+                        )
+                    )
+                )
+                { "data-id": dataIdStr }
             )
             (reactChildrenToArray props.children)
         in

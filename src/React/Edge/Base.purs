@@ -20,7 +20,7 @@ import Prelude
 import Data.Maybe (Maybe(..), fromMaybe)
 import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (JSX, ReactComponent, element)
-import React.Basic.Hooks (memo, reactComponent)
+import React.Basic.Hooks (memo, reactChildrenFromArray, reactComponent)
 import React.Edge.Text (edgeText, labelShown)
 import System.Utils.General (isNumeric)
 import React.FFI.DOM (opt, path_, spreadUnder)
@@ -87,6 +87,9 @@ baseEdge = unsafePerformEffect $ memo $ reactComponent "BaseEdge" \(props :: Bas
             , labelBgStyle: props.labelBgStyle
             , labelBgPadding: props.labelBgPadding
             , labelBgBorderRadius: props.labelBgBorderRadius
+            , className: Nothing
+            , children: reactChildrenFromArray []
+            , restAttributes: Nothing
             }
         _, _, _ -> mempty
     in

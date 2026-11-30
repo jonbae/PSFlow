@@ -8,12 +8,13 @@ module React.Additional.Controls.Button
 
 import Prelude
 
-import Data.Maybe (fromMaybe)
+import Data.Maybe (Maybe(..), fromMaybe)
 import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (ReactComponent)
 import React.Basic.Hooks (memo, reactChildrenToArray, reactComponentWithChildren)
 import Foreign (unsafeToForeign)
-import React.FFI.DOM (button_, opt, spreadOver)
+import React.FFI.DOM (button_, opt, spreadOver, spreadUnder)
+import Unsafe.Coerce (unsafeCoerce)
 import React.Types.Component (ControlButtonProps)
 
 controlButton :: ReactComponent ControlButtonProps
@@ -26,15 +27,25 @@ controlButton =
           <> (if userClass == "" then "" else " " <> userClass)
       in
         -- TS `<button type="button" className={…} {...rest}>`: the rest
-        -- comes last, so a consumer's own `type` replaces `"button"`.
+        -- comes last, so a consumer's own `type` replaces `"button"`. The
+        -- four props ps-flow names are upstream's rest too: from JavaScript,
+        -- `restAttributes` keeps them in the consumer's place, and a caller
+        -- inside ps-flow writes them in the order `<Controls />` passes them.
         pure $ button_
-          ( spreadOver (map unsafeToForeign props.restAttributes)
-              { type: "button"
-              , className
-              , onClick: opt props.onClick
-              , disabled: opt props.disabled
+          ( spreadUnder
+              ( Just
+                  ( unsafeCoerce
+                      ( spreadOver (map unsafeToForeign props.restAttributes)
+                          { type: "button"
+                          , className
+                          }
+                      )
+                  )
+              )
+              { onClick: opt props.onClick
               , title: opt props.title
               , "aria-label": opt props."aria-label"
+              , disabled: opt props.disabled
               , style: opt props.style
               }
           )

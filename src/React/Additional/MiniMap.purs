@@ -363,6 +363,7 @@ miniMap =
         , "data-message": Nothing
         , children: reactChildrenFromArray [ svgEl ]
         , innerRef: null
+        , restAttributes: Nothing
         }
 
 -- | TS `typeof nodeColor === 'string' ? nodeColor : undefined`: a string
