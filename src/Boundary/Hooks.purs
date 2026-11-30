@@ -367,10 +367,10 @@ useViewport = runHook (PS.useStoreWith selectViewportOut shallow)
 selectViewportOut :: JsState -> JsViewport
 selectViewportOut = viewportOut <<< PS.selectViewport
 
--- | Upstream's `options` parameter has a default, so it is optional at the
--- | call site and `includeHiddenNodes` defaults to `false`.
+-- | Upstream's `options` parameter defaults to `{ includeHiddenNodes: false }`,
+-- | so it is optional at the call site and the hook reports no parameters.
 useNodesInitialized :: EffectFn1 (Undefinable JsUseNodesInitializedOptions) Boolean
-useNodesInitialized = mkEffectFn1 \options ->
+useNodesInitialized = withNodesInitializedDefaults $ mkEffectFn1 \options ->
   runHook
     ( PS.useNodesInitialized
         { includeHiddenNodes: fromMaybe false (member options _.includeHiddenNodes) }
@@ -498,6 +498,12 @@ stableViewportChangeIn = cacheCallback (remembering onViewportChangeIn)
 
 foreign import cacheCallback :: forall a b. (a -> b) -> a -> b
 
+-- | The parameter defaults upstream declares on three hooks. See
+-- | `Boundary.Hooks.js`.
+foreign import withKeyPressDefaults :: forall a b r. EffectFn2 a b r -> EffectFn2 a b r
+foreign import withNodeConnectionsDefaults :: forall a r. EffectFn1 a r -> EffectFn1 a r
+foreign import withNodesInitializedDefaults :: forall a r. EffectFn1 a r -> EffectFn1 a r
+
 useOnSelectionChange :: EffectFn1 JsUseOnSelectionChangeOptions Unit
 useOnSelectionChange = mkEffectFn1 \options ->
   runHook
@@ -524,10 +530,11 @@ useHandleConnections = mkEffectFn1 \params ->
 
 -- | Upstream's parameter is optional — it destructures with a `= {}` default —
 -- | so a custom node calling `useNodeConnections()` bare gets the node id from
--- | the surrounding context, which is the common case.
+-- | the surrounding context, which is the common case. The hook reports no
+-- | parameters, as upstream's does.
 useNodeConnections
   :: EffectFn1 (Undefinable JsNodeConnectionsParams) (Array JsHandleConnection)
-useNodeConnections = mkEffectFn1 \params ->
+useNodeConnections = withNodeConnectionsDefaults $ mkEffectFn1 \params ->
   map handleConnectionOut <$>
     runHook
       ( PS.useNodeConnections
@@ -565,9 +572,10 @@ useUpdateNodeInternals = do
 -- | Both parameters are optional upstream, and the first *defaults to `null`* —
 -- | which is why the key code is read with `keyCodeValueIn` rather than the
 -- | null-refusing `keyCodeIn` the five key-code props use. See that function's
--- | own note: on a prop, `null` and absent differ; here they cannot.
+-- | own note: on a prop, `null` and absent differ; here they cannot. The hook
+-- | declares upstream's defaults and reports no parameters, as upstream's does.
 useKeyPress :: EffectFn2 (Undefinable Foreign) (Undefinable JsUseKeyPressOptions) Boolean
-useKeyPress = mkEffectFn2 \keyCode options ->
+useKeyPress = withKeyPressDefaults $ mkEffectFn2 \keyCode options ->
   runHook
     ( PS.useKeyPress
         (map (keyCodeValueIn "useKeyPress") (fromUndefinable keyCode))

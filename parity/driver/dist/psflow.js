@@ -64663,6 +64663,16 @@ var cacheCallback = (convert) => {
     return callbacks.get(callback3);
   };
 };
+var defaultDoc = typeof document !== "undefined" ? document : null;
+var withKeyPressDefaults = (hook) => function useKeyPress3(keyCode = null, options2 = { target: defaultDoc, actInsideInputWithModifier: true }) {
+  return hook(keyCode, options2);
+};
+var withNodeConnectionsDefaults = (hook) => function useNodeConnections3(params = {}) {
+  return hook(params);
+};
+var withNodesInitializedDefaults = (hook) => function useNodesInitialized3(options2 = { includeHiddenNodes: false }) {
+  return hook(options2);
+};
 
 // output/React.Hook.HandleConnections/index.js
 var eq45 = /* @__PURE__ */ eq(eqNodeId);
@@ -65216,7 +65226,7 @@ var readNodeId = function(field2) {
       return unsafeThrow("ps-flow: `" + (field2 + ("` takes a node id or an array of them, got " + (typeName(raw) + "."))));
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Hooks (line 649, column 24 - line 655, column 15): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Hooks (line 657, column 24 - line 663, column 15): " + [v.constructor.name]);
   };
 };
 var useUpdateNodeInternals2 = function __do3() {
@@ -65270,7 +65280,7 @@ var member11 = function(bag) {
     });
   };
 };
-var useNodeConnections2 = function(params) {
+var useNodeConnections2 = /* @__PURE__ */ withNodeConnectionsDefaults(function(params) {
   return map78(map211(handleConnectionOut))(runHook(useNodeConnections({
     nodeId: member11(params)(function(v) {
       return v.id;
@@ -65288,14 +65298,14 @@ var useNodeConnections2 = function(params) {
       return v.onDisconnect;
     }))
   })))();
-};
-var useNodesInitialized2 = function(options2) {
+});
+var useNodesInitialized2 = /* @__PURE__ */ withNodesInitializedDefaults(function(options2) {
   return runHook(useNodesInitialized({
     includeHiddenNodes: fromMaybe(false)(member11(options2)(function(v) {
       return v.includeHiddenNodes;
     }))
   }))();
-};
+});
 var keyPressOptionsIn = function(o) {
   var strictlyFalse = function(u) {
     var v = fromUndefinable(u);
@@ -65307,7 +65317,7 @@ var keyPressOptionsIn = function(o) {
       return false;
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Hooks (line 590, column 21 - line 592, column 21): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Hooks (line 598, column 21 - line 600, column 21): " + [v.constructor.name]);
   };
   var nullish2 = function(u) {
     var v = fromUndefinable(u);
@@ -65325,9 +65335,9 @@ var keyPressOptionsIn = function(o) {
     preventDefault: !strictlyFalse(o.preventDefault)
   };
 };
-var useKeyPress2 = function(keyCode, options2) {
+var useKeyPress2 = /* @__PURE__ */ withKeyPressDefaults(function(keyCode, options2) {
   return runHook(useKeyPress(map126(keyCodeValueIn("useKeyPress"))(fromUndefinable(keyCode)))(maybe(defaultUseKeyPressOptions)(keyPressOptionsIn)(fromUndefinable(options2))))();
-};
+});
 var experimental_useOnNodesChangeMiddleware = function(middleware) {
   registerChangeConvertersForJs();
   return runHook(useOnNodesChangeMiddlewareEntry(unsafeToForeign(middleware)))();

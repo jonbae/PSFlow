@@ -18,3 +18,25 @@ export const cacheCallback = convert => {
     return callbacks.get(callback);
   };
 };
+
+// Upstream gives these three hooks' parameters JavaScript defaults, so a
+// caller may omit them and `Function.length` reports 0. Each wrapper gives
+// its parameters upstream's defaults, written as upstream writes them, and
+// hands them to the crossed hook, which reads each as it reads an omitted
+// argument.
+const defaultDoc = typeof document !== "undefined" ? document : null;
+
+export const withKeyPressDefaults = (hook) =>
+  function useKeyPress(keyCode = null, options = { target: defaultDoc, actInsideInputWithModifier: true }) {
+    return hook(keyCode, options);
+  };
+
+export const withNodeConnectionsDefaults = (hook) =>
+  function useNodeConnections(params = {}) {
+    return hook(params);
+  };
+
+export const withNodesInitializedDefaults = (hook) =>
+  function useNodesInitialized(options = { includeHiddenNodes: false }) {
+    return hook(options);
+  };

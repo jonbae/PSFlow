@@ -296,9 +296,10 @@ Every export reaches the JS surface through the **boundary module** and a
   throws at mount with a message, so a dropped prop can't pass for an unset
   one.
 - **Report a truthful shape.** Surface parity compares `Function.length`. Where
-  upstream's parameters carry JavaScript defaults, its arity is `0`; record the
-  difference as a permanent allowlist entry rather than writing a wrapper that
-  misreports its own shape.
+  upstream's parameters carry JavaScript defaults, its arity is `0`. Give the
+  crossed function the same defaults, as `Boundary.Hooks.js` does for
+  `useKeyPress`, so its shape is true and matches. Don't write a wrapper that
+  reads `arguments` to report a length it doesn't declare.
 
 ## Proving a port
 
