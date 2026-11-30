@@ -33875,7 +33875,7 @@ var infiniteExtent = /* @__PURE__ */ function() {
 }();
 var errorMessage = function(v) {
   if (v instanceof E001) {
-    return "[React Flow]: Seems like you have not used zustand provider as an ancestor. Help: https://reactflow.dev/error#001";
+    return "Seems like you have not used zustand provider as an ancestor. Help: https://reactflow.dev/error#001";
   }
   ;
   if (v instanceof E002) {
@@ -33887,7 +33887,7 @@ var errorMessage = function(v) {
   }
   ;
   if (v instanceof E004) {
-    return "The React Flow parent container needs a width and a height to render the graph.";
+    return "The parent container needs a width and a height to render the graph.";
   }
   ;
   if (v instanceof E005) {
