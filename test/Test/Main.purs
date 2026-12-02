@@ -293,9 +293,9 @@ main = do
     (C.elementSelectionKeys == [ "Enter", " ", "Escape" ])
 
   -- 007: errorMessage covers parameterless and parameterised codes.
-  assert "errorMessage E001 prefix"
+  assert "errorMessage E001 is upstream's, with no prefix"
     (C.errorMessage C.E001 ==
-      "[React Flow]: Seems like you have not used zustand provider as an ancestor. Help: https://reactflow.dev/error#001")
+      "Seems like you have not used zustand provider as an ancestor. Help: https://reactflow.dev/error#001")
   assert "errorMessage E003 interpolates the node type"
     (C.errorMessage (C.E003 "myType") ==
       "Node type \"myType\" not found. Using fallback type \"default\".")
