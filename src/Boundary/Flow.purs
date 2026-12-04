@@ -136,7 +136,7 @@ import Boundary.Elements
   , snapGridIn
   , viewportIn
   )
-import Boundary.Original (remembering, stably)
+import Boundary.Original (remembering, stably, stablyValue)
 import Boundary.Edges
   ( JsConnectionLineComponentProps
   , JsEdgeProps
@@ -156,6 +156,7 @@ import Boundary.FlowMembers (JsAriaLabelConfig, ariaLabelConfigIn, panOnDragIn)
 import Boundary.Rest (restOf)
 import Boundary.Store (JsStoreView, storeViewOf)
 import Boundary.Undefined (Undefinable, fromUndefinable, isNull, orNullable)
+import Data.Function.Uncurried (Fn2, runFn2)
 import Data.Maybe (Maybe(..))
 import Data.Nullable (Nullable)
 import Effect.Unsafe (unsafePerformEffect)
@@ -430,13 +431,13 @@ convertProps p forwarded =
   , connectionLineContainerStyle:
       map (stably "connectionLineContainerStyle" asCssStyle) (fromUndefinable p.connectionLineContainerStyle)
   , connectionMode: map (stably "connectionMode" (connectionModeIn "connectionMode")) (fromUndefinable p.connectionMode)
-  , deleteKeyCode: keyCodeIn "deleteKeyCode" p.deleteKeyCode
-  , selectionKeyCode: keyCodeIn "selectionKeyCode" p.selectionKeyCode
+  , deleteKeyCode: stablyValue "deleteKeyCode" (keyCodeIn "deleteKeyCode") p.deleteKeyCode
+  , selectionKeyCode: stablyValue "selectionKeyCode" (keyCodeIn "selectionKeyCode") p.selectionKeyCode
   , selectionOnDrag: fromUndefinable p.selectionOnDrag
   , selectionMode: map (stably "selectionMode" (selectionModeIn "selectionMode")) (fromUndefinable p.selectionMode)
-  , panActivationKeyCode: keyCodeIn "panActivationKeyCode" p.panActivationKeyCode
-  , multiSelectionKeyCode: keyCodeIn "multiSelectionKeyCode" p.multiSelectionKeyCode
-  , zoomActivationKeyCode: keyCodeIn "zoomActivationKeyCode" p.zoomActivationKeyCode
+  , panActivationKeyCode: stablyValue "panActivationKeyCode" (keyCodeIn "panActivationKeyCode") p.panActivationKeyCode
+  , multiSelectionKeyCode: stablyValue "multiSelectionKeyCode" (keyCodeIn "multiSelectionKeyCode") p.multiSelectionKeyCode
+  , zoomActivationKeyCode: stablyValue "zoomActivationKeyCode" (keyCodeIn "zoomActivationKeyCode") p.zoomActivationKeyCode
   , snapToGrid: fromUndefinable p.snapToGrid
   , snapGrid: map (stably "snapGrid" (snapGridIn "snapGrid")) (fromUndefinable p.snapGrid)
   , onlyRenderVisibleElements: fromUndefinable p.onlyRenderVisibleElements
@@ -534,7 +535,7 @@ reactFlow =
   forwardNullableRef "ReactFlow" \(props :: JsFlowProps) forwarded ->
     changeLogProvider jsChangeLog
       [ element PS.reactFlow
-          ( (convertProps props forwarded)
+          ( (keepJusts (convertProps props forwarded))
               { children = reactChildrenFromArray
                   ( [ keyed "ps-flow-store-defaults"
                         (element storeDefaults { defaultNodes: props.defaultNodes, defaultEdges: props.defaultEdges })
@@ -574,6 +575,13 @@ storeDefaults =
       , defaultNodes: p.defaultNodes
       , defaultEdges: p.defaultEdges
       }
+
+-- | The record `convertProps` made, with each `Just` swapped for the one made
+-- | the last time that prop held the same value. See `Boundary.Flow.js`.
+foreign import keepJustsImpl :: forall r. Fn2 (Maybe Unit) (Record r) (Record r)
+
+keepJusts :: forall r. Record r -> Record r
+keepJusts = runFn2 keepJustsImpl (Just unit)
 
 foreign import storeDefaultsWriter
   :: ReactComponent

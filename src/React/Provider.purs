@@ -40,9 +40,12 @@ reactFlowProvider =
   unsafePerformEffect $ reactComponentWithChildren "ReactFlowProvider"
     \(props :: ReactFlowProviderProps n e) -> React.do
       changeLog <- useContext changeLogContext
-      store <- useMemo unit \_ ->
-        unsafePerformEffect (createStoreWith changeLog (toInitOptions props))
-      pure $ storeProvider (Just (storeToOpaque store))
+      -- The context's value is made once with the store, as upstream provides
+      -- the store itself: a new value on each render would re-render every
+      -- component that reads the context, each node among them.
+      provided <- useMemo unit \_ ->
+        Just (storeToOpaque (unsafePerformEffect (createStoreWith changeLog (toInitOptions props))))
+      pure $ storeProvider provided
         [ element batchProvider { children: props.children } ]
   where
   toInitOptions :: ReactFlowProviderProps n e -> InitialStateOptions n e
