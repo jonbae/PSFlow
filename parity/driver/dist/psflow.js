@@ -1114,7 +1114,7 @@ var require_react_development = __commonJS({
           var dispatcher = resolveDispatcher();
           return dispatcher.useCallback(callback3, deps);
         }
-        function useMemo15(create4, deps) {
+        function useMemo17(create4, deps) {
           var dispatcher = resolveDispatcher();
           return dispatcher.useMemo(create4, deps);
         }
@@ -1886,7 +1886,7 @@ var require_react_development = __commonJS({
         exports.useImperativeHandle = useImperativeHandle;
         exports.useInsertionEffect = useInsertionEffect;
         exports.useLayoutEffect = useLayoutEffect3;
-        exports.useMemo = useMemo15;
+        exports.useMemo = useMemo17;
         exports.useReducer = useReducer;
         exports.useRef = useRef3;
         exports.useState = useState6;
@@ -28744,6 +28744,17 @@ var stablyImpl = (key2, convert, value12) => {
   if (!cache.has(value12)) cache.set(value12, convert(value12));
   return cache.get(value12);
 };
+var lastPrimitives = /* @__PURE__ */ new Map();
+var stablyValueImpl = (key2, convert, value12) => {
+  if (typeof value12 === "object" && value12 !== null || typeof value12 === "function") {
+    return stablyImpl(key2, convert, value12);
+  }
+  const last3 = lastPrimitives.get(key2);
+  if (last3 !== void 0 && Object.is(last3.value, value12)) return last3.converted;
+  const converted = convert(value12);
+  lastPrimitives.set(key2, { value: value12, converted });
+  return converted;
+};
 
 // output/Foreign/foreign.js
 function typeOf(value12) {
@@ -29314,6 +29325,13 @@ var readString = function(dictMonad) {
 };
 
 // output/Boundary.Original/index.js
+var stablyValue = function(key2) {
+  return function(convert) {
+    return function(js) {
+      return stablyValueImpl(key2, convert, js);
+    };
+  };
+};
 var stably = function(key2) {
   return function(convert) {
     return function(js) {
@@ -45828,6 +45846,33 @@ function storeDefaultsWriter({ view, defaultNodes, defaultEdges }) {
   }, [defaultNodes, defaultEdges]);
   return null;
 }
+var keptJusts = /* @__PURE__ */ new Map();
+var keptJust = (key2, just) => {
+  let kept = keptJusts.get(key2);
+  if (kept === void 0) {
+    kept = { byReference: /* @__PURE__ */ new WeakMap(), last: null };
+    keptJusts.set(key2, kept);
+  }
+  const value12 = just.value0;
+  if (typeof value12 === "object" && value12 !== null || typeof value12 === "function") {
+    const earlier = kept.byReference.get(value12);
+    if (earlier !== void 0) return earlier;
+    kept.byReference.set(value12, just);
+    return just;
+  }
+  if (kept.last !== null && Object.is(kept.last.value0, value12)) return kept.last;
+  kept.last = just;
+  return just;
+};
+var keepJustsImpl = (sample, record2) => {
+  const Just2 = sample.constructor;
+  const kept = {};
+  for (const key2 of Object.keys(record2)) {
+    const value12 = record2[key2];
+    kept[key2] = value12 instanceof Just2 ? keptJust(key2, value12) : value12;
+  }
+  return kept;
+};
 
 // output/Data.Array.NonEmpty.Internal/index.js
 var NonEmptyArray = function(x) {
@@ -58095,6 +58140,7 @@ var useStore24 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ *
     return "isParent";
   }
 })(eqBoolean)));
+var useMemo5 = /* @__PURE__ */ useMemo(eqString);
 var eq39 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var unless6 = /* @__PURE__ */ unless(applicativeEffect);
 var elem10 = /* @__PURE__ */ elem2(eqString);
@@ -58357,299 +58403,303 @@ var buildNodeClassName = function(p) {
 };
 var nodeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("NodeWrapper")(function(v) {
   return bind123(useStore24(selectNodeSlice(v.id)))(function(slice3) {
-    var nodeTypeInit = fromMaybe("default")(slice3.node.nodeType);
-    var resolved = unsafePerformEffect(resolveNodeComponent(v.nodeTypes)(v.onError)(nodeTypeInit));
-    var isSelectable = function() {
-      if (slice3.node.selectable instanceof Just) {
-        return slice3.node.selectable.value0;
-      }
-      ;
-      if (slice3.node.selectable instanceof Nothing) {
-        return v.elementsSelectable;
-      }
-      ;
-      throw new Error("Failed pattern match at React.Component.NodeWrapper (line 345, column 24 - line 347, column 46): " + [slice3.node.selectable.constructor.name]);
-    }();
-    var isFocusable = fromMaybe(false)(slice3.node.focusable) || v.nodesFocusable && isNothing(slice3.node.focusable);
-    var isDraggable = function() {
-      if (slice3.node.draggable instanceof Just) {
-        return slice3.node.draggable.value0;
-      }
-      ;
-      if (slice3.node.draggable instanceof Nothing) {
-        return v.nodesDraggable;
-      }
-      ;
-      throw new Error("Failed pattern match at React.Component.NodeWrapper (line 342, column 23 - line 344, column 42): " + [slice3.node.draggable.constructor.name]);
-    }();
-    var isConnectable = function() {
-      if (slice3.node.connectable instanceof Just) {
-        return slice3.node.connectable.value0;
-      }
-      ;
-      if (slice3.node.connectable instanceof Nothing) {
-        return v.nodesConnectable;
-      }
-      ;
-      throw new Error("Failed pattern match at React.Component.NodeWrapper (line 348, column 25 - line 350, column 44): " + [slice3.node.connectable.constructor.name]);
-    }();
-    var hasDims = nodeHasDimensions(slice3.node);
-    return bind123(useStoreApi)(function(store) {
-      return bind123(useNodeObserver({
-        node: slice3.node,
-        nodeType: resolved.nodeType,
-        hasDimensions: hasDims,
-        resizeObserver: v.resizeObserver
-      }))(function(nodeRef) {
-        return bind123(useDrag({
-          wrapperRef: nodeRef,
-          disabled: eq39(slice3.node.hidden)(new Just(true)) || !isDraggable,
-          nodeId: new Just(v.id),
-          noDragClassName: new Just(v.noDragClassName),
-          handleSelector: slice3.node.dragHandle,
-          isSelectable,
-          nodeClickDistance: fromMaybe(0)(v.nodeClickDistance),
-          autoPanSpeed: Nothing.value,
-          getStoreItems: mkDragStoreItems2(store),
-          onDragStart: Nothing.value,
-          onDragEnd: Nothing.value,
-          onNodeMouseDown: new Just(function(nid) {
-            return handleNodeClick({
-              id: nid,
-              store,
-              unselect: false,
-              nodeRef
-            });
-          })
-        }))(function(dragging) {
-          return bind123(useMoveSelectedNodes)(function(moveSelectedNodes2) {
-            var onKeyDownHandler = function(ke) {
-              return function __do5() {
-                var inputFocused = isInputDOMNode(ke)();
-                return unless6(inputFocused || v.disableKeyboardA11y)(function() {
-                  var shift = shiftKey2(ke);
-                  var k = key(ke);
-                  var $80 = elem10(k)(elementSelectionKeys) && isSelectable;
-                  if ($80) {
-                    return handleNodeClick({
-                      id: v.id,
-                      store,
-                      unselect: k === "Escape",
-                      nodeRef
-                    });
-                  }
-                  ;
-                  var v1 = lookup7(k)(arrowKeyDiffs);
-                  if (v1 instanceof Just && (isDraggable && eq39(slice3.node.selected)(new Just(true)))) {
-                    return function __do6() {
-                      preventDefault(toEvent2(ke))();
-                      return moveNodesByArrowKey({
+    return bind123(useMemo5(v.id)(function(v1) {
+      return new Just(v.id);
+    }))(function(providedId) {
+      var nodeTypeInit = fromMaybe("default")(slice3.node.nodeType);
+      var resolved = unsafePerformEffect(resolveNodeComponent(v.nodeTypes)(v.onError)(nodeTypeInit));
+      var isSelectable = function() {
+        if (slice3.node.selectable instanceof Just) {
+          return slice3.node.selectable.value0;
+        }
+        ;
+        if (slice3.node.selectable instanceof Nothing) {
+          return v.elementsSelectable;
+        }
+        ;
+        throw new Error("Failed pattern match at React.Component.NodeWrapper (line 349, column 24 - line 351, column 46): " + [slice3.node.selectable.constructor.name]);
+      }();
+      var isFocusable = fromMaybe(false)(slice3.node.focusable) || v.nodesFocusable && isNothing(slice3.node.focusable);
+      var isDraggable = function() {
+        if (slice3.node.draggable instanceof Just) {
+          return slice3.node.draggable.value0;
+        }
+        ;
+        if (slice3.node.draggable instanceof Nothing) {
+          return v.nodesDraggable;
+        }
+        ;
+        throw new Error("Failed pattern match at React.Component.NodeWrapper (line 346, column 23 - line 348, column 42): " + [slice3.node.draggable.constructor.name]);
+      }();
+      var isConnectable = function() {
+        if (slice3.node.connectable instanceof Just) {
+          return slice3.node.connectable.value0;
+        }
+        ;
+        if (slice3.node.connectable instanceof Nothing) {
+          return v.nodesConnectable;
+        }
+        ;
+        throw new Error("Failed pattern match at React.Component.NodeWrapper (line 352, column 25 - line 354, column 44): " + [slice3.node.connectable.constructor.name]);
+      }();
+      var hasDims = nodeHasDimensions(slice3.node);
+      return bind123(useStoreApi)(function(store) {
+        return bind123(useNodeObserver({
+          node: slice3.node,
+          nodeType: resolved.nodeType,
+          hasDimensions: hasDims,
+          resizeObserver: v.resizeObserver
+        }))(function(nodeRef) {
+          return bind123(useDrag({
+            wrapperRef: nodeRef,
+            disabled: eq39(slice3.node.hidden)(new Just(true)) || !isDraggable,
+            nodeId: new Just(v.id),
+            noDragClassName: new Just(v.noDragClassName),
+            handleSelector: slice3.node.dragHandle,
+            isSelectable,
+            nodeClickDistance: fromMaybe(0)(v.nodeClickDistance),
+            autoPanSpeed: Nothing.value,
+            getStoreItems: mkDragStoreItems2(store),
+            onDragStart: Nothing.value,
+            onDragEnd: Nothing.value,
+            onNodeMouseDown: new Just(function(nid) {
+              return handleNodeClick({
+                id: nid,
+                store,
+                unselect: false,
+                nodeRef
+              });
+            })
+          }))(function(dragging) {
+            return bind123(useMoveSelectedNodes)(function(moveSelectedNodes2) {
+              var onKeyDownHandler = function(ke) {
+                return function __do5() {
+                  var inputFocused = isInputDOMNode(ke)();
+                  return unless6(inputFocused || v.disableKeyboardA11y)(function() {
+                    var shift = shiftKey2(ke);
+                    var k = key(ke);
+                    var $82 = elem10(k)(elementSelectionKeys) && isSelectable;
+                    if ($82) {
+                      return handleNodeClick({
                         id: v.id,
                         store,
-                        key: k,
-                        direction: v1.value0,
-                        factor: function() {
-                          if (shift) {
-                            return 4;
-                          }
-                          ;
-                          return 1;
-                        }(),
-                        positionAbsolute: slice3.node.internals.positionAbsolute,
-                        moveSelectedNodes: moveSelectedNodes2
-                      })();
+                        unselect: k === "Escape",
+                        nodeRef
+                      });
+                    }
+                    ;
+                    var v1 = lookup7(k)(arrowKeyDiffs);
+                    if (v1 instanceof Just && (isDraggable && eq39(slice3.node.selected)(new Just(true)))) {
+                      return function __do6() {
+                        preventDefault(toEvent2(ke))();
+                        return moveNodesByArrowKey({
+                          id: v.id,
+                          store,
+                          key: k,
+                          direction: v1.value0,
+                          factor: function() {
+                            if (shift) {
+                              return 4;
+                            }
+                            ;
+                            return 1;
+                          }(),
+                          positionAbsolute: slice3.node.internals.positionAbsolute,
+                          moveSelectedNodes: moveSelectedNodes2
+                        })();
+                      };
+                    }
+                    ;
+                    return pure66(unit);
+                  }())();
+                };
+              };
+              var onKeyDownEventHandler = handler(syntheticEvent)(function(se) {
+                return onKeyDownHandler(se);
+              });
+              var inlineDims = getNodeInlineStyleDimensions(slice3.node);
+              var hasPointerEvents = isSelectable || (isDraggable || (isJust(v.onClick) || (isJust(v.onMouseEnter) || (isJust(v.onMouseMove) || isJust(v.onMouseLeave)))));
+              var fireMouseHandler = function(mCb) {
+                return function(me) {
+                  if (mCb instanceof Just) {
+                    return mCb.value0(me)(slice3.node.internals.userNode);
+                  }
+                  ;
+                  if (mCb instanceof Nothing) {
+                    return pure66(unit);
+                  }
+                  ;
+                  throw new Error("Failed pattern match at React.Component.NodeWrapper (line 426, column 35 - line 428, column 31): " + [mCb.constructor.name]);
+                };
+              };
+              var onClickHandler = handler(syntheticEvent)(function(se) {
+                return function __do5() {
+                  var st = store.getState();
+                  when21(isSelectable && (!st.selectNodesOnDrag || (!isDraggable || st.nodeDragThreshold > 0)))(handleNodeClick({
+                    id: v.id,
+                    store,
+                    unselect: false,
+                    nodeRef
+                  }))();
+                  return fireMouseHandler(v.onClick)(se)();
+                };
+              });
+              var onContextMenuHandler = handler(syntheticEvent)(function(se) {
+                return fireMouseHandler(v.onContextMenu)(se);
+              });
+              var onDoubleClickHandler = handler(syntheticEvent)(function(se) {
+                return fireMouseHandler(v.onDoubleClick)(se);
+              });
+              var onMouseEnterHandler = handler(syntheticEvent)(function(se) {
+                return fireMouseHandler(v.onMouseEnter)(se);
+              });
+              var onMouseLeaveHandler = handler(syntheticEvent)(function(se) {
+                return fireMouseHandler(v.onMouseLeave)(se);
+              });
+              var onMouseMoveHandler = handler(syntheticEvent)(function(se) {
+                return fireMouseHandler(v.onMouseMove)(se);
+              });
+              var dims = fromMaybe({
+                width: 0,
+                height: 0
+              })(getNodeDimensions(slice3.node));
+              var onFocusHandler = handler_(unless6(v.disableKeyboardA11y)(function __do5() {
+                var current = map124(toMaybe)(readRef(nodeRef))();
+                var focusVisible = function() {
+                  if (current instanceof Nothing) {
+                    return false;
+                  }
+                  ;
+                  if (current instanceof Just) {
+                    return matches(":focus-visible")(toElement(current.value0))();
+                  }
+                  ;
+                  throw new Error("Failed pattern match at React.Component.NodeWrapper (line 504, column 29 - line 506, column 89): " + [current.constructor.name]);
+                }();
+                return when21(focusVisible)(function __do6() {
+                  var st = store.getState();
+                  return when21(st.autoPanOnNodeFocus)(function() {
+                    var paneRect = {
+                      x: 0,
+                      y: 0,
+                      width: st.width,
+                      height: st.height
                     };
+                    var visible = getNodesInside([slice3.node])(paneRect)(st.transform)({
+                      partially: true,
+                      excludeNonSelectable: false
+                    });
+                    return when21($$null(visible))(function() {
+                      var cy = slice3.node.position.y + dims.height / 2;
+                      var cx = slice3.node.position.x + dims.width / 2;
+                      return store.dispatch(new SetCenter(cx, cy, {
+                        duration: Nothing.value,
+                        ease: Nothing.value,
+                        interpolate: Nothing.value,
+                        zoom: new Just(st.transform.scale)
+                      }));
+                    }());
+                  }())();
+                })();
+              }));
+              var dimStyle = toForeignStyle11({
+                width: inlineDims.width,
+                height: inlineDims.height
+              });
+              var baseStyle = toForeignStyle11({
+                zIndex: slice3.node.internals.z,
+                transform: nodeTransform(slice3.node.internals.positionAbsolute),
+                pointerEvents: function() {
+                  if (hasPointerEvents) {
+                    return "all";
                   }
                   ;
-                  return pure66(unit);
-                }())();
-              };
-            };
-            var onKeyDownEventHandler = handler(syntheticEvent)(function(se) {
-              return onKeyDownHandler(se);
-            });
-            var inlineDims = getNodeInlineStyleDimensions(slice3.node);
-            var hasPointerEvents = isSelectable || (isDraggable || (isJust(v.onClick) || (isJust(v.onMouseEnter) || (isJust(v.onMouseMove) || isJust(v.onMouseLeave)))));
-            var fireMouseHandler = function(mCb) {
-              return function(me) {
-                if (mCb instanceof Just) {
-                  return mCb.value0(me)(slice3.node.internals.userNode);
-                }
-                ;
-                if (mCb instanceof Nothing) {
-                  return pure66(unit);
-                }
-                ;
-                throw new Error("Failed pattern match at React.Component.NodeWrapper (line 422, column 35 - line 424, column 31): " + [mCb.constructor.name]);
-              };
-            };
-            var onClickHandler = handler(syntheticEvent)(function(se) {
-              return function __do5() {
-                var st = store.getState();
-                when21(isSelectable && (!st.selectNodesOnDrag || (!isDraggable || st.nodeDragThreshold > 0)))(handleNodeClick({
-                  id: v.id,
-                  store,
-                  unselect: false,
-                  nodeRef
-                }))();
-                return fireMouseHandler(v.onClick)(se)();
-              };
-            });
-            var onContextMenuHandler = handler(syntheticEvent)(function(se) {
-              return fireMouseHandler(v.onContextMenu)(se);
-            });
-            var onDoubleClickHandler = handler(syntheticEvent)(function(se) {
-              return fireMouseHandler(v.onDoubleClick)(se);
-            });
-            var onMouseEnterHandler = handler(syntheticEvent)(function(se) {
-              return fireMouseHandler(v.onMouseEnter)(se);
-            });
-            var onMouseLeaveHandler = handler(syntheticEvent)(function(se) {
-              return fireMouseHandler(v.onMouseLeave)(se);
-            });
-            var onMouseMoveHandler = handler(syntheticEvent)(function(se) {
-              return fireMouseHandler(v.onMouseMove)(se);
-            });
-            var dims = fromMaybe({
-              width: 0,
-              height: 0
-            })(getNodeDimensions(slice3.node));
-            var onFocusHandler = handler_(unless6(v.disableKeyboardA11y)(function __do5() {
-              var current = map124(toMaybe)(readRef(nodeRef))();
-              var focusVisible = function() {
-                if (current instanceof Nothing) {
-                  return false;
-                }
-                ;
-                if (current instanceof Just) {
-                  return matches(":focus-visible")(toElement(current.value0))();
-                }
-                ;
-                throw new Error("Failed pattern match at React.Component.NodeWrapper (line 500, column 29 - line 502, column 89): " + [current.constructor.name]);
-              }();
-              return when21(focusVisible)(function __do6() {
-                var st = store.getState();
-                return when21(st.autoPanOnNodeFocus)(function() {
-                  var paneRect = {
-                    x: 0,
-                    y: 0,
-                    width: st.width,
-                    height: st.height
-                  };
-                  var visible = getNodesInside([slice3.node])(paneRect)(st.transform)({
-                    partially: true,
-                    excludeNonSelectable: false
-                  });
-                  return when21($$null(visible))(function() {
-                    var cy = slice3.node.position.y + dims.height / 2;
-                    var cx = slice3.node.position.x + dims.width / 2;
-                    return store.dispatch(new SetCenter(cx, cy, {
-                      duration: Nothing.value,
-                      ease: Nothing.value,
-                      interpolate: Nothing.value,
-                      zoom: new Just(st.transform.scale)
-                    }));
-                  }());
-                }())();
-              })();
-            }));
-            var dimStyle = toForeignStyle11({
-              width: inlineDims.width,
-              height: inlineDims.height
-            });
-            var baseStyle = toForeignStyle11({
-              zIndex: slice3.node.internals.z,
-              transform: nodeTransform(slice3.node.internals.positionAbsolute),
-              pointerEvents: function() {
-                if (hasPointerEvents) {
-                  return "all";
-                }
-                ;
-                return "none";
-              }(),
-              visibility: function() {
-                if (hasDims) {
-                  return "visible";
-                }
-                ;
-                return "hidden";
-              }()
-            });
-            var mergedStyle = mergeStyles(mergeStyles(baseStyle)(fromMaybe(emptyForeign2)(map67(unsafeToForeign)(slice3.node.style))))(dimStyle);
-            return pure128(function() {
-              var $91 = eq39(slice3.node.hidden)(new Just(true));
-              if ($91) {
-                return mempty18;
-              }
-              ;
-              return div_(spreadOver(map67(unOpaque)(slice3.node.domAttributes))({
-                className: buildNodeClassName({
-                  nodeType: resolved.nodeType,
-                  noPanClassName: v.noPanClassName,
-                  className: fromMaybe("")(slice3.node.className),
-                  isDraggable,
-                  isSelectable,
-                  isParent: slice3.isParent,
-                  selected: eq39(slice3.node.selected)(new Just(true)),
-                  dragging
-                }),
-                ref: nodeRef,
-                style: mergedStyle,
-                "data-id": v.id,
-                "data-testid": "rf__node-" + v.id,
-                onMouseEnter: onMouseEnterHandler,
-                onMouseMove: onMouseMoveHandler,
-                onMouseLeave: onMouseLeaveHandler,
-                onContextMenu: onContextMenuHandler,
-                onClick: onClickHandler,
-                onDoubleClick: onDoubleClickHandler,
-                onKeyDown: function() {
-                  if (isFocusable) {
-                    return onKeyDownEventHandler;
-                  }
-                  ;
-                  return handler_(pure66(unit));
+                  return "none";
                 }(),
-                onFocus: function() {
-                  if (isFocusable) {
-                    return onFocusHandler;
+                visibility: function() {
+                  if (hasDims) {
+                    return "visible";
                   }
                   ;
-                  return handler_(pure66(unit));
-                }(),
-                tabIndex: opt(function() {
-                  if (isFocusable) {
-                    return new Just(0);
-                  }
-                  ;
-                  return Nothing.value;
-                }()),
-                role: opt(function() {
-                  if (slice3.node.ariaRole instanceof Just) {
-                    return new Just(slice3.node.ariaRole.value0);
-                  }
-                  ;
-                  if (slice3.node.ariaRole instanceof Nothing) {
+                  return "hidden";
+                }()
+              });
+              var mergedStyle = mergeStyles(mergeStyles(baseStyle)(fromMaybe(emptyForeign2)(map67(unsafeToForeign)(slice3.node.style))))(dimStyle);
+              return pure128(function() {
+                var $93 = eq39(slice3.node.hidden)(new Just(true));
+                if ($93) {
+                  return mempty18;
+                }
+                ;
+                return div_(spreadOver(map67(unOpaque)(slice3.node.domAttributes))({
+                  className: buildNodeClassName({
+                    nodeType: resolved.nodeType,
+                    noPanClassName: v.noPanClassName,
+                    className: fromMaybe("")(slice3.node.className),
+                    isDraggable,
+                    isSelectable,
+                    isParent: slice3.isParent,
+                    selected: eq39(slice3.node.selected)(new Just(true)),
+                    dragging
+                  }),
+                  ref: nodeRef,
+                  style: mergedStyle,
+                  "data-id": v.id,
+                  "data-testid": "rf__node-" + v.id,
+                  onMouseEnter: onMouseEnterHandler,
+                  onMouseMove: onMouseMoveHandler,
+                  onMouseLeave: onMouseLeaveHandler,
+                  onContextMenu: onContextMenuHandler,
+                  onClick: onClickHandler,
+                  onDoubleClick: onDoubleClickHandler,
+                  onKeyDown: function() {
                     if (isFocusable) {
-                      return new Just("group");
+                      return onKeyDownEventHandler;
+                    }
+                    ;
+                    return handler_(pure66(unit));
+                  }(),
+                  onFocus: function() {
+                    if (isFocusable) {
+                      return onFocusHandler;
+                    }
+                    ;
+                    return handler_(pure66(unit));
+                  }(),
+                  tabIndex: opt(function() {
+                    if (isFocusable) {
+                      return new Just(0);
                     }
                     ;
                     return Nothing.value;
-                  }
-                  ;
-                  throw new Error("Failed pattern match at React.Component.NodeWrapper (line 559, column 26 - line 561, column 73): " + [slice3.node.ariaRole.constructor.name]);
-                }()),
-                "aria-roledescription": "node",
-                "aria-describedby": opt(function() {
-                  if (v.disableKeyboardA11y) {
-                    return Nothing.value;
-                  }
-                  ;
-                  return new Just(ariaNodeDescKey + ("-" + v.rfId));
-                }()),
-                "aria-label": opt(slice3.node.ariaLabel)
-              }))([nodeIdProvider(new Just(v.id))([element(resolved.component)(mkNodeProps(slice3.node)(resolved.nodeType)(isSelectable)(isDraggable)(isConnectable)(dragging))])]);
-            }());
+                  }()),
+                  role: opt(function() {
+                    if (slice3.node.ariaRole instanceof Just) {
+                      return new Just(slice3.node.ariaRole.value0);
+                    }
+                    ;
+                    if (slice3.node.ariaRole instanceof Nothing) {
+                      if (isFocusable) {
+                        return new Just("group");
+                      }
+                      ;
+                      return Nothing.value;
+                    }
+                    ;
+                    throw new Error("Failed pattern match at React.Component.NodeWrapper (line 563, column 26 - line 565, column 73): " + [slice3.node.ariaRole.constructor.name]);
+                  }()),
+                  "aria-roledescription": "node",
+                  "aria-describedby": opt(function() {
+                    if (v.disableKeyboardA11y) {
+                      return Nothing.value;
+                    }
+                    ;
+                    return new Just(ariaNodeDescKey + ("-" + v.rfId));
+                  }()),
+                  "aria-label": opt(slice3.node.ariaLabel)
+                }))([nodeIdProvider(providedId)([element(resolved.component)(mkNodeProps(slice3.node)(resolved.nodeType)(isSelectable)(isDraggable)(isConnectable)(dragging))])]);
+              }());
+            });
           });
         });
       });
@@ -58662,7 +58712,7 @@ var foldM6 = /* @__PURE__ */ foldM(foldableArray)(monadEffect);
 var pure67 = /* @__PURE__ */ pure(applicativeEffect);
 var when22 = /* @__PURE__ */ when(applicativeEffect);
 var bind124 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo5 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo6 = /* @__PURE__ */ useMemo(eqUnit);
 var discard23 = /* @__PURE__ */ discard2(ixBindRender);
 var pure129 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var useStore25 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
@@ -58728,7 +58778,7 @@ var mkSharedObserver = function(store) {
   });
 };
 var useResizeObserver = /* @__PURE__ */ coerceHook()(/* @__PURE__ */ bind124(useStoreApi)(function(store) {
-  return bind124(useMemo5(unit)(function(v) {
+  return bind124(useMemo6(unit)(function(v) {
     return unsafePerformEffect(mkSharedObserver(store));
   }))(function(observer) {
     return discard23(useEffectOnce(pure67(disconnect(observer))))(function() {
@@ -59115,14 +59165,14 @@ var eqClickDistance = {
     };
   }
 };
-var useMemo6 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqArray(eqClickDistance));
+var useMemo7 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqArray(eqClickDistance));
 var graphView = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("GraphView")(function(v) {
   return discard25(useNodeOrEdgeTypesWarning(map72(toForeign)(v.nodeTypes)))(function() {
     return discard25(useNodeOrEdgeTypesWarning(map72(toForeign)(v.edgeTypes)))(function() {
       return discard25(useStylesLoadedWarning)(function() {
         return discard25(useOnInitHandler(v.onInit))(function() {
           return discard25(useViewportSync(v.viewport))(function() {
-            return bind52(useMemo6([v.nodeClickDistance])(function(v1) {
+            return bind52(useMemo7([v.nodeClickDistance])(function(v1) {
               return new Just(v.nodeClickDistance);
             }))(function(nodeClickDistance) {
               var viewportChildren = [element(edgeRenderer)({
@@ -59248,7 +59298,7 @@ var useIsomorphicLayoutEffect = function(dictEq) {
 // output/React.Provider.Batch/index.js
 var bind53 = /* @__PURE__ */ bind5(ixBindRender);
 var when26 = /* @__PURE__ */ when(applicativeEffect);
-var useMemo7 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo8 = /* @__PURE__ */ useMemo(eqUnit);
 var discard26 = /* @__PURE__ */ discard2(ixBindRender);
 var useIsomorphicLayoutEffect2 = /* @__PURE__ */ useIsomorphicLayoutEffect(eqInt);
 var foldl9 = /* @__PURE__ */ foldl(foldableArray);
@@ -59268,8 +59318,8 @@ var planNodeQueue = function(s) {
         return Nothing.value;
       }(),
       onNodesChange: function() {
-        var $30 = $$null(changes);
-        if ($30) {
+        var $31 = $$null(changes);
+        if ($31) {
           return Nothing.value;
         }
         ;
@@ -59319,10 +59369,10 @@ var batchProvider = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCom
       var bumpSerial = v1.value1(function(v2) {
         return v2 + 1 | 0;
       });
-      return bind53(useMemo7(unit)(function(v2) {
+      return bind53(useMemo8(unit)(function(v2) {
         return unsafePerformEffect(createQueue(bumpSerial));
       }))(function(nodeQueue) {
-        return bind53(useMemo7(unit)(function(v2) {
+        return bind53(useMemo8(unit)(function(v2) {
           return unsafePerformEffect(createQueue(bumpSerial));
         }))(function(edgeQueue) {
           return discard26(useIsomorphicLayoutEffect2(v1.value0)(function __do5() {
@@ -59335,8 +59385,8 @@ var batchProvider = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCom
               when26(!$$null(nodeItems))(function() {
                 var plan = planNodeQueue(s)(nextNodes);
                 return function __do7() {
-                  for_26(plan.setNodes)(function($39) {
-                    return store.dispatch(SetNodes.create($39));
+                  for_26(plan.setNodes)(function($40) {
+                    return store.dispatch(SetNodes.create($40));
                   })();
                   for_26(plan.onNodesChange)(function(changes) {
                     return for_26(s.onNodesChange)(function(v2) {
@@ -59350,8 +59400,8 @@ var batchProvider = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCom
               return when26(!$$null(edgeItems))(function() {
                 var plan = planEdgeQueue(s)(nextEdges);
                 return function __do7() {
-                  for_26(plan.setEdges)(function($40) {
-                    return store.dispatch(SetEdges.create($40));
+                  for_26(plan.setEdges)(function($41) {
+                    return store.dispatch(SetEdges.create($41));
                   })();
                   for_26(plan.onEdgesChange)(function(changes) {
                     return for_26(s.onEdgesChange)(function(cb) {
@@ -59364,11 +59414,14 @@ var batchProvider = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCom
             })();
             return pure74(unit);
           }))(function() {
-            var ctxValue = {
-              nodeQueue: coerceNodeQueue(nodeQueue),
-              edgeQueue: coerceEdgeQueue(edgeQueue)
-            };
-            return pure130(provider(batchContext)(new Just(ctxValue))(reactChildrenToArray(v.children)));
+            return bind53(useMemo8(unit)(function(v2) {
+              return new Just({
+                nodeQueue: coerceNodeQueue(nodeQueue),
+                edgeQueue: coerceEdgeQueue(edgeQueue)
+              });
+            }))(function(ctxValue) {
+              return pure130(provider(batchContext)(ctxValue)(reactChildrenToArray(v.children)));
+            });
           });
         });
       });
@@ -62826,7 +62879,7 @@ var createStoreWith = function(changeLog) {
 
 // output/React.Provider/index.js
 var bind54 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo8 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo9 = /* @__PURE__ */ useMemo(eqUnit);
 var pure76 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var storeToOpaque = unsafeCoerce2;
 var reactFlowProvider = /* @__PURE__ */ function() {
@@ -62849,10 +62902,10 @@ var reactFlowProvider = /* @__PURE__ */ function() {
   };
   return unsafePerformEffect(reactComponentWithChildren()()("ReactFlowProvider")(function(v) {
     return bind54(useContext(changeLogContext))(function(changeLog) {
-      return bind54(useMemo8(unit)(function(v1) {
-        return unsafePerformEffect(createStoreWith(changeLog)(toInitOptions(v)));
-      }))(function(store) {
-        return pure76(storeProvider(new Just(storeToOpaque(store)))([element(batchProvider)({
+      return bind54(useMemo9(unit)(function(v1) {
+        return new Just(storeToOpaque(unsafePerformEffect(createStoreWith(changeLog)(toInitOptions(v)))));
+      }))(function(provided) {
+        return pure76(storeProvider(provided)([element(batchProvider)({
           children: v.children
         })]));
       });
@@ -63545,6 +63598,31 @@ var storeUpdater = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComp
 // output/React.Container.ReactFlow/index.js
 var bindFlipped11 = /* @__PURE__ */ bindFlipped(bindMaybe);
 var bind59 = /* @__PURE__ */ bind5(ixBindRender);
+var useMemo10 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+  reflectSymbol: function() {
+    return "translateExtent";
+  }
+})(eqUnsafeReference))()({
+  reflectSymbol: function() {
+    return "nodeOrigin";
+  }
+})(eqUnsafeReference))()({
+  reflectSymbol: function() {
+    return "noPanClassName";
+  }
+})(eqUnsafeReference))()({
+  reflectSymbol: function() {
+    return "minZoom";
+  }
+})(eqUnsafeReference))()({
+  reflectSymbol: function() {
+    return "maxZoom";
+  }
+})(eqUnsafeReference))()({
+  reflectSymbol: function() {
+    return "elementsSelectable";
+  }
+})(eqUnsafeReference)));
 var alt7 = /* @__PURE__ */ alt(altMaybe);
 var pure81 = /* @__PURE__ */ pure(applicativeEffect);
 var append28 = /* @__PURE__ */ append(semigroupArray);
@@ -63562,10 +63640,10 @@ var rfIdOf = function(attributes) {
     return defaultRfId;
   };
   if (v instanceof Just) {
-    var $18 = typeOf(v.value0) === "string";
-    if ($18) {
-      var $19 = unsafeFromForeign(v.value0) !== "";
-      if ($19) {
+    var $53 = typeOf(v.value0) === "string";
+    if ($53) {
+      var $54 = unsafeFromForeign(v.value0) !== "";
+      if ($54) {
         return unsafeFromForeign(v.value0);
       }
       ;
@@ -63589,6 +63667,15 @@ var mergeStyle = function(v) {
   throw new Error("Failed pattern match at React.Container.ReactFlow (line 116, column 14 - line 118, column 26): " + [v.constructor.name]);
 };
 var isMacOsCached = /* @__PURE__ */ unsafePerformEffect(isMacOs);
+var defaultSelectionKeyCode = /* @__PURE__ */ function() {
+  return new Just(new SingleKey("Shift"));
+}();
+var defaultReconnectRadius = /* @__PURE__ */ function() {
+  return new Just(10);
+}();
+var defaultPanActivationKeyCode = /* @__PURE__ */ function() {
+  return new Just(new SingleKey("Space"));
+}();
 var defaultMultiSelKey = /* @__PURE__ */ function() {
   return new SingleKey(function() {
     if (isMacOsCached) {
@@ -63597,6 +63684,12 @@ var defaultMultiSelKey = /* @__PURE__ */ function() {
     ;
     return "Control";
   }());
+}();
+var defaultMultiSelectionKeyCode = /* @__PURE__ */ function() {
+  return new Just(defaultMultiSelKey);
+}();
+var defaultDeleteKeyCode = /* @__PURE__ */ function() {
+  return new Just(new SingleKey("Backspace"));
 }();
 var colorModeClass = function(v) {
   if (v instanceof Light) {
@@ -63618,198 +63711,213 @@ var buildOuterClass = function(cmc) {
 };
 var reactFlow = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponentWithChildren()()("ReactFlow")(function(v) {
   return bind59(useColorModeClass(fromMaybe(LightMode.value)(v.colorMode)))(function(colorModeCls) {
-    var zoomOnScroll = fromMaybe(true)(v.zoomOnScroll);
-    var zoomOnPinch = fromMaybe(true)(v.zoomOnPinch);
-    var zoomOnDoubleClick = fromMaybe(true)(v.zoomOnDoubleClick);
-    var zoomActivationKeyCode = alt7(v.zoomActivationKeyCode)(new Just(defaultMultiSelKey));
-    var wrapperOnScroll = scrollResetHandler(fromMaybe($$const(pure81(unit)))(v.onScroll));
-    var wrapperAttributes = union2(fromMaybe(empty2)(v.wrapperAttributes))(singleton6("data-testid")(unsafeToForeign("rf__wrapper")));
-    var storeSeeded = seededStoreProps(v);
-    var selectionOnDrag = fromMaybe(false)(v.selectionOnDrag);
-    var selectionMode2 = fromMaybe(Full.value)(v.selectionMode);
-    var selectionKeyCode = alt7(v.selectionKeyCode)(new Just(new SingleKey("Shift")));
-    var seeded = resolveSeeded(v);
-    var rfId = rfIdOf(v.wrapperAttributes);
-    var storeUpdaterEl = element(storeUpdater)({
-      rfId,
-      nodes: v.nodes,
-      edges: v.edges,
-      defaultNodes: v.defaultNodes,
-      defaultEdges: v.defaultEdges,
-      onConnect: v.onConnect,
-      onConnectStart: v.onConnectStart,
-      onConnectEnd: v.onConnectEnd,
-      onClickConnectStart: v.onClickConnectStart,
-      onClickConnectEnd: v.onClickConnectEnd,
-      nodesDraggable: v.nodesDraggable,
-      autoPanOnNodeFocus: v.autoPanOnNodeFocus,
-      nodesConnectable: v.nodesConnectable,
-      nodesFocusable: v.nodesFocusable,
-      edgesFocusable: v.edgesFocusable,
-      edgesReconnectable: v.edgesReconnectable,
-      elevateNodesOnSelect: v.elevateNodesOnSelect,
-      elevateEdgesOnSelect: new Just(fromMaybe(false)(v.elevateEdgesOnSelect)),
-      minZoom: storeSeeded.minZoom,
-      maxZoom: storeSeeded.maxZoom,
-      nodeExtent: v.nodeExtent,
-      onNodesChange: v.onNodesChange,
-      onEdgesChange: v.onEdgesChange,
-      elementsSelectable: storeSeeded.elementsSelectable,
-      connectionMode: v.connectionMode,
-      snapGrid: v.snapGrid,
-      snapToGrid: v.snapToGrid,
-      translateExtent: storeSeeded.translateExtent,
-      connectOnClick: v.connectOnClick,
-      defaultEdgeOptions: v.defaultEdgeOptions,
-      fitView: v.fitView,
-      fitViewOptions: v.fitViewOptions,
-      onNodesDelete: v.onNodesDelete,
-      onEdgesDelete: v.onEdgesDelete,
-      onDelete: v.onDelete,
-      onNodeDrag: v.onNodeDrag,
-      onNodeDragStart: v.onNodeDragStart,
-      onNodeDragStop: v.onNodeDragStop,
-      onSelectionDrag: v.onSelectionDrag,
-      onSelectionDragStart: v.onSelectionDragStart,
-      onSelectionDragStop: v.onSelectionDragStop,
-      onMoveStart: v.onMoveStart,
-      onMove: v.onMove,
-      onMoveEnd: v.onMoveEnd,
-      noPanClassName: storeSeeded.noPanClassName,
-      nodeOrigin: storeSeeded.nodeOrigin,
-      autoPanOnConnect: v.autoPanOnConnect,
-      autoPanOnNodeDrag: v.autoPanOnNodeDrag,
-      onError: v.onError,
-      connectionRadius: v.connectionRadius,
-      isValidConnection: v.isValidConnection,
-      selectNodesOnDrag: v.selectNodesOnDrag,
-      nodeDragThreshold: v.nodeDragThreshold,
-      connectionDragThreshold: v.connectionDragThreshold,
-      onBeforeDelete: v.onBeforeDelete,
-      debug: v.debug,
-      autoPanSpeed: v.autoPanSpeed,
-      ariaLabelConfig: v.ariaLabelConfig,
-      zIndexMode: v.zIndexMode
+    var rawSeeded = {
+      minZoom: v.minZoom,
+      maxZoom: v.maxZoom,
+      translateExtent: v.translateExtent,
+      elementsSelectable: v.elementsSelectable,
+      noPanClassName: v.noPanClassName,
+      nodeOrigin: v.nodeOrigin
+    };
+    return bind59(useMemo10(rawSeeded)(function(v1) {
+      return seededStoreProps(v);
+    }))(function(storeSeeded) {
+      return bind59(useMemo10(rawSeeded)(function(v1) {
+        return new Just(resolveSeeded(v).nodeOrigin);
+      }))(function(wrapperNodeOrigin) {
+        var zoomOnScroll = fromMaybe(true)(v.zoomOnScroll);
+        var zoomOnPinch = fromMaybe(true)(v.zoomOnPinch);
+        var zoomOnDoubleClick = fromMaybe(true)(v.zoomOnDoubleClick);
+        var zoomActivationKeyCode = alt7(v.zoomActivationKeyCode)(defaultMultiSelectionKeyCode);
+        var wrapperOnScroll = scrollResetHandler(fromMaybe($$const(pure81(unit)))(v.onScroll));
+        var wrapperAttributes = union2(fromMaybe(empty2)(v.wrapperAttributes))(singleton6("data-testid")(unsafeToForeign("rf__wrapper")));
+        var selectionOnDrag = fromMaybe(false)(v.selectionOnDrag);
+        var selectionMode2 = fromMaybe(Full.value)(v.selectionMode);
+        var selectionKeyCode = alt7(v.selectionKeyCode)(defaultSelectionKeyCode);
+        var seeded = resolveSeeded(v);
+        var rfId = rfIdOf(v.wrapperAttributes);
+        var storeUpdaterEl = element(storeUpdater)({
+          rfId,
+          nodes: v.nodes,
+          edges: v.edges,
+          defaultNodes: v.defaultNodes,
+          defaultEdges: v.defaultEdges,
+          onConnect: v.onConnect,
+          onConnectStart: v.onConnectStart,
+          onConnectEnd: v.onConnectEnd,
+          onClickConnectStart: v.onClickConnectStart,
+          onClickConnectEnd: v.onClickConnectEnd,
+          nodesDraggable: v.nodesDraggable,
+          autoPanOnNodeFocus: v.autoPanOnNodeFocus,
+          nodesConnectable: v.nodesConnectable,
+          nodesFocusable: v.nodesFocusable,
+          edgesFocusable: v.edgesFocusable,
+          edgesReconnectable: v.edgesReconnectable,
+          elevateNodesOnSelect: v.elevateNodesOnSelect,
+          elevateEdgesOnSelect: new Just(fromMaybe(false)(v.elevateEdgesOnSelect)),
+          minZoom: storeSeeded.minZoom,
+          maxZoom: storeSeeded.maxZoom,
+          nodeExtent: v.nodeExtent,
+          onNodesChange: v.onNodesChange,
+          onEdgesChange: v.onEdgesChange,
+          elementsSelectable: storeSeeded.elementsSelectable,
+          connectionMode: v.connectionMode,
+          snapGrid: v.snapGrid,
+          snapToGrid: v.snapToGrid,
+          translateExtent: storeSeeded.translateExtent,
+          connectOnClick: v.connectOnClick,
+          defaultEdgeOptions: v.defaultEdgeOptions,
+          fitView: v.fitView,
+          fitViewOptions: v.fitViewOptions,
+          onNodesDelete: v.onNodesDelete,
+          onEdgesDelete: v.onEdgesDelete,
+          onDelete: v.onDelete,
+          onNodeDrag: v.onNodeDrag,
+          onNodeDragStart: v.onNodeDragStart,
+          onNodeDragStop: v.onNodeDragStop,
+          onSelectionDrag: v.onSelectionDrag,
+          onSelectionDragStart: v.onSelectionDragStart,
+          onSelectionDragStop: v.onSelectionDragStop,
+          onMoveStart: v.onMoveStart,
+          onMove: v.onMove,
+          onMoveEnd: v.onMoveEnd,
+          noPanClassName: storeSeeded.noPanClassName,
+          nodeOrigin: storeSeeded.nodeOrigin,
+          autoPanOnConnect: v.autoPanOnConnect,
+          autoPanOnNodeDrag: v.autoPanOnNodeDrag,
+          onError: v.onError,
+          connectionRadius: v.connectionRadius,
+          isValidConnection: v.isValidConnection,
+          selectNodesOnDrag: v.selectNodesOnDrag,
+          nodeDragThreshold: v.nodeDragThreshold,
+          connectionDragThreshold: v.connectionDragThreshold,
+          onBeforeDelete: v.onBeforeDelete,
+          debug: v.debug,
+          autoPanSpeed: v.autoPanSpeed,
+          ariaLabelConfig: v.ariaLabelConfig,
+          zIndexMode: v.zIndexMode
+        });
+        var reconnectRadius = alt7(v.reconnectRadius)(defaultReconnectRadius);
+        var preventScrolling = fromMaybe(true)(v.preventScrolling);
+        var paneClickDistance = fromMaybe(1)(v.paneClickDistance);
+        var panOnScrollSpeed = fromMaybe(0.5)(v.panOnScrollSpeed);
+        var panOnScrollMode2 = fromMaybe(Free.value)(v.panOnScrollMode);
+        var panOnScroll = fromMaybe(false)(v.panOnScroll);
+        var panOnDrag = fromMaybe(PanAlways.value)(v.panOnDrag);
+        var panActivationKeyCode = alt7(v.panActivationKeyCode)(defaultPanActivationKeyCode);
+        var outerClass = buildOuterClass(colorModeClass(colorModeCls))(v.className);
+        var onlyRenderVisibleElements = fromMaybe(false)(v.onlyRenderVisibleElements);
+        var nodeClickDistance = fromMaybe(0)(v.nodeClickDistance);
+        var noWheelClassName = fromMaybe("nowheel")(v.noWheelClassName);
+        var noDragClassName = fromMaybe("nodrag")(v.noDragClassName);
+        var multiSelectionKeyCode = alt7(v.multiSelectionKeyCode)(defaultMultiSelectionKeyCode);
+        var disableKeyboardA11y = fromMaybe(false)(v.disableKeyboardA11y);
+        var deleteKeyCode = alt7(v.deleteKeyCode)(defaultDeleteKeyCode);
+        var defaultViewport2 = fromMaybe(defaultViewport)(v.defaultViewport);
+        var defaultMarkerColor = fromMaybe("#b1b1b7")(v.defaultMarkerColor);
+        var connectionLineType2 = fromMaybe(BezierLine.value)(v.connectionLineType);
+        var autoPanOnSelection = fromMaybe(true)(v.autoPanOnSelection);
+        var graphViewEl = element(graphView)({
+          rfId,
+          connectionLineType: connectionLineType2,
+          onlyRenderVisibleElements,
+          translateExtent: seeded.translateExtent,
+          minZoom: seeded.minZoom,
+          maxZoom: seeded.maxZoom,
+          defaultMarkerColor,
+          noDragClassName,
+          noWheelClassName,
+          noPanClassName: seeded.noPanClassName,
+          defaultViewport: defaultViewport2,
+          disableKeyboardA11y,
+          paneClickDistance,
+          nodeClickDistance,
+          selectionMode: selectionMode2,
+          selectionOnDrag,
+          panOnDrag,
+          panOnScroll,
+          panOnScrollSpeed,
+          panOnScrollMode: panOnScrollMode2,
+          zoomOnScroll,
+          zoomOnPinch,
+          zoomOnDoubleClick,
+          preventScrolling,
+          elementsSelectable: seeded.elementsSelectable,
+          autoPanOnSelection,
+          selectionKeyCode,
+          deleteKeyCode,
+          multiSelectionKeyCode,
+          panActivationKeyCode,
+          zoomActivationKeyCode,
+          onInit: v.onInit,
+          viewport: v.viewport,
+          onViewportChange: v.onViewportChange,
+          nodeTypes: v.nodeTypes,
+          edgeTypes: v.edgeTypes,
+          nodeExtent: v.nodeExtent,
+          connectionLineStyle: v.connectionLineStyle,
+          connectionLineComponent: v.connectionLineComponent,
+          connectionLineContainerStyle: v.connectionLineContainerStyle,
+          onNodeClick: v.onNodeClick,
+          onNodeDoubleClick: v.onNodeDoubleClick,
+          onNodeMouseEnter: v.onNodeMouseEnter,
+          onNodeMouseMove: v.onNodeMouseMove,
+          onNodeMouseLeave: v.onNodeMouseLeave,
+          onNodeContextMenu: v.onNodeContextMenu,
+          onEdgeClick: v.onEdgeClick,
+          onEdgeDoubleClick: v.onEdgeDoubleClick,
+          onEdgeContextMenu: v.onEdgeContextMenu,
+          onEdgeMouseEnter: v.onEdgeMouseEnter,
+          onEdgeMouseMove: v.onEdgeMouseMove,
+          onEdgeMouseLeave: v.onEdgeMouseLeave,
+          onReconnect: v.onReconnect,
+          onReconnectStart: v.onReconnectStart,
+          onReconnectEnd: v.onReconnectEnd,
+          reconnectRadius,
+          onSelectionContextMenu: v.onSelectionContextMenu,
+          onSelectionStart: v.onSelectionStart,
+          onSelectionEnd: v.onSelectionEnd,
+          onPaneClick: v.onPaneClick,
+          onPaneMouseEnter: v.onPaneMouseEnter,
+          onPaneMouseMove: v.onPaneMouseMove,
+          onPaneMouseLeave: v.onPaneMouseLeave,
+          onPaneContextMenu: v.onPaneContextMenu,
+          onPaneScroll: v.onPaneScroll
+        });
+        var innerChildren = append28([storeUpdaterEl, graphViewEl, element(selectionListener)({
+          onSelectionChange: v.onSelectionChange
+        })])(append28(reactChildrenToArray(v.children))([element(attribution)({
+          proOptions: v.proOptions,
+          position: v.attributionPosition
+        }), element(a11yDescriptions)({
+          rfId,
+          disableKeyboardA11y
+        })]));
+        var wrapperEl = element(wrapper)({
+          initialNodes: v.nodes,
+          initialEdges: v.edges,
+          defaultNodes: v.defaultNodes,
+          defaultEdges: v.defaultEdges,
+          initialWidth: v.width,
+          initialHeight: v.height,
+          fitView: v.fitView,
+          initialFitViewOptions: v.fitViewOptions,
+          initialMinZoom: v.minZoom,
+          initialMaxZoom: v.maxZoom,
+          nodeOrigin: wrapperNodeOrigin,
+          nodeExtent: v.nodeExtent,
+          zIndexMode: v.zIndexMode,
+          children: reactChildrenFromArray(innerChildren)
+        });
+        return pure134(div_(spreadUnder2(new Just(wrapperAttributes))({
+          style: mergeStyle(v.style),
+          className: outerClass,
+          role: "application",
+          ref: v.innerRef,
+          onScroll: wrapperOnScroll
+        }))([wrapperEl]));
+      });
     });
-    var reconnectRadius = alt7(v.reconnectRadius)(new Just(10));
-    var preventScrolling = fromMaybe(true)(v.preventScrolling);
-    var paneClickDistance = fromMaybe(1)(v.paneClickDistance);
-    var panOnScrollSpeed = fromMaybe(0.5)(v.panOnScrollSpeed);
-    var panOnScrollMode2 = fromMaybe(Free.value)(v.panOnScrollMode);
-    var panOnScroll = fromMaybe(false)(v.panOnScroll);
-    var panOnDrag = fromMaybe(PanAlways.value)(v.panOnDrag);
-    var panActivationKeyCode = alt7(v.panActivationKeyCode)(new Just(new SingleKey("Space")));
-    var outerClass = buildOuterClass(colorModeClass(colorModeCls))(v.className);
-    var onlyRenderVisibleElements = fromMaybe(false)(v.onlyRenderVisibleElements);
-    var nodeClickDistance = fromMaybe(0)(v.nodeClickDistance);
-    var noWheelClassName = fromMaybe("nowheel")(v.noWheelClassName);
-    var noDragClassName = fromMaybe("nodrag")(v.noDragClassName);
-    var multiSelectionKeyCode = alt7(v.multiSelectionKeyCode)(new Just(defaultMultiSelKey));
-    var disableKeyboardA11y = fromMaybe(false)(v.disableKeyboardA11y);
-    var deleteKeyCode = alt7(v.deleteKeyCode)(new Just(new SingleKey("Backspace")));
-    var defaultViewport2 = fromMaybe(defaultViewport)(v.defaultViewport);
-    var defaultMarkerColor = fromMaybe("#b1b1b7")(v.defaultMarkerColor);
-    var connectionLineType2 = fromMaybe(BezierLine.value)(v.connectionLineType);
-    var autoPanOnSelection = fromMaybe(true)(v.autoPanOnSelection);
-    var graphViewEl = element(graphView)({
-      rfId,
-      connectionLineType: connectionLineType2,
-      onlyRenderVisibleElements,
-      translateExtent: seeded.translateExtent,
-      minZoom: seeded.minZoom,
-      maxZoom: seeded.maxZoom,
-      defaultMarkerColor,
-      noDragClassName,
-      noWheelClassName,
-      noPanClassName: seeded.noPanClassName,
-      defaultViewport: defaultViewport2,
-      disableKeyboardA11y,
-      paneClickDistance,
-      nodeClickDistance,
-      selectionMode: selectionMode2,
-      selectionOnDrag,
-      panOnDrag,
-      panOnScroll,
-      panOnScrollSpeed,
-      panOnScrollMode: panOnScrollMode2,
-      zoomOnScroll,
-      zoomOnPinch,
-      zoomOnDoubleClick,
-      preventScrolling,
-      elementsSelectable: seeded.elementsSelectable,
-      autoPanOnSelection,
-      selectionKeyCode,
-      deleteKeyCode,
-      multiSelectionKeyCode,
-      panActivationKeyCode,
-      zoomActivationKeyCode,
-      onInit: v.onInit,
-      viewport: v.viewport,
-      onViewportChange: v.onViewportChange,
-      nodeTypes: v.nodeTypes,
-      edgeTypes: v.edgeTypes,
-      nodeExtent: v.nodeExtent,
-      connectionLineStyle: v.connectionLineStyle,
-      connectionLineComponent: v.connectionLineComponent,
-      connectionLineContainerStyle: v.connectionLineContainerStyle,
-      onNodeClick: v.onNodeClick,
-      onNodeDoubleClick: v.onNodeDoubleClick,
-      onNodeMouseEnter: v.onNodeMouseEnter,
-      onNodeMouseMove: v.onNodeMouseMove,
-      onNodeMouseLeave: v.onNodeMouseLeave,
-      onNodeContextMenu: v.onNodeContextMenu,
-      onEdgeClick: v.onEdgeClick,
-      onEdgeDoubleClick: v.onEdgeDoubleClick,
-      onEdgeContextMenu: v.onEdgeContextMenu,
-      onEdgeMouseEnter: v.onEdgeMouseEnter,
-      onEdgeMouseMove: v.onEdgeMouseMove,
-      onEdgeMouseLeave: v.onEdgeMouseLeave,
-      onReconnect: v.onReconnect,
-      onReconnectStart: v.onReconnectStart,
-      onReconnectEnd: v.onReconnectEnd,
-      reconnectRadius,
-      onSelectionContextMenu: v.onSelectionContextMenu,
-      onSelectionStart: v.onSelectionStart,
-      onSelectionEnd: v.onSelectionEnd,
-      onPaneClick: v.onPaneClick,
-      onPaneMouseEnter: v.onPaneMouseEnter,
-      onPaneMouseMove: v.onPaneMouseMove,
-      onPaneMouseLeave: v.onPaneMouseLeave,
-      onPaneContextMenu: v.onPaneContextMenu,
-      onPaneScroll: v.onPaneScroll
-    });
-    var innerChildren = append28([storeUpdaterEl, graphViewEl, element(selectionListener)({
-      onSelectionChange: v.onSelectionChange
-    })])(append28(reactChildrenToArray(v.children))([element(attribution)({
-      proOptions: v.proOptions,
-      position: v.attributionPosition
-    }), element(a11yDescriptions)({
-      rfId,
-      disableKeyboardA11y
-    })]));
-    var wrapperEl = element(wrapper)({
-      initialNodes: v.nodes,
-      initialEdges: v.edges,
-      defaultNodes: v.defaultNodes,
-      defaultEdges: v.defaultEdges,
-      initialWidth: v.width,
-      initialHeight: v.height,
-      fitView: v.fitView,
-      initialFitViewOptions: v.fitViewOptions,
-      initialMinZoom: v.minZoom,
-      initialMaxZoom: v.maxZoom,
-      nodeOrigin: new Just(seeded.nodeOrigin),
-      nodeExtent: v.nodeExtent,
-      zIndexMode: v.zIndexMode,
-      children: reactChildrenFromArray(innerChildren)
-    });
-    return pure134(div_(spreadUnder2(new Just(wrapperAttributes))({
-      style: mergeStyle(v.style),
-      className: outerClass,
-      role: "application",
-      ref: v.innerRef,
-      onScroll: wrapperOnScroll
-    }))([wrapperEl]));
   });
 }));
 
@@ -64343,6 +64451,9 @@ var proOptionsIn = function(o) {
     account: fromUndefinable(o.account)
   };
 };
+var keepJusts = /* @__PURE__ */ function() {
+  return runFn2(keepJustsImpl)(new Just(unit));
+}();
 var jsChangeLog = {
   nodeChanges: function(changes) {
     return unsafeToForeign(map76(nodeChangeIdentityOut)(unsafeFromForeign(changes)));
@@ -64441,13 +64552,13 @@ var convertProps = function(p) {
       connectionLineComponent: map125(stably("connectionLineComponent")(connectionLineComponentIn))(fromUndefinable(p.connectionLineComponent)),
       connectionLineContainerStyle: map125(stably("connectionLineContainerStyle")(asCssStyle))(fromUndefinable(p.connectionLineContainerStyle)),
       connectionMode: map125(stably("connectionMode")(connectionModeIn("connectionMode")))(fromUndefinable(p.connectionMode)),
-      deleteKeyCode: keyCodeIn("deleteKeyCode")(p.deleteKeyCode),
-      selectionKeyCode: keyCodeIn("selectionKeyCode")(p.selectionKeyCode),
+      deleteKeyCode: stablyValue("deleteKeyCode")(keyCodeIn("deleteKeyCode"))(p.deleteKeyCode),
+      selectionKeyCode: stablyValue("selectionKeyCode")(keyCodeIn("selectionKeyCode"))(p.selectionKeyCode),
       selectionOnDrag: fromUndefinable(p.selectionOnDrag),
       selectionMode: map125(stably("selectionMode")(selectionModeIn("selectionMode")))(fromUndefinable(p.selectionMode)),
-      panActivationKeyCode: keyCodeIn("panActivationKeyCode")(p.panActivationKeyCode),
-      multiSelectionKeyCode: keyCodeIn("multiSelectionKeyCode")(p.multiSelectionKeyCode),
-      zoomActivationKeyCode: keyCodeIn("zoomActivationKeyCode")(p.zoomActivationKeyCode),
+      panActivationKeyCode: stablyValue("panActivationKeyCode")(keyCodeIn("panActivationKeyCode"))(p.panActivationKeyCode),
+      multiSelectionKeyCode: stablyValue("multiSelectionKeyCode")(keyCodeIn("multiSelectionKeyCode"))(p.multiSelectionKeyCode),
+      zoomActivationKeyCode: stablyValue("zoomActivationKeyCode")(keyCodeIn("zoomActivationKeyCode"))(p.zoomActivationKeyCode),
       snapToGrid: fromUndefinable(p.snapToGrid),
       snapGrid: map125(stably("snapGrid")(snapGridIn("snapGrid")))(fromUndefinable(p.snapGrid)),
       onlyRenderVisibleElements: fromUndefinable(p.onlyRenderVisibleElements),
@@ -64516,7 +64627,7 @@ var convertProps = function(p) {
 var reactFlow2 = /* @__PURE__ */ forwardNullableRef("ReactFlow")(function(v) {
   return function(forwarded) {
     return changeLogProvider(jsChangeLog)([element(reactFlow)(function() {
-      var v1 = convertProps(v)(forwarded);
+      var v1 = keepJusts(convertProps(v)(forwarded));
       return {
         nodes: v1.nodes,
         edges: v1.edges,
@@ -64800,7 +64911,7 @@ var useHandleConnections = function(params) {
 // output/React.Hook.Middleware/index.js
 var coerceHook14 = /* @__PURE__ */ coerceHook();
 var bind62 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo9 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo11 = /* @__PURE__ */ useMemo(eqUnit);
 var discard34 = /* @__PURE__ */ discard2(ixBindRender);
 var useEffect21 = /* @__PURE__ */ useEffect(eqUnsafeReference);
 var pure84 = /* @__PURE__ */ pure(applicativeEffect);
@@ -64809,7 +64920,7 @@ var useMiddleware = function(mapOf) {
   return function(set5) {
     return function(fn) {
       return coerceHook14(bind62(useStoreApi)(function(store) {
-        return bind62(useMemo9(unit)(function(v) {
+        return bind62(useMemo11(unit)(function(v) {
           return freshMiddlewareKey(unit);
         }))(function(key2) {
           return discard34(useEffect21(fn)(function __do5() {
@@ -65020,7 +65131,7 @@ var map77 = /* @__PURE__ */ map(functorEffect);
 var traverse2 = /* @__PURE__ */ traverse(traversableArray)(applicativeEffect);
 var foldl10 = /* @__PURE__ */ foldl(foldableArray);
 var bind126 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo10 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo13 = /* @__PURE__ */ useMemo(eqUnit);
 var pure137 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var Tuple2 = /* @__PURE__ */ function() {
   function Tuple3(value0, value1) {
@@ -65092,7 +65203,7 @@ var mkFn = function(store) {
   };
 };
 var useUpdateNodeInternals = /* @__PURE__ */ coerceHook()(/* @__PURE__ */ bind126(useStoreApi)(function(store) {
-  return bind126(useMemo10(unit)(function(v) {
+  return bind126(useMemo13(unit)(function(v) {
     return mkFn(store);
   }))(function(fn) {
     return pure137(fn);
