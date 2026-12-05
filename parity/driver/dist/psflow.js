@@ -1114,7 +1114,7 @@ var require_react_development = __commonJS({
           var dispatcher = resolveDispatcher();
           return dispatcher.useCallback(callback3, deps);
         }
-        function useMemo17(create4, deps) {
+        function useMemo19(create4, deps) {
           var dispatcher = resolveDispatcher();
           return dispatcher.useMemo(create4, deps);
         }
@@ -1886,7 +1886,7 @@ var require_react_development = __commonJS({
         exports.useImperativeHandle = useImperativeHandle;
         exports.useInsertionEffect = useInsertionEffect;
         exports.useLayoutEffect = useLayoutEffect3;
-        exports.useMemo = useMemo17;
+        exports.useMemo = useMemo19;
         exports.useReducer = useReducer;
         exports.useRef = useRef3;
         exports.useState = useState6;
@@ -26372,7 +26372,7 @@ var intercalate = function(dictFoldable) {
   var foldl22 = foldl(dictFoldable);
   return function(dictMonoid) {
     var append33 = append(dictMonoid.Semigroup0());
-    var mempty25 = mempty(dictMonoid);
+    var mempty26 = mempty(dictMonoid);
     return function(sep) {
       return function(xs) {
         var go2 = function(v) {
@@ -26392,7 +26392,7 @@ var intercalate = function(dictFoldable) {
         };
         return foldl22(go2)({
           init: true,
-          acc: mempty25
+          acc: mempty26
         })(xs).acc;
       };
     };
@@ -26430,11 +26430,11 @@ var foldableMaybe = {
     };
   },
   foldMap: function(dictMonoid) {
-    var mempty25 = mempty(dictMonoid);
+    var mempty26 = mempty(dictMonoid);
     return function(v) {
       return function(v1) {
         if (v1 instanceof Nothing) {
-          return mempty25;
+          return mempty26;
         }
         ;
         if (v1 instanceof Just) {
@@ -26450,13 +26450,13 @@ var foldMapDefaultR = function(dictFoldable) {
   var foldr22 = foldr(dictFoldable);
   return function(dictMonoid) {
     var append33 = append(dictMonoid.Semigroup0());
-    var mempty25 = mempty(dictMonoid);
+    var mempty26 = mempty(dictMonoid);
     return function(f) {
       return foldr22(function(x) {
         return function(acc) {
           return append33(f(x))(acc);
         };
-      })(mempty25);
+      })(mempty26);
     };
   };
 };
@@ -28755,6 +28755,33 @@ var stablyValueImpl = (key2, convert, value12) => {
   lastPrimitives.set(key2, { value: value12, converted });
   return converted;
 };
+var keptJusts = /* @__PURE__ */ new Map();
+var keptJust = (key2, just) => {
+  let kept = keptJusts.get(key2);
+  if (kept === void 0) {
+    kept = { byReference: /* @__PURE__ */ new WeakMap(), last: null };
+    keptJusts.set(key2, kept);
+  }
+  const value12 = just.value0;
+  if (typeof value12 === "object" && value12 !== null || typeof value12 === "function") {
+    const earlier = kept.byReference.get(value12);
+    if (earlier !== void 0) return earlier;
+    kept.byReference.set(value12, just);
+    return just;
+  }
+  if (kept.last !== null && Object.is(kept.last.value0, value12)) return kept.last;
+  kept.last = just;
+  return just;
+};
+var keepJustsImpl = (sample, component, record2) => {
+  const Just2 = sample.constructor;
+  const kept = {};
+  for (const key2 of Object.keys(record2)) {
+    const value12 = record2[key2];
+    kept[key2] = value12 instanceof Just2 ? keptJust(`${component}.${key2}`, value12) : value12;
+  }
+  return kept;
+};
 
 // output/Foreign/foreign.js
 function typeOf(value12) {
@@ -29151,14 +29178,14 @@ var foldableList = {
   },
   foldMap: function(dictMonoid) {
     var append210 = append(dictMonoid.Semigroup0());
-    var mempty25 = mempty(dictMonoid);
+    var mempty26 = mempty(dictMonoid);
     return function(f) {
       return foldl(foldableList)(function(acc) {
         var $286 = append210(acc);
         return function($287) {
           return $286(f($287));
         };
-      })(mempty25);
+      })(mempty26);
     };
   }
 };
@@ -29346,6 +29373,11 @@ var remembering = function(convert) {
 };
 var originalOf = function($1) {
   return toMaybe(originalOf_($1));
+};
+var keepJusts = function(component) {
+  return function(record2) {
+    return keepJustsImpl(new Just(unit), component, record2);
+  };
 };
 
 // output/Boundary.Undefined/foreign.js
@@ -35109,12 +35141,12 @@ var foldableMap = {
     };
   },
   foldMap: function(dictMonoid) {
-    var mempty25 = mempty(dictMonoid);
+    var mempty26 = mempty(dictMonoid);
     var append110 = append(dictMonoid.Semigroup0());
     return function(f) {
       var go2 = function(v) {
         if (v instanceof Leaf) {
-          return mempty25;
+          return mempty26;
         }
         ;
         if (v instanceof Node) {
@@ -35171,12 +35203,12 @@ var foldableWithIndexMap = {
     };
   },
   foldMapWithIndex: function(dictMonoid) {
-    var mempty25 = mempty(dictMonoid);
+    var mempty26 = mempty(dictMonoid);
     var append110 = append(dictMonoid.Semigroup0());
     return function(f) {
       var go2 = function(v) {
         if (v instanceof Leaf) {
-          return mempty25;
+          return mempty26;
         }
         ;
         if (v instanceof Node) {
@@ -42946,76 +42978,145 @@ var miniMapNode = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @_
 
 // output/React.Additional.MiniMap.Nodes/index.js
 var get10 = /* @__PURE__ */ get3(ordNodeId);
-var eq9 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
-var bindFlipped6 = /* @__PURE__ */ bindFlipped(bindMaybe);
 var unwrap10 = /* @__PURE__ */ unwrap();
+var eqMaybe5 = /* @__PURE__ */ eqMaybe(eqBoolean);
+var eq9 = /* @__PURE__ */ eq(eqMaybe5);
+var reactComponent3 = /* @__PURE__ */ reactComponent()()();
 var bind13 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore5 = /* @__PURE__ */ useStore(eqUnsafeReference);
 var pure20 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var selectNodes = function(s) {
-  return mapMaybe(function(id3) {
-    return get10(id3)(s.nodeLookup);
-  })(mapped(function(v) {
+var notEq4 = /* @__PURE__ */ notEq(eqMaybe5);
+var mempty2 = /* @__PURE__ */ mempty(monoidJSX);
+var useMemo4 = /* @__PURE__ */ useMemo(eqUnsafeReference);
+var mapFlipped3 = /* @__PURE__ */ mapFlipped(functorArray);
+var selectNodeIds = function(s) {
+  return mapped(function(v) {
     return v.id;
-  })(s.nodes));
+  })(s.nodes);
 };
-var attributeOf = function(node2) {
-  return function(v) {
-    if (v instanceof AttributeValue) {
-      return new Just(v.value0);
+var selectDrawing = function(id3) {
+  return function(s) {
+    var v = get10(id3)(s.nodeLookup);
+    if (v instanceof Nothing) {
+      return {
+        node: toNullable(Nothing.value),
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 0
+      };
     }
     ;
-    if (v instanceof AttributeOf) {
-      return new Just(v.value0(node2));
-    }
-    ;
-    throw new Error("Failed pattern match at React.Additional.MiniMap.Nodes (line 87, column 20 - line 89, column 33): " + [v.constructor.name]);
-  };
-};
-var renderOne = function(props) {
-  return function(shapeRendering) {
-    return function(internal) {
-      var $20 = eq9(internal.internals.userNode.hidden)(new Just(true));
-      if ($20) {
-        return Nothing.value;
-      }
-      ;
-      var $21 = !nodeHasDimensions(internal.internals.userNode);
-      if ($21) {
-        return Nothing.value;
-      }
-      ;
-      var userComp = fromMaybe(miniMapNode)(props.nodeComponent);
-      var stroke = bindFlipped6(attributeOf(internal.internals.userNode))(props.nodeStrokeColor);
+    if (v instanceof Just) {
       var dims = fromMaybe({
         width: 0,
         height: 0
-      })(getNodeDimensions(internal.internals.userNode));
-      var color2 = bindFlipped6(attributeOf(internal.internals.userNode))(props.nodeColor);
-      var cls = fromMaybe("")(bindFlipped6(attributeOf(internal.internals.userNode))(props.nodeClassName));
-      return new Just(element(userComp)({
-        id: unwrap10(internal.internals.userNode.id),
-        x: internal.internals.positionAbsolute.x,
-        y: internal.internals.positionAbsolute.y,
+      })(getNodeDimensions(v.value0.internals.userNode));
+      return {
+        node: toNullable(new Just(v.value0.internals.userNode)),
+        x: v.value0.internals.positionAbsolute.x,
+        y: v.value0.internals.positionAbsolute.y,
         width: dims.width,
-        height: dims.height,
+        height: dims.height
+      };
+    }
+    ;
+    throw new Error("Failed pattern match at React.Additional.MiniMap.Nodes (line 134, column 22 - line 146, column 8): " + [v.constructor.name]);
+  };
+};
+var drawNode = function(props) {
+  return function(drawing) {
+    return function(node2) {
+      return element(props.nodeComponent)({
+        id: unwrap10(node2.id),
+        x: drawing.x,
+        y: drawing.y,
+        width: drawing.width,
+        height: drawing.height,
         borderRadius: props.nodeBorderRadius,
-        className: cls,
-        color: color2,
-        shapeRendering,
-        strokeColor: stroke,
+        className: fromMaybe("")(props.nodeClassNameFunc(node2)),
+        color: props.nodeColorFunc(node2),
+        shapeRendering: props.shapeRendering,
+        strokeColor: props.nodeStrokeColorFunc(node2),
         strokeWidth: props.nodeStrokeWidth,
-        style: internal.internals.userNode.style,
-        selected: eq9(internal.internals.userNode.selected)(new Just(true)),
+        style: node2.style,
+        selected: eq9(node2.selected)(new Just(true)),
         onClick: props.onClick
-      }));
+      });
     };
   };
 };
-var miniMapNodes = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("MiniMapNodes")(function(v) {
-  return bind13(useStore5(selectNodes))(function(v1) {
-    var shapeRendering = unsafePerformEffect(shapeRenderingNow);
-    return pure20(fragment(mapMaybe(renderOne(v)(shapeRendering))(v1)));
+var nodeComponentWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent3("NodeComponentWrapper")(function(v) {
+  return bind13(useStoreWith(selectDrawing(v.id))(shallow))(function(drawing) {
+    return pure20(function() {
+      var v1 = toMaybe(drawing.node);
+      if (v1 instanceof Just && (notEq4(v1.value0.hidden)(new Just(true)) && nodeHasDimensions(v1.value0))) {
+        return drawNode(v)(drawing)(v1.value0);
+      }
+      ;
+      return mempty2;
+    }());
+  });
+})));
+var attributeFunction = function(attribute) {
+  return function(node2) {
+    if (attribute instanceof Just && attribute.value0 instanceof AttributeValue) {
+      return new Just(attribute.value0.value0);
+    }
+    ;
+    if (attribute instanceof Just && attribute.value0 instanceof AttributeOf) {
+      return new Just(attribute.value0.value0(node2));
+    }
+    ;
+    if (attribute instanceof Nothing) {
+      return Nothing.value;
+    }
+    ;
+    throw new Error("Failed pattern match at React.Additional.MiniMap.Nodes (line 75, column 36 - line 78, column 21): " + [attribute.constructor.name]);
+  };
+};
+var useAttributeFunction = function(attribute) {
+  var consumers = toNullable(function() {
+    if (attribute instanceof Just && attribute.value0 instanceof AttributeOf) {
+      return new Just(attribute.value0.value0);
+    }
+    ;
+    return Nothing.value;
+  }());
+  return bind13(useMemo4(consumers)(function(v) {
+    return attributeFunction(attribute);
+  }))(function(ofConsumers) {
+    return pure20(function() {
+      if (attribute instanceof Just && attribute.value0 instanceof AttributeOf) {
+        return ofConsumers;
+      }
+      ;
+      return attributeFunction(attribute);
+    }());
+  });
+};
+var miniMapNodes = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent3("MiniMapNodes")(function(v) {
+  return bind13(useStoreWith(selectNodeIds)(shallow))(function(nodeIds) {
+    return bind13(useAttributeFunction(v.nodeColor))(function(nodeColorFunc) {
+      return bind13(useAttributeFunction(v.nodeStrokeColor))(function(nodeStrokeColorFunc) {
+        return bind13(useAttributeFunction(v.nodeClassName))(function(nodeClassNameFunc) {
+          var shapeRendering = unsafePerformEffect(shapeRenderingNow);
+          var nodeComponent = fromMaybe(miniMapNode)(v.nodeComponent);
+          return pure20(fragment(mapFlipped3(nodeIds)(function(id3) {
+            return keyed(unwrap10(id3))(element(nodeComponentWrapper)({
+              id: id3,
+              nodeColorFunc,
+              nodeStrokeColorFunc,
+              nodeClassNameFunc,
+              nodeBorderRadius: v.nodeBorderRadius,
+              nodeStrokeWidth: v.nodeStrokeWidth,
+              nodeComponent,
+              onClick: v.onClick,
+              shapeRendering
+            }));
+          })));
+        });
+      });
+    });
   });
 })));
 
@@ -43052,7 +43153,7 @@ var when4 = /* @__PURE__ */ when(applicativeEffect);
 var $$void7 = /* @__PURE__ */ $$void(functorAff);
 var pure21 = /* @__PURE__ */ pure(applicativeEffect);
 var void1 = /* @__PURE__ */ $$void(functorEffect);
-var bindFlipped7 = /* @__PURE__ */ bindFlipped(bindEffect);
+var bindFlipped6 = /* @__PURE__ */ bindFlipped(bindEffect);
 var zoomHandler = function(params) {
   return function(upd) {
     return function(event) {
@@ -43189,7 +43290,7 @@ var createXYMinimap = function(params) {
         return d3Pointer(ev)(container2);
       };
     };
-    var destroy = void1(bindFlipped7(setZoomOn("zoom")(function(v) {
+    var destroy = void1(bindFlipped6(setZoomOn("zoom")(function(v) {
       return pure21(unit);
     }))(zoomCreate));
     return {
@@ -43201,7 +43302,7 @@ var createXYMinimap = function(params) {
 };
 
 // output/React.Additional.MiniMap/index.js
-var notEq4 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(eqBoolean));
+var notEq5 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var eqRec3 = /* @__PURE__ */ eqRec();
 var eqRowCons3 = /* @__PURE__ */ eqRowCons(eqRowNil)();
 var translateExtentIsSymbol = {
@@ -43238,14 +43339,16 @@ var eqRec1 = /* @__PURE__ */ eqRec3(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eq
 })(eqNumber));
 var map34 = /* @__PURE__ */ map(functorMaybe);
 var bind14 = /* @__PURE__ */ bind5(ixBindRender);
-var bindFlipped8 = /* @__PURE__ */ bindFlipped(bindMaybe);
+var bindFlipped7 = /* @__PURE__ */ bindFlipped(bindMaybe);
 var discard4 = /* @__PURE__ */ discard2(ixBindRender);
 var pure25 = /* @__PURE__ */ pure(applicativeEffect);
 var useEffect2 = /* @__PURE__ */ useEffect(eqUnsafeReference);
 var map113 = /* @__PURE__ */ map(functorEffect);
 var for_4 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
-var mempty2 = /* @__PURE__ */ mempty(monoidJSX);
+var useMemo5 = /* @__PURE__ */ useMemo(eqBoolean);
+var mapFlipped4 = /* @__PURE__ */ mapFlipped(functorMaybe);
 var get11 = /* @__PURE__ */ get3(ordNodeId);
+var mempty3 = /* @__PURE__ */ mempty(monoidJSX);
 var pure111 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var showN3 = toString;
 var selector3 = function(s) {
@@ -43256,13 +43359,13 @@ var selector3 = function(s) {
     height: s.height / s.transform.scale
   };
   var boundingRect = function() {
-    var $131 = !hasEntries(s.nodeLookup);
-    if ($131) {
+    var $134 = !hasEntries(s.nodeLookup);
+    if ($134) {
       return viewBB;
     }
     ;
     return getBoundsOfRects(getInternalNodesBounds(s.nodeLookup)(new Just(function(n) {
-      return notEq4(n.hidden)(new Just(true));
+      return notEq5(n.hidden)(new Just(true));
     })))(viewBB);
   }();
   return {
@@ -43294,7 +43397,7 @@ var maybeInsert2 = function(k) {
         return insert(k)(mv.value0)(obj);
       }
       ;
-      throw new Error("Failed pattern match at React.Additional.MiniMap (line 179, column 24 - line 181, column 34): " + [mv.constructor.name]);
+      throw new Error("Failed pattern match at React.Additional.MiniMap (line 178, column 24 - line 180, column 34): " + [mv.constructor.name]);
     };
   };
 };
@@ -43342,7 +43445,7 @@ var eqMMSlice = /* @__PURE__ */ eqRec3(/* @__PURE__ */ eqRowCons(/* @__PURE__ */
     return "ariaLabelConfig";
   }
 })(eqUnsafeReference));
-var useStore6 = /* @__PURE__ */ useStore(eqMMSlice);
+var useStore5 = /* @__PURE__ */ useStore(eqMMSlice);
 var defaultWidth = 200;
 var defaultHeight = 150;
 var buildPanelStyle = function(userStyle) {
@@ -43369,20 +43472,20 @@ var buildPanelStyle = function(userStyle) {
 };
 var miniMap = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponentWithChildren()()("MiniMap")(function(v) {
   return bind14(useStoreApi)(function(store) {
-    return bind14(useStore6(selector3))(function(v1) {
+    return bind14(useStore5(selector3))(function(v1) {
       return bind14(useRef(toNullable(Nothing.value)))(function(svgRef) {
         return bind14(useRef(0))(function(viewScaleRef) {
           return bind14(useRef(toNullable(Nothing.value)))(function(instanceRef) {
             var styleValue2 = function(key2) {
               var fallback = unsafeToForeign(function() {
-                var $146 = key2 === "width";
-                if ($146) {
+                var $149 = key2 === "width";
+                if ($149) {
                   return defaultWidth;
                 }
                 ;
                 return defaultHeight;
               }());
-              var v2 = bindFlipped8(lookup(key2))(v.style);
+              var v2 = bindFlipped7(lookup(key2))(v.style);
               if (v2 instanceof Just) {
                 return nullishOr(fallback)(unsafeToForeign(v2.value0));
               }
@@ -43391,7 +43494,7 @@ var miniMap = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PUR
                 return fallback;
               }
               ;
-              throw new Error("Failed pattern match at React.Additional.MiniMap (line 200, column 14 - line 202, column 32): " + [v2.constructor.name]);
+              throw new Error("Failed pattern match at React.Additional.MiniMap (line 199, column 14 - line 201, column 32): " + [v2.constructor.name]);
             };
             var labelledBy = "react-flow__minimap-desc-" + v1.rfId;
             var elementWidthAttr = styleValue2("width");
@@ -43465,131 +43568,126 @@ var miniMap = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PUR
                   })();
                   return pure25(unit);
                 }))(function() {
-                  var viewBoxStr = showN3(x) + (" " + (showN3(y) + (" " + (showN3(width8) + (" " + showN3(height8))))));
-                  var userPanelClass = fromMaybe("")(v.className);
-                  var titleEl = function() {
-                    var $157 = ariaText === "";
-                    if ($157) {
-                      return mempty2;
-                    }
-                    ;
-                    return title_({
-                      id: labelledBy
-                    })([ariaText]);
-                  }();
-                  var panelStyle = buildPanelStyle(v.style)(v.bgColor)(v.maskColor)(v.maskStrokeColor)(v.maskStrokeWidth)(maybeNodeColorString(v.nodeColor))(maybeNodeColorString(v.nodeStrokeColor))(v.nodeStrokeWidth)(viewScale);
-                  var panelClassName = "react-flow__minimap" + function() {
-                    var $158 = userPanelClass === "";
-                    if ($158) {
-                      return "";
-                    }
-                    ;
-                    return " " + userPanelClass;
-                  }();
-                  var onSvgClick = function() {
-                    if (v.onClick instanceof Nothing) {
-                      return handler_(pure25(unit));
-                    }
-                    ;
-                    if (v.onClick instanceof Just) {
-                      return handler(syntheticEvent)(function(e) {
-                        return function __do5() {
-                          var mInst = map113(toMaybe)(readRef(instanceRef))();
-                          if (mInst instanceof Nothing) {
-                            return unit;
-                          }
-                          ;
-                          if (mInst instanceof Just) {
-                            var mSvg = map113(toMaybe)(readRef(svgRef))();
-                            if (mSvg instanceof Nothing) {
-                              return unit;
-                            }
-                            ;
-                            if (mSvg instanceof Just) {
-                              var pos$prime = mInst.value0.pointer(mSvg.value0)(e)();
-                              return v.onClick.value0(e)(pos$prime)();
-                            }
-                            ;
-                            throw new Error("Failed pattern match at React.Additional.MiniMap (line 288, column 17 - line 292, column 59): " + [mSvg.constructor.name]);
-                          }
-                          ;
-                          throw new Error("Failed pattern match at React.Additional.MiniMap (line 284, column 13 - line 292, column 59): " + [mInst.constructor.name]);
-                        };
-                      });
-                    }
-                    ;
-                    throw new Error("Failed pattern match at React.Additional.MiniMap (line 280, column 22 - line 292, column 59): " + [v.onClick.constructor.name]);
-                  }();
-                  var onNodeClickHandler = function() {
-                    if (v.onNodeClick instanceof Nothing) {
-                      return Nothing.value;
-                    }
-                    ;
-                    if (v.onNodeClick instanceof Just) {
-                      return new Just(function(me) {
+                  return bind14(useMemo5(isJust(v.onNodeClick))(function(v2) {
+                    return mapFlipped4(v.onNodeClick)(function(cb) {
+                      return function(me) {
                         return function(nid) {
                           return function __do5() {
                             var st = store.getState();
-                            var v2 = get11(nid)(st.nodeLookup);
-                            if (v2 instanceof Nothing) {
+                            var v3 = get11(nid)(st.nodeLookup);
+                            if (v3 instanceof Nothing) {
                               return unit;
                             }
                             ;
-                            if (v2 instanceof Just) {
-                              return v.onNodeClick.value0(me)(v2.value0)();
+                            if (v3 instanceof Just) {
+                              return cb(me)(v3.value0)();
                             }
                             ;
-                            throw new Error("Failed pattern match at React.Additional.MiniMap (line 299, column 13 - line 301, column 61): " + [v2.constructor.name]);
+                            throw new Error("Failed pattern match at React.Additional.MiniMap (line 287, column 11 - line 289, column 59): " + [v3.constructor.name]);
                           };
                         };
-                      });
-                    }
-                    ;
-                    throw new Error("Failed pattern match at React.Additional.MiniMap (line 295, column 30 - line 301, column 61): " + [v.onNodeClick.constructor.name]);
-                  }();
-                  var nodesElement = element(miniMapNodes)({
-                    nodeColor: v.nodeColor,
-                    nodeStrokeColor: v.nodeStrokeColor,
-                    nodeClassName: v.nodeClassName,
-                    nodeBorderRadius: fromMaybe(5)(v.nodeBorderRadius),
-                    nodeStrokeWidth: v.nodeStrokeWidth,
-                    nodeComponent: v.nodeComponent,
-                    onClick: onNodeClickHandler
+                      };
+                    });
+                  }))(function(onNodeClickHandler) {
+                    var viewBoxStr = showN3(x) + (" " + (showN3(y) + (" " + (showN3(width8) + (" " + showN3(height8))))));
+                    var userPanelClass = fromMaybe("")(v.className);
+                    var titleEl = function() {
+                      var $162 = ariaText === "";
+                      if ($162) {
+                        return mempty3;
+                      }
+                      ;
+                      return title_({
+                        id: labelledBy
+                      })([ariaText]);
+                    }();
+                    var panelStyle = buildPanelStyle(v.style)(v.bgColor)(v.maskColor)(v.maskStrokeColor)(v.maskStrokeWidth)(maybeNodeColorString(v.nodeColor))(maybeNodeColorString(v.nodeStrokeColor))(v.nodeStrokeWidth)(viewScale);
+                    var panelClassName = "react-flow__minimap" + function() {
+                      var $163 = userPanelClass === "";
+                      if ($163) {
+                        return "";
+                      }
+                      ;
+                      return " " + userPanelClass;
+                    }();
+                    var onSvgClick = function() {
+                      if (v.onClick instanceof Nothing) {
+                        return handler_(pure25(unit));
+                      }
+                      ;
+                      if (v.onClick instanceof Just) {
+                        return handler(syntheticEvent)(function(e) {
+                          return function __do5() {
+                            var mInst = map113(toMaybe)(readRef(instanceRef))();
+                            if (mInst instanceof Nothing) {
+                              return unit;
+                            }
+                            ;
+                            if (mInst instanceof Just) {
+                              var mSvg = map113(toMaybe)(readRef(svgRef))();
+                              if (mSvg instanceof Nothing) {
+                                return unit;
+                              }
+                              ;
+                              if (mSvg instanceof Just) {
+                                var pos$prime = mInst.value0.pointer(mSvg.value0)(e)();
+                                return v.onClick.value0(e)(pos$prime)();
+                              }
+                              ;
+                              throw new Error("Failed pattern match at React.Additional.MiniMap (line 300, column 17 - line 304, column 59): " + [mSvg.constructor.name]);
+                            }
+                            ;
+                            throw new Error("Failed pattern match at React.Additional.MiniMap (line 296, column 13 - line 304, column 59): " + [mInst.constructor.name]);
+                          };
+                        });
+                      }
+                      ;
+                      throw new Error("Failed pattern match at React.Additional.MiniMap (line 292, column 22 - line 304, column 59): " + [v.onClick.constructor.name]);
+                    }();
+                    var nodesElement = element(miniMapNodes)({
+                      nodeColor: v.nodeColor,
+                      nodeStrokeColor: v.nodeStrokeColor,
+                      nodeClassName: v.nodeClassName,
+                      nodeBorderRadius: fromMaybe(5)(v.nodeBorderRadius),
+                      nodeStrokeWidth: v.nodeStrokeWidth,
+                      nodeComponent: v.nodeComponent,
+                      onClick: onNodeClickHandler
+                    });
+                    var maskRect = path_({
+                      className: "react-flow__minimap-mask",
+                      d: maskPath({
+                        x,
+                        y,
+                        width: width8,
+                        height: height8,
+                        offset
+                      })(v1.viewBB),
+                      fillRule: "evenodd",
+                      pointerEvents: "none"
+                    })([]);
+                    var svgChildren = [titleEl, nodesElement, maskRect];
+                    var svgEl = svg_({
+                      width: elementWidthAttr,
+                      height: elementHeightAttr,
+                      viewBox: viewBoxStr,
+                      className: "react-flow__minimap-svg",
+                      role: "img",
+                      "aria-labelledby": labelledBy,
+                      ref: svgRef,
+                      onClick: onSvgClick
+                    })(svgChildren);
+                    return pure111(element(panel)({
+                      position: pos,
+                      className: new Just(panelClassName),
+                      style: new Just(panelStyle),
+                      "aria-label": Nothing.value,
+                      "data-testid": new Just("rf__minimap"),
+                      "data-message": Nothing.value,
+                      children: reactChildrenFromArray([svgEl]),
+                      innerRef: nullImpl,
+                      restAttributes: Nothing.value
+                    }));
                   });
-                  var maskRect = path_({
-                    className: "react-flow__minimap-mask",
-                    d: maskPath({
-                      x,
-                      y,
-                      width: width8,
-                      height: height8,
-                      offset
-                    })(v1.viewBB),
-                    fillRule: "evenodd",
-                    pointerEvents: "none"
-                  })([]);
-                  var svgChildren = [titleEl, nodesElement, maskRect];
-                  var svgEl = svg_({
-                    width: elementWidthAttr,
-                    height: elementHeightAttr,
-                    viewBox: viewBoxStr,
-                    className: "react-flow__minimap-svg",
-                    role: "img",
-                    "aria-labelledby": labelledBy,
-                    ref: svgRef,
-                    onClick: onSvgClick
-                  })(svgChildren);
-                  return pure111(element(panel)({
-                    position: pos,
-                    className: new Just(panelClassName),
-                    style: new Just(panelStyle),
-                    "aria-label": Nothing.value,
-                    "data-testid": new Just("rf__minimap"),
-                    "data-message": Nothing.value,
-                    children: reactChildrenFromArray([svgEl]),
-                    innerRef: nullImpl,
-                    restAttributes: Nothing.value
-                  }));
                 });
               });
             });
@@ -43651,7 +43749,7 @@ var restKeeping1 = /* @__PURE__ */ restKeeping2(/* @__PURE__ */ rowLabelsCons2(/
     return "ref";
   }
 })(/* @__PURE__ */ rowLabelsCons3(rowLabelsNil)))))))));
-var reactComponent3 = /* @__PURE__ */ reactComponent()()();
+var reactComponent4 = /* @__PURE__ */ reactComponent()()();
 var pure112 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var reactComponentWithChildren2 = /* @__PURE__ */ reactComponentWithChildren()();
 var numberPairIn = function(field2) {
@@ -43667,7 +43765,7 @@ var numberPairIn = function(field2) {
           return unsafeThrow("ps-flow: the " + (name15 + (" entry of `" + (field2 + ("` must be a number, got " + (typeName(value12) + "."))))));
         }
         ;
-        throw new Error("Failed pattern match at Boundary.Chrome (line 220, column 21 - line 226, column 17): " + [v2.constructor.name]);
+        throw new Error("Failed pattern match at Boundary.Chrome (line 221, column 21 - line 227, column 17): " + [v2.constructor.name]);
       };
     };
     var v = asNumber(raw);
@@ -43684,7 +43782,7 @@ var numberPairIn = function(field2) {
       return unsafeThrow("ps-flow: `" + (field2 + ("` must be a number or a pair of numbers, got " + (typeName(raw) + "."))));
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Chrome (line 210, column 26 - line 218, column 17): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Chrome (line 211, column 26 - line 219, column 17): " + [v.constructor.name]);
   };
 };
 var nodeAttributeIn = function(field2) {
@@ -43699,7 +43797,7 @@ var nodeAttributeIn = function(field2) {
         return unsafeThrow("ps-flow: `" + (field2 + ("` returned " + (typeName(value12) + ", not a string."))));
       }
       ;
-      throw new Error("Failed pattern match at Boundary.Chrome (line 365, column 22 - line 369, column 86): " + [v2.constructor.name]);
+      throw new Error("Failed pattern match at Boundary.Chrome (line 371, column 22 - line 375, column 86): " + [v2.constructor.name]);
     };
     var v = asFunction(raw);
     if (v instanceof Just) {
@@ -43718,11 +43816,14 @@ var nodeAttributeIn = function(field2) {
         return unsafeThrow("ps-flow: `" + (field2 + ("` must be a string or a function of a node, got " + (typeName(raw) + "."))));
       }
       ;
-      throw new Error("Failed pattern match at Boundary.Chrome (line 357, column 14 - line 363, column 17): " + [v1.constructor.name]);
+      throw new Error("Failed pattern match at Boundary.Chrome (line 363, column 14 - line 369, column 17): " + [v1.constructor.name]);
     }
     ;
-    throw new Error("Failed pattern match at Boundary.Chrome (line 355, column 29 - line 363, column 17): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Boundary.Chrome (line 361, column 29 - line 369, column 17): " + [v.constructor.name]);
   };
+};
+var nodeAttributeStably = function(field2) {
+  return stablyValue(field2)(nodeAttributeIn(field2));
 };
 var miniMapNodePropsOut = function(p) {
   return {
@@ -43769,9 +43870,9 @@ var panel2 = /* @__PURE__ */ forwardNullableRef("Panel")(function(v) {
 });
 var convertMiniMap = function(p) {
   return {
-    nodeColor: map35(nodeAttributeIn("MiniMap.nodeColor"))(fromUndefinable(p.nodeColor)),
-    nodeStrokeColor: map35(nodeAttributeIn("MiniMap.nodeStrokeColor"))(fromUndefinable(p.nodeStrokeColor)),
-    nodeClassName: map35(nodeAttributeIn("MiniMap.nodeClassName"))(fromUndefinable(p.nodeClassName)),
+    nodeColor: map35(nodeAttributeStably("MiniMap.nodeColor"))(fromUndefinable(p.nodeColor)),
+    nodeStrokeColor: map35(nodeAttributeStably("MiniMap.nodeStrokeColor"))(fromUndefinable(p.nodeStrokeColor)),
+    nodeClassName: map35(nodeAttributeStably("MiniMap.nodeClassName"))(fromUndefinable(p.nodeClassName)),
     nodeBorderRadius: fromUndefinable(p.nodeBorderRadius),
     nodeStrokeWidth: fromUndefinable(p.nodeStrokeWidth),
     nodeComponent: map35(wrapMiniMapNodeComponent)(fromUndefinable(p.nodeComponent)),
@@ -43794,7 +43895,7 @@ var convertMiniMap = function(p) {
   };
 };
 var miniMap2 = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponentWithChildren2("MiniMap")(function(v) {
-  return pure112(element(miniMap)(convertMiniMap(v)));
+  return pure112(element(miniMap)(keepJusts("MiniMap")(convertMiniMap(v))));
 })));
 var convertControls = function(p) {
   return {
@@ -43832,7 +43933,7 @@ var convertBackground = function(p) {
 var controls2 = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponentWithChildren2("Controls")(function(v) {
   return pure112(element(controls)(convertControls(v)));
 })));
-var background2 = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent3("Background")(function(v) {
+var background2 = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent4("Background")(function(v) {
   return pure112(element(background)(convertBackground(v)));
 })));
 
@@ -44823,9 +44924,9 @@ var querySelector = function(qs) {
 
 // output/React.Portal.EdgeLabelRenderer/index.js
 var bind15 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore7 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqMaybe(eqUnsafeReference));
+var useStore6 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqMaybe(eqUnsafeReference));
 var pure26 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty3 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty4 = /* @__PURE__ */ mempty(monoidJSX);
 var selectTarget = function(s) {
   if (s.domNode instanceof Nothing) {
     return Nothing.value;
@@ -44847,10 +44948,10 @@ var selectTarget = function(s) {
   throw new Error("Failed pattern match at React.Portal.EdgeLabelRenderer (line 24, column 18 - line 28, column 41): " + [s.domNode.constructor.name]);
 };
 var edgeLabelRenderer = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponentWithChildren()()("EdgeLabelRenderer")(function(v) {
-  return bind15(useStore7(selectTarget))(function(mTarget) {
+  return bind15(useStore6(selectTarget))(function(mTarget) {
     return pure26(function() {
       if (mTarget instanceof Nothing) {
-        return mempty3;
+        return mempty4;
       }
       ;
       if (mTarget instanceof Just) {
@@ -44982,7 +45083,7 @@ var eq10 = /* @__PURE__ */ eq(eqUnsafeReference);
 var bind16 = /* @__PURE__ */ bind5(ixBindRender);
 var eq16 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var pure27 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty4 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty5 = /* @__PURE__ */ mempty(monoidJSX);
 var show4 = /* @__PURE__ */ show(showInt);
 var map37 = /* @__PURE__ */ map(functorMaybe);
 var toForeignStyle3 = unsafeCoerce2;
@@ -45039,7 +45140,7 @@ var edgeToolbar = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompo
       }();
       var $36 = !isActive;
       if ($36) {
-        return pure27(mempty4);
+        return pure27(mempty5);
       }
       ;
       var userClass = fromMaybe("")(v.className);
@@ -45110,7 +45211,7 @@ var map38 = /* @__PURE__ */ map(functorEffect);
 var for_5 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var pure28 = /* @__PURE__ */ pure(applicativeEffect);
 var pure113 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty5 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty6 = /* @__PURE__ */ mempty(monoidJSX);
 var map114 = /* @__PURE__ */ map(functorMaybe);
 var append14 = /* @__PURE__ */ append(semigroupArray);
 var labelTransform = function(x) {
@@ -45173,7 +45274,7 @@ var edgeText = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponen
               }
               ;
               if (otherwise) {
-                return mempty5;
+                return mempty6;
               }
               ;
               throw new Error("Failed pattern match at React.Edge.Text (line 76, column 9 - line 76, column 18): ");
@@ -45198,7 +45299,7 @@ var edgeText = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponen
             }))(append14([bg, labelText])(reactChildrenToArray(v.children)));
           }
           ;
-          return mempty5;
+          return mempty6;
         }());
       });
     });
@@ -45207,7 +45308,7 @@ var edgeText = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponen
 
 // output/React.Edge.Base/index.js
 var pure29 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty6 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty7 = /* @__PURE__ */ mempty(monoidJSX);
 var append15 = /* @__PURE__ */ append(semigroupJSX);
 var baseEdge = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("BaseEdge")(function(v) {
   return pure29(function() {
@@ -45249,7 +45350,7 @@ var baseEdge = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PU
         });
       }
       ;
-      return mempty6;
+      return mempty7;
     }();
     var interactionWidth = fromMaybe(20)(v.interactionWidth);
     var interactionPath = function() {
@@ -45264,7 +45365,7 @@ var baseEdge = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PU
       }
       ;
       if (otherwise) {
-        return mempty6;
+        return mempty7;
       }
       ;
       throw new Error("Failed pattern match at React.Edge.Base (line 65, column 7 - line 65, column 29): ");
@@ -45274,7 +45375,7 @@ var baseEdge = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PU
 })));
 
 // output/React.Edge.Bezier/index.js
-var reactComponent4 = /* @__PURE__ */ reactComponent()()();
+var reactComponent5 = /* @__PURE__ */ reactComponent()()();
 var pure30 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var bind18 = /* @__PURE__ */ bind(bindMaybe);
 var mkBezierEdge = function(cfg) {
@@ -45285,7 +45386,7 @@ var mkBezierEdge = function(cfg) {
     ;
     return "BezierEdge";
   }();
-  return unsafePerformEffect(memo(reactComponent4(name15)(function(v) {
+  return unsafePerformEffect(memo(reactComponent5(name15)(function(v) {
     return pure30(function() {
       var curvature = fromMaybe(0.25)(bind18(v.pathOptions)(function(v1) {
         return v1.curvature;
@@ -45332,7 +45433,7 @@ var bezierEdgeInternal = /* @__PURE__ */ mkBezierEdge({
 });
 
 // output/React.Edge.SimpleBezier/index.js
-var reactComponent5 = /* @__PURE__ */ reactComponent()()();
+var reactComponent6 = /* @__PURE__ */ reactComponent()()();
 var pure31 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var mkSimpleBezierEdge = function(cfg) {
   var name15 = function() {
@@ -45342,7 +45443,7 @@ var mkSimpleBezierEdge = function(cfg) {
     ;
     return "SimpleBezierEdge";
   }();
-  return unsafePerformEffect(memo(reactComponent5(name15)(function(v) {
+  return unsafePerformEffect(memo(reactComponent6(name15)(function(v) {
     return pure31(function() {
       var result = getSimpleBezierPath({
         sourceX: v.sourceX,
@@ -45385,11 +45486,11 @@ var simpleBezierEdgeInternal = /* @__PURE__ */ mkSimpleBezierEdge({
 });
 
 // output/React.Edge.SmoothStep/index.js
-var reactComponent6 = /* @__PURE__ */ reactComponent()()();
+var reactComponent7 = /* @__PURE__ */ reactComponent()()();
 var pure32 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var bind19 = /* @__PURE__ */ bind(bindMaybe);
 var mkSmoothStepEdge = function(cfg) {
-  return unsafePerformEffect(memo(reactComponent6(cfg.name)(function(v) {
+  return unsafePerformEffect(memo(reactComponent7(cfg.name)(function(v) {
     return pure32(function() {
       var stepPosition = fromMaybe(0.5)(bind19(v.pathOptions)(function(v1) {
         return v1.stepPosition;
@@ -45461,7 +45562,7 @@ var smoothStepEdgeInternal = /* @__PURE__ */ function() {
 
 // output/React.Edge.Step/index.js
 var bind20 = /* @__PURE__ */ bind(bindMaybe);
-var reactComponent7 = /* @__PURE__ */ reactComponent()()();
+var reactComponent8 = /* @__PURE__ */ reactComponent()()();
 var pure33 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var widen = function(p) {
   return {
@@ -45505,7 +45606,7 @@ var mkStepEdge = function(cfg) {
       return "SmoothStepEdge";
     }()
   });
-  return unsafePerformEffect(memo(reactComponent7(cfg.name)(function(v) {
+  return unsafePerformEffect(memo(reactComponent8(cfg.name)(function(v) {
     return pure33(element(inner)(widen(v)));
   })));
 };
@@ -45515,7 +45616,7 @@ var stepEdgeInternal = /* @__PURE__ */ mkStepEdge({
 });
 
 // output/React.Edge.Straight/index.js
-var reactComponent8 = /* @__PURE__ */ reactComponent()()();
+var reactComponent9 = /* @__PURE__ */ reactComponent()()();
 var pure34 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var mkStraightEdge = function(cfg) {
   var name15 = function() {
@@ -45525,7 +45626,7 @@ var mkStraightEdge = function(cfg) {
     ;
     return "StraightEdge";
   }();
-  return unsafePerformEffect(memo(reactComponent8(name15)(function(v) {
+  return unsafePerformEffect(memo(reactComponent9(name15)(function(v) {
     return pure34(function() {
       var result = getStraightPath({
         sourceX: v.sourceX,
@@ -45600,7 +45701,7 @@ var ConnectionInvalid = /* @__PURE__ */ function() {
 
 // output/Boundary.Edges/index.js
 var map39 = /* @__PURE__ */ map(functorMaybe);
-var reactComponent9 = /* @__PURE__ */ reactComponent()()();
+var reactComponent10 = /* @__PURE__ */ reactComponent()()();
 var pure114 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var restOf2 = /* @__PURE__ */ restOf();
 var rowLabelsCons4 = /* @__PURE__ */ rowLabelsCons({
@@ -45825,7 +45926,7 @@ var connectionLineComponentIn = function(userComponent) {
     return element(userComponent)(connectionLinePropsOut(psProps));
   };
 };
-var baseEdge2 = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponent9("BaseEdge")(function(v) {
+var baseEdge2 = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponent10("BaseEdge")(function(v) {
   return pure114(element(baseEdge)(convertBaseEdge(v)));
 }));
 
@@ -45846,33 +45947,6 @@ function storeDefaultsWriter({ view, defaultNodes, defaultEdges }) {
   }, [defaultNodes, defaultEdges]);
   return null;
 }
-var keptJusts = /* @__PURE__ */ new Map();
-var keptJust = (key2, just) => {
-  let kept = keptJusts.get(key2);
-  if (kept === void 0) {
-    kept = { byReference: /* @__PURE__ */ new WeakMap(), last: null };
-    keptJusts.set(key2, kept);
-  }
-  const value12 = just.value0;
-  if (typeof value12 === "object" && value12 !== null || typeof value12 === "function") {
-    const earlier = kept.byReference.get(value12);
-    if (earlier !== void 0) return earlier;
-    kept.byReference.set(value12, just);
-    return just;
-  }
-  if (kept.last !== null && Object.is(kept.last.value0, value12)) return kept.last;
-  kept.last = just;
-  return just;
-};
-var keepJustsImpl = (sample, record2) => {
-  const Just2 = sample.constructor;
-  const kept = {};
-  for (const key2 of Object.keys(record2)) {
-    const value12 = record2[key2];
-    kept[key2] = value12 instanceof Just2 ? keptJust(key2, value12) : value12;
-  }
-  return kept;
-};
 
 // output/Data.Array.NonEmpty.Internal/index.js
 var NonEmptyArray = function(x) {
@@ -46758,7 +46832,7 @@ var lookup22 = /* @__PURE__ */ lookup2(ordString);
 var fromFoldable32 = /* @__PURE__ */ fromFoldable4(ordString)(foldableArray);
 var eq11 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqString));
 var toUnfoldable1 = /* @__PURE__ */ toUnfoldable2(unfoldableArray);
-var bindFlipped9 = /* @__PURE__ */ bindFlipped(bindArray);
+var bindFlipped8 = /* @__PURE__ */ bindFlipped(bindArray);
 var fromFoldable42 = /* @__PURE__ */ fromFoldable2(foldableArray);
 var show12 = /* @__PURE__ */ show(showHandleType);
 var $$void8 = /* @__PURE__ */ $$void(functorEffect);
@@ -47635,7 +47709,7 @@ var connectionLookupOut = function(s) {
       return map41(function(c) {
         return entry(key2)(connectionsOut(c));
       })(lookup22(key2)(lookup32));
-    })(ordered3(bindFlipped9(edgeKeys)(orderOf(s.edges)))(toUnfoldable9(keys3(lookup32))))));
+    })(ordered3(bindFlipped8(edgeKeys)(orderOf(s.edges)))(toUnfoldable9(keys3(lookup32))))));
   };
 };
 var connectionLookupIn = function(key2) {
@@ -48126,7 +48200,7 @@ var joinWithSpaceImpl = (xs) => xs.join(" ");
 
 // output/React.Container.A11yDescriptions/index.js
 var bind26 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore8 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useStore7 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "nodeKeyboardDisabled";
   }
@@ -48173,7 +48247,7 @@ var ariaLiveStyle = /* @__PURE__ */ function() {
 var ariaLiveMessageKey = "react-flow__aria-live";
 var ariaEdgeDescKey = "react-flow__edge-desc";
 var a11yDescriptions = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponent()()()("A11yDescriptions")(function(v) {
-  return bind26(useStore8(selectDescriptions))(function(descs) {
+  return bind26(useStore7(selectDescriptions))(function(descs) {
     return bind26(useStore1(selectAriaLiveMessage))(function(ariaLiveMessage) {
       var nodeDescText = function() {
         if (v.disableKeyboardA11y) {
@@ -48215,7 +48289,7 @@ var a_ = (props) => (children3) => (0, import_react6.createElement)("a", props, 
 
 // output/React.Container.Attribution/index.js
 var pure37 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty7 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty8 = /* @__PURE__ */ mempty(monoidJSX);
 var attribution = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponent()()()("Attribution")(function(v) {
   var hidden2 = function() {
     if (v.proOptions instanceof Just) {
@@ -48229,7 +48303,7 @@ var attribution = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompo
     throw new Error("Failed pattern match at React.Container.Attribution (line 29, column 16 - line 31, column 25): " + [v.proOptions.constructor.name]);
   }();
   if (hidden2) {
-    return pure37(mempty7);
+    return pure37(mempty8);
   }
   ;
   var pos = fromMaybe(BottomRight.value)(v.position);
@@ -48292,10 +48366,10 @@ var shallowNodeData = function(dictEq) {
 };
 
 // output/React.Hook.Selectors/index.js
-var useStore9 = /* @__PURE__ */ useStore(eqBoolean);
+var useStore8 = /* @__PURE__ */ useStore(eqBoolean);
 var get14 = /* @__PURE__ */ get3(ordNodeId);
 var unwrap13 = /* @__PURE__ */ unwrap();
-var mapFlipped3 = /* @__PURE__ */ mapFlipped(functorMaybe);
+var mapFlipped5 = /* @__PURE__ */ mapFlipped(functorMaybe);
 var useNodesInitialized = function(opts) {
   var selectInitialized = function(s) {
     if (!opts.includeHiddenNodes) {
@@ -48314,7 +48388,7 @@ var useNodesInitialized = function(opts) {
     ;
     throw new Error("Failed pattern match at React.Hook.Selectors (line 210, column 3 - line 210, column 59): " + [s.constructor.name]);
   };
-  return useStore9(selectInitialized);
+  return useStore8(selectInitialized);
 };
 var selectViewport = function(s) {
   var t = unwrap13(s.transform);
@@ -48327,7 +48401,7 @@ var selectViewport = function(s) {
 var selectNodesData = function(ids) {
   return function(s) {
     return mapMaybe(function(i) {
-      return mapFlipped3(get14(i)(s.nodeLookup))(function(n) {
+      return mapFlipped5(get14(i)(s.nodeLookup))(function(n) {
         return {
           id: unwrap13(n.id),
           nodeType: n.nodeType,
@@ -48377,7 +48451,7 @@ var selectConnection = function(s) {
 
 // output/React.Component.ConnectionLine/index.js
 var bind27 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore10 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useStore9 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "width";
   }
@@ -48403,7 +48477,7 @@ var useStore10 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ *
   }
 })(eqUnsafeReference)));
 var pure38 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty8 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty9 = /* @__PURE__ */ mempty(monoidJSX);
 var toForeignStyle5 = unsafeCoerce2;
 var statusClassName = function(v) {
   if (v instanceof Just && v.value0 instanceof ConnectionValid) {
@@ -48563,17 +48637,17 @@ var connectionStatusOf = function(v) {
   throw new Error("Failed pattern match at React.Component.ConnectionLine (line 127, column 22 - line 130, column 39): " + [v.constructor.name]);
 };
 var connectionLine = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("ConnectionLine")(function(v) {
-  return bind27(useStore10(selectSlice))(function(slice3) {
+  return bind27(useStore9(selectSlice))(function(slice3) {
     var lineType = fromMaybe(BezierLine.value)(v.connectionLineType);
     var gate = slice3.width > 0 && (slice3.nodesConnectable && slice3.inProgress);
     return pure38(function() {
       var $70 = !gate;
       if ($70) {
-        return mempty8;
+        return mempty9;
       }
       ;
       if (slice3.dataRef instanceof Nothing) {
-        return mempty8;
+        return mempty9;
       }
       ;
       if (slice3.dataRef instanceof Just) {
@@ -49451,7 +49525,7 @@ var getClosestHandle = function(position3) {
 var unwrap14 = /* @__PURE__ */ unwrap();
 var map46 = /* @__PURE__ */ map(functorEffect);
 var pure42 = /* @__PURE__ */ pure(applicativeEffect);
-var notEq5 = /* @__PURE__ */ notEq(eqNodeId);
+var notEq6 = /* @__PURE__ */ notEq(eqNodeId);
 var notEq13 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(eqString));
 var eq20 = /* @__PURE__ */ eq(eqHandleType);
 var when5 = /* @__PURE__ */ when(applicativeRefState);
@@ -49639,7 +49713,7 @@ var isValidHandle = function(event) {
             }
             ;
             if (p.connectionMode instanceof Loose) {
-              return notEq5(mNid.value0)(p.fromNodeId) || notEq13(mHid)(p.fromHandleId);
+              return notEq6(mNid.value0)(p.fromNodeId) || notEq13(mHid)(p.fromHandleId);
             }
             ;
             throw new Error("Failed pattern match at System.XYHandle (line 588, column 22 - line 591, column 63): " + [p.connectionMode.constructor.name]);
@@ -50133,7 +50207,7 @@ var for_7 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var map117 = /* @__PURE__ */ map(functorEffect);
 var pure116 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var append10 = /* @__PURE__ */ append(semigroupJSX);
-var mempty9 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty10 = /* @__PURE__ */ mempty(monoidJSX);
 var syntheticToMouse = unsafeCoerce2;
 var nativeMouseEvent = function(se) {
   return se.nativeEvent;
@@ -50332,7 +50406,7 @@ var edgeUpdateAnchors = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reac
         });
       }
       ;
-      return mempty9;
+      return mempty10;
     }())(function() {
       if (showTarget) {
         return element(edgeAnchor)({
@@ -50347,7 +50421,7 @@ var edgeUpdateAnchors = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reac
         });
       }
       ;
-      return mempty9;
+      return mempty10;
     }()));
   });
 }));
@@ -50535,8 +50609,8 @@ var toEvent2 = unsafeCoerce2;
 
 // output/React.Component.EdgeWrapper/index.js
 var get18 = /* @__PURE__ */ get3(ordNodeId);
-var eqMaybe5 = /* @__PURE__ */ eqMaybe(eqBoolean);
-var eq21 = /* @__PURE__ */ eq(eqMaybe5);
+var eqMaybe6 = /* @__PURE__ */ eqMaybe(eqBoolean);
+var eq21 = /* @__PURE__ */ eq(eqMaybe6);
 var for_8 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var pure44 = /* @__PURE__ */ pure(applicativeEffect);
 var get19 = /* @__PURE__ */ get3(ordString);
@@ -50544,7 +50618,7 @@ var unwrap15 = /* @__PURE__ */ unwrap();
 var bind31 = /* @__PURE__ */ bind5(ixBindRender);
 var eqRec4 = /* @__PURE__ */ eqRec();
 var eqRowCons4 = /* @__PURE__ */ eqRowCons(eqRowNil)();
-var useStore11 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec4(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons4({
+var useStore10 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec4(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons4({
   reflectSymbol: function() {
     return "edge";
   }
@@ -50555,7 +50629,7 @@ var useStore11 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec4(/* @__PURE__ */
 })(eqUnsafeReference)));
 var eqTuple2 = /* @__PURE__ */ eqTuple(eqNodeId);
 var eqTuple1 = /* @__PURE__ */ eqTuple(/* @__PURE__ */ eqMaybe(eqString));
-var useMemo4 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqTuple2(/* @__PURE__ */ eqTuple2(/* @__PURE__ */ eqTuple1(/* @__PURE__ */ eqTuple1(/* @__PURE__ */ eqTuple(eqMaybe5)(/* @__PURE__ */ eqMaybe(eqInt)))))));
+var useMemo6 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqTuple2(/* @__PURE__ */ eqTuple2(/* @__PURE__ */ eqTuple1(/* @__PURE__ */ eqTuple1(/* @__PURE__ */ eqTuple(eqMaybe6)(/* @__PURE__ */ eqMaybe(eqInt)))))));
 var eqMaybe1 = /* @__PURE__ */ eqMaybe(eqNumber);
 var eqMaybe22 = /* @__PURE__ */ eqMaybe(eqPosition);
 var useStore12 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec4(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons4({
@@ -50592,7 +50666,7 @@ var when7 = /* @__PURE__ */ when(applicativeEffect);
 var partial4 = /* @__PURE__ */ partial();
 var elem4 = /* @__PURE__ */ elem2(eqString);
 var pure117 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty10 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty11 = /* @__PURE__ */ mempty(monoidJSX);
 var map49 = /* @__PURE__ */ map(functorMaybe);
 var selectEdgePosition = function(onError) {
   return function(edgeId) {
@@ -50970,7 +51044,7 @@ var applyDefaults = function(v) {
   };
 };
 var edgeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("EdgeWrapper")(function(v) {
-  return bind31(useStore11(selectEdgeSlice(v.id)))(function(slice3) {
+  return bind31(useStore10(selectEdgeSlice(v.id)))(function(slice3) {
     var edge = applyDefaults(slice3.defaultEdgeOptions)(slice3.edge);
     var edgeTypeInit = fromMaybe("default")(edge.edgeType);
     var resolved = unsafePerformEffect(resolveEdgeComponent(v.edgeTypes)(v.onError)(edgeTypeInit));
@@ -50978,7 +51052,7 @@ var edgeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @_
       return bind31(useRef(toNullable(Nothing.value)))(function(edgeRef) {
         return bind31(useState(false))(function(v1) {
           return bind31(useState(false))(function(v2) {
-            return bind31(useMemo4(new Tuple(edge.source, new Tuple(edge.target, new Tuple(edge.sourceHandle, new Tuple(edge.targetHandle, new Tuple(edge.selected, edge.zIndex))))))(function(v3) {
+            return bind31(useMemo6(new Tuple(edge.source, new Tuple(edge.target, new Tuple(edge.sourceHandle, new Tuple(edge.targetHandle, new Tuple(edge.selected, edge.zIndex))))))(function(v3) {
               return selectEdgePosition(v.onError)(v.id)(edge);
             }))(function(positionSelector) {
               return bind31(useStore12(positionSelector))(function(positionSlice) {
@@ -51099,7 +51173,7 @@ var edgeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @_
                 });
                 return pure117(function() {
                   if (hide) {
-                    return mempty10;
+                    return mempty11;
                   }
                   ;
                   return svg_3({
@@ -51170,7 +51244,7 @@ var edgeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @_
                     if (positionSlice.sourceX instanceof Just && (positionSlice.sourceY instanceof Just && (positionSlice.targetX instanceof Just && (positionSlice.targetY instanceof Just && (positionSlice.sourcePosition instanceof Just && positionSlice.targetPosition instanceof Just))))) {
                       var edgeBody = function() {
                         if (v2.value0) {
-                          return mempty10;
+                          return mempty11;
                         }
                         ;
                         return element(resolved.component)(mkEdgeProps(edge)(isSelectable)(positionSlice.sourceX.value0)(positionSlice.sourceY.value0)(positionSlice.targetX.value0)(positionSlice.targetY.value0)(positionSlice.sourcePosition.value0)(positionSlice.targetPosition.value0)(markerStartUrl)(markerEndUrl));
@@ -51200,7 +51274,7 @@ var edgeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @_
                         }
                         ;
                         if (isReconnectable instanceof Nothing) {
-                          return mempty10;
+                          return mempty11;
                         }
                         ;
                         throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 580, column 35 - line 597, column 44): " + [isReconnectable.constructor.name]);
@@ -51326,7 +51400,7 @@ var markerSymbol = function(v) {
 
 // output/React.Container.MarkerDefinitions/index.js
 var bind33 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore13 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useStore11 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "edges";
   }
@@ -51337,7 +51411,7 @@ var useStore13 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ *
 })(eqUnsafeReference)));
 var bind114 = /* @__PURE__ */ bind(bindMaybe);
 var pure45 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty11 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty12 = /* @__PURE__ */ mempty(monoidJSX);
 var map50 = /* @__PURE__ */ map(functorArray);
 var selectSlice2 = function(s) {
   return {
@@ -51363,7 +51437,7 @@ var markerElement = function(m) {
   })]);
 };
 var markerDefinitions = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("MarkerDefinitions")(function(v) {
-  return bind33(useStore13(selectSlice2))(function(slice3) {
+  return bind33(useStore11(selectSlice2))(function(slice3) {
     var markers = createMarkerIds(slice3.edges)({
       id: v.rfId,
       defaultColor: v.defaultColor,
@@ -51377,7 +51451,7 @@ var markerDefinitions = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo
     return pure45(function() {
       var $28 = $$null(markers);
       if ($28) {
-        return mempty11;
+        return mempty12;
       }
       ;
       return svg_({
@@ -51452,18 +51526,18 @@ var selectVisibleEdgeIds = function(onlyRenderVisible) {
 };
 
 // output/React.Hook.VisibleIds/index.js
-var useStore14 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqArray(eqNodeId));
-var useStore15 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqArray(eqString));
+var useStore13 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqArray(eqNodeId));
+var useStore14 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqArray(eqString));
 var useVisibleNodeIds = function(onlyRenderVisible) {
-  return useStore14(selectVisibleNodeIds(onlyRenderVisible));
+  return useStore13(selectVisibleNodeIds(onlyRenderVisible));
 };
 var useVisibleEdgeIds = function(onlyRenderVisible) {
-  return useStore15(selectVisibleEdgeIds(onlyRenderVisible));
+  return useStore14(selectVisibleEdgeIds(onlyRenderVisible));
 };
 
 // output/React.Container.EdgeRenderer/index.js
 var bind34 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore16 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useStore15 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "onError";
   }
@@ -51497,7 +51571,7 @@ var selectFlags = function(s) {
   };
 };
 var edgeRenderer = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("EdgeRenderer")(function(v) {
-  return bind34(useStore16(selectFlags))(function(flags) {
+  return bind34(useStore15(selectFlags))(function(flags) {
     return bind34(useVisibleEdgeIds(v.onlyRenderVisibleElements))(function(edgeIds) {
       var edgeChildren = map52(function(edgeId) {
         return keyed(edgeId)(element(edgeWrapper)({
@@ -51641,25 +51715,25 @@ var useNodeId = /* @__PURE__ */ useContext(nodeIdContext);
 
 // output/React.Handle/index.js
 var map53 = /* @__PURE__ */ map(functorMaybe);
-var bindFlipped10 = /* @__PURE__ */ bindFlipped(bindMaybe);
+var bindFlipped9 = /* @__PURE__ */ bindFlipped(bindMaybe);
 var when8 = /* @__PURE__ */ when(applicativeEffect);
 var pure47 = /* @__PURE__ */ pure(applicativeEffect);
 var for_9 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var unwrap17 = /* @__PURE__ */ unwrap();
 var eq26 = /* @__PURE__ */ eq(eqNodeId);
-var eqMaybe6 = /* @__PURE__ */ eqMaybe(eqString);
-var eq35 = /* @__PURE__ */ eq(eqMaybe6);
+var eqMaybe7 = /* @__PURE__ */ eqMaybe(eqString);
+var eq35 = /* @__PURE__ */ eq(eqMaybe7);
 var eq44 = /* @__PURE__ */ eq(eqHandleType);
-var notEq6 = /* @__PURE__ */ notEq(eqHandleType);
+var notEq7 = /* @__PURE__ */ notEq(eqHandleType);
 var notEq14 = /* @__PURE__ */ notEq(eqNodeId);
-var notEq23 = /* @__PURE__ */ notEq(eqMaybe6);
+var notEq23 = /* @__PURE__ */ notEq(eqMaybe7);
 var eq52 = /* @__PURE__ */ eq(eqHandleIdField);
 var notEq32 = /* @__PURE__ */ notEq(eqHandleIdField);
 var eq62 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var bind115 = /* @__PURE__ */ bind5(ixBindRender);
 var eqRec5 = /* @__PURE__ */ eqRec();
 var eqRowCons5 = /* @__PURE__ */ eqRowCons(eqRowNil)();
-var useStore17 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec5(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons5({
+var useStore16 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec5(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons5({
   reflectSymbol: function() {
     return "rfId";
   }
@@ -51672,7 +51746,7 @@ var useStore17 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec5(/* @__PURE__ */
     return "connectOnClick";
   }
 })(eqBoolean)));
-var useStore18 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec5(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons5({
+var useStore17 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec5(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons5({
   reflectSymbol: function() {
     return "valid";
   }
@@ -51849,78 +51923,78 @@ var connectionToEdge = function(mDefaults) {
   return function(conn) {
     return {
       id: getEdgeId(conn),
-      edgeType: bindFlipped10(function(v) {
+      edgeType: bindFlipped9(function(v) {
         return v.edgeType;
       })(mDefaults),
       source: conn.source,
       target: conn.target,
       sourceHandle: conn.sourceHandle,
       targetHandle: conn.targetHandle,
-      animated: bindFlipped10(function(v) {
+      animated: bindFlipped9(function(v) {
         return v.animated;
       })(mDefaults),
-      hidden: bindFlipped10(function(v) {
+      hidden: bindFlipped9(function(v) {
         return v.hidden;
       })(mDefaults),
-      deletable: bindFlipped10(function(v) {
+      deletable: bindFlipped9(function(v) {
         return v.deletable;
       })(mDefaults),
-      selectable: bindFlipped10(function(v) {
+      selectable: bindFlipped9(function(v) {
         return v.selectable;
       })(mDefaults),
-      data: bindFlipped10(function(v) {
+      data: bindFlipped9(function(v) {
         return v.data;
       })(mDefaults),
       selected: Nothing.value,
-      markerStart: bindFlipped10(function(v) {
+      markerStart: bindFlipped9(function(v) {
         return v.markerStart;
       })(mDefaults),
-      markerEnd: bindFlipped10(function(v) {
+      markerEnd: bindFlipped9(function(v) {
         return v.markerEnd;
       })(mDefaults),
-      zIndex: bindFlipped10(function(v) {
+      zIndex: bindFlipped9(function(v) {
         return v.zIndex;
       })(mDefaults),
-      label: bindFlipped10(function(v) {
+      label: bindFlipped9(function(v) {
         return v.label;
       })(mDefaults),
-      ariaLabel: bindFlipped10(function(v) {
+      ariaLabel: bindFlipped9(function(v) {
         return v.ariaLabel;
       })(mDefaults),
-      interactionWidth: bindFlipped10(function(v) {
+      interactionWidth: bindFlipped9(function(v) {
         return v.interactionWidth;
       })(mDefaults),
-      className: bindFlipped10(function(v) {
+      className: bindFlipped9(function(v) {
         return v.className;
       })(mDefaults),
-      style: bindFlipped10(function(v) {
+      style: bindFlipped9(function(v) {
         return v.style;
       })(mDefaults),
-      focusable: bindFlipped10(function(v) {
+      focusable: bindFlipped9(function(v) {
         return v.focusable;
       })(mDefaults),
-      reconnectable: bindFlipped10(function(v) {
+      reconnectable: bindFlipped9(function(v) {
         return v.reconnectable;
       })(mDefaults),
-      ariaRole: bindFlipped10(function(v) {
+      ariaRole: bindFlipped9(function(v) {
         return v.ariaRole;
       })(mDefaults),
-      domAttributes: bindFlipped10(function(v) {
+      domAttributes: bindFlipped9(function(v) {
         return v.domAttributes;
       })(mDefaults),
-      labelStyle: bindFlipped10(function(v) {
+      labelStyle: bindFlipped9(function(v) {
         return v.labelStyle;
       })(mDefaults),
-      labelShowBg: bindFlipped10(function(v) {
+      labelShowBg: bindFlipped9(function(v) {
         return v.labelShowBg;
       })(mDefaults),
-      labelBgStyle: bindFlipped10(function(v) {
+      labelBgStyle: bindFlipped9(function(v) {
         return v.labelBgStyle;
       })(mDefaults),
-      labelBgPadding: bindFlipped10(function(v) {
+      labelBgPadding: bindFlipped9(function(v) {
         return v.labelBgPadding;
       })(mDefaults),
-      labelBgBorderRadius: bindFlipped10(function(v) {
+      labelBgBorderRadius: bindFlipped9(function(v) {
         return v.labelBgBorderRadius;
       })(mDefaults),
       pathOptions: Nothing.value
@@ -52090,7 +52164,7 @@ var selectConnectingFlags = function(nodeId) {
               var v = clickStartOf(state3.connectionClickStartHandle);
               if (v instanceof Just) {
                 if (state3.connectionMode instanceof Strict) {
-                  return notEq6(v.value0.handleType)(hType);
+                  return notEq7(v.value0.handleType)(hType);
                 }
                 ;
                 if (state3.connectionMode instanceof Loose) {
@@ -52132,7 +52206,7 @@ var selectConnectingFlags = function(nodeId) {
             clickConnecting,
             isPossibleEndHandle: function() {
               if (state3.connectionMode instanceof Strict) {
-                return notEq6(state3.connection.value0.fromHandle.handleType)(hType);
+                return notEq7(state3.connection.value0.fromHandle.handleType)(hType);
               }
               ;
               if (state3.connectionMode instanceof Loose) {
@@ -52243,7 +52317,7 @@ var buildClassName = function(p) {
   }()]);
 };
 var handle = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponentWithChildren()()("Handle")(function(v) {
-  return bind115(useStore17(selectHandleSlice))(function(slice3) {
+  return bind115(useStore16(selectHandleSlice))(function(slice3) {
     return bind115(useStoreApi)(function(store) {
       return bind115(useNodeId)(function(nodeIdM) {
         var nodeIdStr = function() {
@@ -52264,7 +52338,7 @@ var handle = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE
           ;
           return v.id;
         }();
-        return bind115(useStore18(selectConnectingFlags(nodeIdStr)(handleId)(v.handleType)))(function(flags) {
+        return bind115(useStore17(selectConnectingFlags(nodeIdStr)(handleId)(v.handleType)))(function(flags) {
           var isTarget = function() {
             if (v.handleType instanceof Target) {
               return true;
@@ -52507,7 +52581,7 @@ var bind35 = /* @__PURE__ */ bind(/* @__PURE__ */ bindExceptT(monadIdentity));
 var ix2 = /* @__PURE__ */ ix(/* @__PURE__ */ indexableForeign(monadIdentity))(/* @__PURE__ */ indexString(monadIdentity));
 var readString2 = /* @__PURE__ */ readString(monadIdentity);
 var pure48 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty12 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty13 = /* @__PURE__ */ mempty(monoidJSX);
 var append19 = /* @__PURE__ */ append(semigroupJSX);
 var readLabel = function(f) {
   return hush(runExcept(bind35(ix2(f)("label"))(readString2)));
@@ -52523,7 +52597,7 @@ var defaultNode = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompo
       }
       ;
       if (v1 instanceof Nothing) {
-        return mempty12;
+        return mempty13;
       }
       ;
       throw new Error("Failed pattern match at React.Node.Default (line 40, column 15 - line 42, column 26): " + [v1.constructor.name]);
@@ -52566,9 +52640,9 @@ var defaultNode = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompo
 
 // output/React.Node.Group/index.js
 var pure49 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty13 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty14 = /* @__PURE__ */ mempty(monoidJSX);
 var groupNode = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponent()()()("GroupNode")(function(v) {
-  return pure49(mempty13);
+  return pure49(mempty14);
 }));
 
 // output/React.Node.Input/index.js
@@ -52576,7 +52650,7 @@ var bind36 = /* @__PURE__ */ bind(/* @__PURE__ */ bindExceptT(monadIdentity));
 var ix3 = /* @__PURE__ */ ix(/* @__PURE__ */ indexableForeign(monadIdentity))(/* @__PURE__ */ indexString(monadIdentity));
 var readString3 = /* @__PURE__ */ readString(monadIdentity);
 var pure50 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty14 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty15 = /* @__PURE__ */ mempty(monoidJSX);
 var append20 = /* @__PURE__ */ append(semigroupJSX);
 var readLabel2 = function(f) {
   return hush(runExcept(bind36(ix3(f)("label"))(readString3)));
@@ -52591,7 +52665,7 @@ var inputNode = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompone
       }
       ;
       if (v1 instanceof Nothing) {
-        return mempty14;
+        return mempty15;
       }
       ;
       throw new Error("Failed pattern match at React.Node.Input (line 36, column 15 - line 38, column 26): " + [v1.constructor.name]);
@@ -52621,7 +52695,7 @@ var bind37 = /* @__PURE__ */ bind(/* @__PURE__ */ bindExceptT(monadIdentity));
 var ix4 = /* @__PURE__ */ ix(/* @__PURE__ */ indexableForeign(monadIdentity))(/* @__PURE__ */ indexString(monadIdentity));
 var readString4 = /* @__PURE__ */ readString(monadIdentity);
 var pure51 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty15 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty16 = /* @__PURE__ */ mempty(monoidJSX);
 var append21 = /* @__PURE__ */ append(semigroupJSX);
 var readLabel3 = function(f) {
   return hush(runExcept(bind37(ix4(f)("label"))(readString4)));
@@ -52636,7 +52710,7 @@ var outputNode = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompon
       }
       ;
       if (v1 instanceof Nothing) {
-        return mempty15;
+        return mempty16;
       }
       ;
       throw new Error("Failed pattern match at React.Node.Output (line 36, column 15 - line 38, column 26): " + [v1.constructor.name]);
@@ -52771,7 +52845,7 @@ var member8 = /* @__PURE__ */ member4(ordParentId);
 var get21 = /* @__PURE__ */ get3(ordNodeId);
 var eq27 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var insert9 = /* @__PURE__ */ insert5(ordParentId);
-var mapFlipped4 = /* @__PURE__ */ mapFlipped(functorMaybe);
+var mapFlipped6 = /* @__PURE__ */ mapFlipped(functorMaybe);
 var bind39 = /* @__PURE__ */ bind(bindMaybe);
 var eq112 = /* @__PURE__ */ eq(eqNodeId);
 var eq28 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqNodeId));
@@ -52838,7 +52912,7 @@ var getEventHandlerParams = function(mNodeId) {
     return function(lookup9) {
       return function(dragging) {
         var userNodeOf = function(id3) {
-          return mapFlipped4(get21(id3)(lookup9))(function(v) {
+          return mapFlipped6(get21(id3)(lookup9))(function(v) {
             return v.internals.userNode;
           });
         };
@@ -52881,7 +52955,7 @@ var getEventHandlerParams = function(mNodeId) {
           };
         };
         var allNodes = mapMaybe(function(item) {
-          return mapFlipped4(userNodeOf(item.id))(function(node2) {
+          return mapFlipped6(userNodeOf(item.id))(function(node2) {
             return dragged(node2)(item.position);
           });
         })(dragItems);
@@ -53837,7 +53911,7 @@ var pure53 = /* @__PURE__ */ pure(applicativeEffect);
 var coerceHook3 = /* @__PURE__ */ coerceHook();
 var bind116 = /* @__PURE__ */ bind5(ixBindRender);
 var discard14 = /* @__PURE__ */ discard2(ixBindRender);
-var eqMaybe7 = /* @__PURE__ */ eqMaybe(eqString);
+var eqMaybe8 = /* @__PURE__ */ eqMaybe(eqString);
 var useEffect5 = /* @__PURE__ */ useEffect(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "nodeRef";
@@ -53854,7 +53928,7 @@ var useEffect5 = /* @__PURE__ */ useEffect(/* @__PURE__ */ eqRec()(/* @__PURE__ 
   reflectSymbol: function() {
     return "noDragClassName";
   }
-})(eqMaybe7))()({
+})(eqMaybe8))()({
   reflectSymbol: function() {
     return "isSelectable";
   }
@@ -53862,7 +53936,7 @@ var useEffect5 = /* @__PURE__ */ useEffect(/* @__PURE__ */ eqRec()(/* @__PURE__ 
   reflectSymbol: function() {
     return "handleSelector";
   }
-})(eqMaybe7))()({
+})(eqMaybe8))()({
   reflectSymbol: function() {
     return "disabled";
   }
@@ -54246,7 +54320,7 @@ var map57 = /* @__PURE__ */ map(functorMaybe);
 var unwrap18 = /* @__PURE__ */ unwrap();
 var eq31 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var bind117 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore19 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useStore18 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "width";
   }
@@ -54273,7 +54347,7 @@ var unless4 = /* @__PURE__ */ unless(applicativeEffect);
 var lookup5 = /* @__PURE__ */ lookup2(ordString);
 var for_14 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var pure121 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty16 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty17 = /* @__PURE__ */ mempty(monoidJSX);
 var toForeignStyle7 = unsafeCoerce2;
 var showN11 = toString;
 var mkDragStoreItems = function(store) {
@@ -54333,7 +54407,7 @@ var selectSlice3 = function(s) {
   };
 };
 var nodesSelection = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("NodesSelection")(function(v) {
-  return bind117(useStore19(selectSlice3))(function(slice3) {
+  return bind117(useStore18(selectSlice3))(function(slice3) {
     return bind117(useStoreApi)(function(store) {
       return bind117(useRef(toNullable(Nothing.value)))(function(nodeRef) {
         return bind117(useMoveSelectedNodes)(function(moveSelectedNodes2) {
@@ -54405,7 +54479,7 @@ var nodesSelection = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/*
               return pure121(function() {
                 var $62 = !shouldRender;
                 if ($62) {
-                  return mempty16;
+                  return mempty17;
                 }
                 ;
                 return div_({
@@ -54472,7 +54546,7 @@ var eventIsPrimaryImpl = (event) => () => !!event.isPrimary;
 var bind41 = /* @__PURE__ */ bind5(ixBindRender);
 var eqRec6 = /* @__PURE__ */ eqRec();
 var eqRowCons6 = /* @__PURE__ */ eqRowCons(eqRowNil)();
-var useStore20 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec6(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons6({
+var useStore19 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec6(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons6({
   reflectSymbol: function() {
     return "rect";
   }
@@ -54506,7 +54580,7 @@ var useStore20 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec6(/* @__PURE__ */
   }
 })(eqBoolean)));
 var pure55 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty17 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty18 = /* @__PURE__ */ mempty(monoidJSX);
 var toForeignStyle8 = unsafeCoerce2;
 var showN12 = toString;
 var selectSlice4 = function(s) {
@@ -54516,7 +54590,7 @@ var selectSlice4 = function(s) {
   };
 };
 var userSelection = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("UserSelection")(function(v) {
-  return bind41(useStore20(selectSlice4))(function(slice3) {
+  return bind41(useStore19(selectSlice4))(function(slice3) {
     return pure55(function() {
       if (slice3.active && slice3.rect instanceof Just) {
         return div_({
@@ -54529,7 +54603,7 @@ var userSelection = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* 
         })([]);
       }
       ;
-      return mempty17;
+      return mempty18;
     }());
   });
 })));
@@ -55573,7 +55647,7 @@ var pure56 = /* @__PURE__ */ pure(applicativeEffect);
 var bind118 = /* @__PURE__ */ bind5(ixBindRender);
 var eqRec7 = /* @__PURE__ */ eqRec();
 var eqRowCons7 = /* @__PURE__ */ eqRowCons(eqRowNil)();
-var useStore21 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec7(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons7({
+var useStore20 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec7(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons7({
   reflectSymbol: function() {
     return "userSelectionActive";
   }
@@ -55601,7 +55675,7 @@ var elem6 = /* @__PURE__ */ elem3(eqInt);
 var eq113 = /* @__PURE__ */ eq(eqSelectionMode);
 var fromFoldable11 = /* @__PURE__ */ fromFoldable5(foldableArray)(ordNodeId);
 var map121 = /* @__PURE__ */ map(functorArray);
-var notEq7 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(/* @__PURE__ */ eqRec7(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons7({
+var notEq8 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(/* @__PURE__ */ eqRec7(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons7({
   reflectSymbol: function() {
     return "y";
   }
@@ -55775,7 +55849,7 @@ var abs3 = function(n) {
   return n;
 };
 var pane = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponentWithChildren()()("Pane")(function(v) {
-  return bind118(useStore21(selectSlice5))(function(slice3) {
+  return bind118(useStore20(selectSlice5))(function(slice3) {
     return bind118(useStoreApi)(function(store) {
       return bind118(useRef(toNullable(Nothing.value)))(function(container2) {
         return bind118(useRef(toNullable(Nothing.value)))(function(containerBoundsRef) {
@@ -56020,7 +56094,7 @@ var pane = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__
                             releasePointerCaptureImpl(se)();
                             var st = store.getState();
                             var targetIsContainer = eventTargetMatchesRefImpl(se)(container2)();
-                            when11(!slice3.userSelectionActive && (targetIsContainer && notEq7(st.userSelectionRect)(Nothing.value)))(onClick(se))();
+                            when11(!slice3.userSelectionActive && (targetIsContainer && notEq8(st.userSelectionRect)(Nothing.value)))(onClick(se))();
                             store.dispatch(new Assign(partial6({
                               userSelectionActive: false,
                               userSelectionRect: Nothing.value
@@ -56762,7 +56836,7 @@ var unsafeReadTagged3 = /* @__PURE__ */ unsafeReadTagged(monadIdentity);
 var pure59 = /* @__PURE__ */ pure(applicativeEffect);
 var when15 = /* @__PURE__ */ when(applicativeEffect);
 var for_18 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
-var notEq8 = /* @__PURE__ */ notEq(eqPanOnScrollMode);
+var notEq9 = /* @__PURE__ */ notEq(eqPanOnScrollMode);
 var unless5 = /* @__PURE__ */ unless(applicativeEffect);
 var foreignAsMouseOrTouch = function(f) {
   if (isNullishForeign(f)) {
@@ -56889,7 +56963,7 @@ var createPanOnScrollHandler = function(p) {
         return d.y * deltaNormalize;
       }();
       var mac = isMacOs();
-      var isShiftWindowsOverride = !mac && (d.shiftKey && notEq8(p.panOnScrollMode)(Vertical2.value));
+      var isShiftWindowsOverride = !mac && (d.shiftKey && notEq9(p.panOnScrollMode)(Vertical2.value));
       var dy = function() {
         if (isShiftWindowsOverride) {
           return 0;
@@ -57546,7 +57620,7 @@ var eqZoomPaneSlice = /* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PU
     return "connectionInProgress";
   }
 })(eqBoolean));
-var useStore22 = /* @__PURE__ */ useStore(eqZoomPaneSlice);
+var useStore21 = /* @__PURE__ */ useStore(eqZoomPaneSlice);
 var asUpdateDeps = function(p) {
   return function(s) {
     return function(t) {
@@ -57560,7 +57634,7 @@ var asUpdateDeps = function(p) {
 };
 var zoomPane = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponentWithChildren()()("ZoomPane")(function(v) {
   return bind44(useStoreApi)(function(store) {
-    return bind44(useStore22(selectSlice6))(function(slice3) {
+    return bind44(useStore21(selectSlice6))(function(slice3) {
       return bind44(useKeyPress(v.zoomActivationKeyCode)(defaultUseKeyPressOptions))(function(zoomActivationKeyPressed) {
         return bind44(useRef(toNullable(Nothing.value)))(function(paneRef) {
           return bind44(useRef(Nothing.value))(function(panZoomRef) {
@@ -57779,7 +57853,7 @@ var useGlobalKeyHandler = function(opts) {
 
 // output/React.Container.FlowRenderer/index.js
 var bind45 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore23 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useStore22 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "userSelectionActive";
   }
@@ -57821,7 +57895,7 @@ var escalatePan = function(pressed) {
   };
 };
 var flowRenderer = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponentWithChildren()()("FlowRenderer")(function(v) {
-  return bind45(useStore23(selectSlice7))(function(slice3) {
+  return bind45(useStore22(selectSlice7))(function(slice3) {
     return bind45(useKeyPress(v.selectionKeyCode)(onWindow))(function(selectionKeyPressed) {
       return bind45(useKeyPress(v.panActivationKeyCode)(onWindow))(function(panActivationKeyPressed) {
         var panOnScroll = panActivationKeyPressed || v.panOnScroll;
@@ -57909,12 +57983,12 @@ var joinSpace3 = (xs) => xs.filter((s) => s !== "").join(" ");
 var coerceHook7 = /* @__PURE__ */ coerceHook();
 var bind46 = /* @__PURE__ */ bind5(ixBindRender);
 var discard21 = /* @__PURE__ */ discard2(ixBindRender);
-var eqMaybe8 = /* @__PURE__ */ eqMaybe(eqBoolean);
-var useEffect11 = /* @__PURE__ */ useEffect(/* @__PURE__ */ eqTuple(eqBoolean)(eqMaybe8));
+var eqMaybe9 = /* @__PURE__ */ eqMaybe(eqBoolean);
+var useEffect11 = /* @__PURE__ */ useEffect(/* @__PURE__ */ eqTuple(eqBoolean)(eqMaybe9));
 var map64 = /* @__PURE__ */ map(functorEffect);
 var for_20 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var when20 = /* @__PURE__ */ when(applicativeEffect);
-var notEq9 = /* @__PURE__ */ notEq(eqMaybe8);
+var notEq10 = /* @__PURE__ */ notEq(eqMaybe9);
 var pure65 = /* @__PURE__ */ pure(applicativeEffect);
 var eqMaybe12 = /* @__PURE__ */ eqMaybe(eqPosition);
 var useEffect12 = /* @__PURE__ */ useEffect(/* @__PURE__ */ eqTuple(eqNodeId)(/* @__PURE__ */ eqTuple(eqString)(/* @__PURE__ */ eqTuple(eqMaybe12)(eqMaybe12))));
@@ -57943,7 +58017,7 @@ var useNodeObserver = function(v) {
                     ;
                     throw new Error("Failed pattern match at React.Hook.NodeObserver (line 90, column 29 - line 92, column 27): " + [mObserved.constructor.name]);
                   }();
-                  return when20(notEq9(v.node.hidden)(new Just(true)) && (!isInitialized || !observedIsCurrent))(function __do6() {
+                  return when20(notEq10(v.node.hidden)(new Just(true)) && (!isInitialized || !observedIsCurrent))(function __do6() {
                     for_20(mObserved)(function(observed2) {
                       return for_20(v.resizeObserver)(function(ro) {
                         return unobserve(ro)(toElement(observed2));
@@ -58014,9 +58088,9 @@ var map65 = /* @__PURE__ */ map(functorMaybe);
 var get27 = /* @__PURE__ */ get3(ordNodeId);
 var partial10 = /* @__PURE__ */ partial();
 var unwrap20 = /* @__PURE__ */ unwrap();
-var eqMaybe9 = /* @__PURE__ */ eqMaybe(eqBoolean);
-var notEq10 = /* @__PURE__ */ notEq(eqMaybe9);
-var eq38 = /* @__PURE__ */ eq(eqMaybe9);
+var eqMaybe10 = /* @__PURE__ */ eqMaybe(eqBoolean);
+var notEq11 = /* @__PURE__ */ notEq(eqMaybe10);
+var eq38 = /* @__PURE__ */ eq(eqMaybe10);
 var $$void11 = /* @__PURE__ */ $$void(functorEffect);
 var map123 = /* @__PURE__ */ map(functorEffect);
 var for_21 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
@@ -58057,7 +58131,7 @@ var handleNodeClick = function(args) {
       args.store.dispatch(new Assign(partial10({
         nodesSelectionActive: false
       })))();
-      var $23 = notEq10(v.value0.selected)(new Just(true));
+      var $23 = notEq11(v.value0.selected)(new Just(true));
       if ($23) {
         return args.store.dispatch(new AddSelectedNodes([args.id]))();
       }
@@ -58131,7 +58205,7 @@ var for_24 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var unwrap21 = /* @__PURE__ */ unwrap();
 var map67 = /* @__PURE__ */ map(functorMaybe);
 var bind123 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore24 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useStore23 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "node";
   }
@@ -58140,7 +58214,7 @@ var useStore24 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ *
     return "isParent";
   }
 })(eqBoolean)));
-var useMemo5 = /* @__PURE__ */ useMemo(eqString);
+var useMemo7 = /* @__PURE__ */ useMemo(eqString);
 var eq39 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var unless6 = /* @__PURE__ */ unless(applicativeEffect);
 var elem10 = /* @__PURE__ */ elem2(eqString);
@@ -58148,7 +58222,7 @@ var lookup7 = /* @__PURE__ */ lookup2(ordString);
 var when21 = /* @__PURE__ */ when(applicativeEffect);
 var map124 = /* @__PURE__ */ map(functorEffect);
 var pure128 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty18 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty19 = /* @__PURE__ */ mempty(monoidJSX);
 var toForeignStyle11 = unsafeCoerce2;
 var placeholderNode = function(nodeId) {
   var originalUserNode2 = {
@@ -58402,8 +58476,8 @@ var buildNodeClassName = function(p) {
   }()]);
 };
 var nodeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("NodeWrapper")(function(v) {
-  return bind123(useStore24(selectNodeSlice(v.id)))(function(slice3) {
-    return bind123(useMemo5(v.id)(function(v1) {
+  return bind123(useStore23(selectNodeSlice(v.id)))(function(slice3) {
+    return bind123(useMemo7(v.id)(function(v1) {
       return new Just(v.id);
     }))(function(providedId) {
       var nodeTypeInit = fromMaybe("default")(slice3.node.nodeType);
@@ -58628,7 +58702,7 @@ var nodeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @_
               return pure128(function() {
                 var $93 = eq39(slice3.node.hidden)(new Just(true));
                 if ($93) {
-                  return mempty18;
+                  return mempty19;
                 }
                 ;
                 return div_(spreadOver(map67(unOpaque)(slice3.node.domAttributes))({
@@ -58712,10 +58786,10 @@ var foldM6 = /* @__PURE__ */ foldM(foldableArray)(monadEffect);
 var pure67 = /* @__PURE__ */ pure(applicativeEffect);
 var when22 = /* @__PURE__ */ when(applicativeEffect);
 var bind124 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo6 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo8 = /* @__PURE__ */ useMemo(eqUnit);
 var discard23 = /* @__PURE__ */ discard2(ixBindRender);
 var pure129 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var useStore25 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useStore24 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "onError";
   }
@@ -58778,7 +58852,7 @@ var mkSharedObserver = function(store) {
   });
 };
 var useResizeObserver = /* @__PURE__ */ coerceHook()(/* @__PURE__ */ bind124(useStoreApi)(function(store) {
-  return bind124(useMemo6(unit)(function(v) {
+  return bind124(useMemo8(unit)(function(v) {
     return unsafePerformEffect(mkSharedObserver(store));
   }))(function(observer) {
     return discard23(useEffectOnce(pure67(disconnect(observer))))(function() {
@@ -58794,7 +58868,7 @@ var containerStyle2 = /* @__PURE__ */ toForeignStyle12({
   left: 0
 });
 var nodeRenderer = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("NodeRenderer")(function(v) {
-  return bind124(useStore25(selectFlags2))(function(flags) {
+  return bind124(useStore24(selectFlags2))(function(flags) {
     return bind124(useVisibleNodeIds(v.onlyRenderVisibleElements))(function(nodeIds) {
       return bind124(useResizeObserver)(function(observer) {
         return bind124(useMemo12(observer)(function(v1) {
@@ -58837,7 +58911,7 @@ var nodeRenderer = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @
 
 // output/React.Container.Viewport/index.js
 var bind47 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore26 = /* @__PURE__ */ useStore(eqTransform);
+var useStore25 = /* @__PURE__ */ useStore(eqTransform);
 var pure68 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var viewportTransform = function(v) {
   return "translate(" + (toString(v.tx) + ("px," + (toString(v.ty) + ("px) scale(" + (toString(v.scale) + ")")))));
@@ -58847,7 +58921,7 @@ var selectTransform = function(v) {
   return v.transform;
 };
 var viewport = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponentWithChildren()()("Viewport")(function(v) {
-  return bind47(useStore26(selectTransform))(function(transform2) {
+  return bind47(useStore25(selectTransform))(function(transform2) {
     var styleObj = toForeignStyle13({
       transform: viewportTransform(transform2)
     });
@@ -58862,8 +58936,8 @@ var viewport = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PU
 var coerceHook8 = /* @__PURE__ */ coerceHook();
 var bind48 = /* @__PURE__ */ bind5(ixBindRender);
 var discard24 = /* @__PURE__ */ discard2(ixBindRender);
-var eqMaybe10 = /* @__PURE__ */ eqMaybe(eqUnsafeReference);
-var useEffect13 = /* @__PURE__ */ useEffect(eqMaybe10);
+var eqMaybe11 = /* @__PURE__ */ eqMaybe(eqUnsafeReference);
+var useEffect13 = /* @__PURE__ */ useEffect(eqMaybe11);
 var map69 = /* @__PURE__ */ map(functorMaybe);
 var pure69 = /* @__PURE__ */ pure(applicativeEffect);
 var useEffect14 = /* @__PURE__ */ useEffect(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
@@ -58874,7 +58948,7 @@ var useEffect14 = /* @__PURE__ */ useEffect(/* @__PURE__ */ eqRec()(/* @__PURE__
   reflectSymbol: function() {
     return "onInit";
   }
-})(eqMaybe10)));
+})(eqMaybe11)));
 var when23 = /* @__PURE__ */ when(applicativeEffect);
 var useOnViewportChange = function(opts) {
   return coerceHook8(bind48(useStoreApi)(function(store) {
@@ -59091,7 +59165,7 @@ var for_25 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var partial11 = /* @__PURE__ */ partial();
 var coerceHook10 = /* @__PURE__ */ coerceHook();
 var bind51 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore27 = /* @__PURE__ */ useStore(eqUnsafeReference);
+var useStore26 = /* @__PURE__ */ useStore(eqUnsafeReference);
 var useEffect16 = /* @__PURE__ */ useEffect(/* @__PURE__ */ eqTuple(/* @__PURE__ */ eqMaybe(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "zoom";
@@ -59123,7 +59197,7 @@ var runViewportSync = function(sync) {
 };
 var useViewportSync = function(mViewport) {
   return coerceHook10(bind51(useStoreApi)(function(store) {
-    return bind51(useStore27(function(s) {
+    return bind51(useStore26(function(s) {
       return s.panZoom;
     }))(function(v) {
       return useEffect16(new Tuple(mViewport, v))(function __do5() {
@@ -59165,14 +59239,14 @@ var eqClickDistance = {
     };
   }
 };
-var useMemo7 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqArray(eqClickDistance));
+var useMemo9 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqArray(eqClickDistance));
 var graphView = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("GraphView")(function(v) {
   return discard25(useNodeOrEdgeTypesWarning(map72(toForeign)(v.nodeTypes)))(function() {
     return discard25(useNodeOrEdgeTypesWarning(map72(toForeign)(v.edgeTypes)))(function() {
       return discard25(useStylesLoadedWarning)(function() {
         return discard25(useOnInitHandler(v.onInit))(function() {
           return discard25(useViewportSync(v.viewport))(function() {
-            return bind52(useMemo7([v.nodeClickDistance])(function(v1) {
+            return bind52(useMemo9([v.nodeClickDistance])(function(v1) {
               return new Just(v.nodeClickDistance);
             }))(function(nodeClickDistance) {
               var viewportChildren = [element(edgeRenderer)({
@@ -59298,7 +59372,7 @@ var useIsomorphicLayoutEffect = function(dictEq) {
 // output/React.Provider.Batch/index.js
 var bind53 = /* @__PURE__ */ bind5(ixBindRender);
 var when26 = /* @__PURE__ */ when(applicativeEffect);
-var useMemo8 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo10 = /* @__PURE__ */ useMemo(eqUnit);
 var discard26 = /* @__PURE__ */ discard2(ixBindRender);
 var useIsomorphicLayoutEffect2 = /* @__PURE__ */ useIsomorphicLayoutEffect(eqInt);
 var foldl9 = /* @__PURE__ */ foldl(foldableArray);
@@ -59369,10 +59443,10 @@ var batchProvider = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCom
       var bumpSerial = v1.value1(function(v2) {
         return v2 + 1 | 0;
       });
-      return bind53(useMemo8(unit)(function(v2) {
+      return bind53(useMemo10(unit)(function(v2) {
         return unsafePerformEffect(createQueue(bumpSerial));
       }))(function(nodeQueue) {
-        return bind53(useMemo8(unit)(function(v2) {
+        return bind53(useMemo10(unit)(function(v2) {
           return unsafePerformEffect(createQueue(bumpSerial));
         }))(function(edgeQueue) {
           return discard26(useIsomorphicLayoutEffect2(v1.value0)(function __do5() {
@@ -59414,7 +59488,7 @@ var batchProvider = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCom
             })();
             return pure74(unit);
           }))(function() {
-            return bind53(useMemo8(unit)(function(v2) {
+            return bind53(useMemo10(unit)(function(v2) {
               return new Just({
                 nodeQueue: coerceNodeQueue(nodeQueue),
                 edgeQueue: coerceEdgeQueue(edgeQueue)
@@ -62879,7 +62953,7 @@ var createStoreWith = function(changeLog) {
 
 // output/React.Provider/index.js
 var bind54 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo9 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo11 = /* @__PURE__ */ useMemo(eqUnit);
 var pure76 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var storeToOpaque = unsafeCoerce2;
 var reactFlowProvider = /* @__PURE__ */ function() {
@@ -62902,7 +62976,7 @@ var reactFlowProvider = /* @__PURE__ */ function() {
   };
   return unsafePerformEffect(reactComponentWithChildren()()("ReactFlowProvider")(function(v) {
     return bind54(useContext(changeLogContext))(function(changeLog) {
-      return bind54(useMemo9(unit)(function(v1) {
+      return bind54(useMemo11(unit)(function(v1) {
         return new Just(storeToOpaque(unsafePerformEffect(createStoreWith(changeLog)(toInitOptions(v)))));
       }))(function(provided) {
         return pure76(storeProvider(provided)([element(batchProvider)({
@@ -63057,15 +63131,15 @@ var map75 = /* @__PURE__ */ map(functorArray);
 var eq41 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var eq115 = /* @__PURE__ */ eq(/* @__PURE__ */ eqArray(eqNodeId));
 var eq211 = /* @__PURE__ */ eq(/* @__PURE__ */ eqArray(eqString));
-var reactComponent10 = /* @__PURE__ */ reactComponent()()();
+var reactComponent11 = /* @__PURE__ */ reactComponent()()();
 var bind57 = /* @__PURE__ */ bind5(ixBindRender);
 var discard30 = /* @__PURE__ */ discard2(ixBindRender);
 var useEffect18 = /* @__PURE__ */ useEffect(eqUnsafeReference);
 var pure79 = /* @__PURE__ */ pure(applicativeEffect);
 var for_29 = /* @__PURE__ */ for_(applicativeEffect)(foldableArray);
 var pure132 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty19 = /* @__PURE__ */ mempty(monoidJSX);
-var useStore28 = /* @__PURE__ */ useStore(eqBoolean);
+var mempty20 = /* @__PURE__ */ mempty(monoidJSX);
+var useStore27 = /* @__PURE__ */ useStore(eqBoolean);
 var walked = function(dictOrd) {
   var get36 = get3(dictOrd);
   var nub5 = nub(dictOrd);
@@ -63123,7 +63197,7 @@ var eqSelected = {
   }
 };
 var useStore110 = /* @__PURE__ */ useStore(eqSelected);
-var selectionListenerInner = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponent10("SelectionListenerInner")(function(v) {
+var selectionListenerInner = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponent11("SelectionListenerInner")(function(v) {
   return bind57(useStoreApi)(function(store) {
     return bind57(useStore110(selectSelected))(function(selected3) {
       return discard30(useEffect18(selected3)(function __do5() {
@@ -63144,13 +63218,13 @@ var selectionListenerInner = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */
         })();
         return pure79(unit);
       }))(function() {
-        return pure132(mempty19);
+        return pure132(mempty20);
       });
     });
   });
 }));
-var selectionListener = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponent10("SelectionListener")(function(v) {
-  return bind57(useStore28(selectHasHandlers))(function(hasHandlers) {
+var selectionListener = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponent11("SelectionListener")(function(v) {
+  return bind57(useStore27(selectHasHandlers))(function(hasHandlers) {
     return pure132(function() {
       if (v.onSelectionChange instanceof Just) {
         return element(selectionListenerInner)(v);
@@ -63162,7 +63236,7 @@ var selectionListener = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reac
         }
         ;
         if (otherwise) {
-          return mempty19;
+          return mempty20;
         }
         ;
       }
@@ -63199,10 +63273,10 @@ var eqTrackedProp = {
     };
   }
 };
-var notEq11 = /* @__PURE__ */ notEq(eqTrackedProp);
+var notEq16 = /* @__PURE__ */ notEq(eqTrackedProp);
 var changed = function(prev) {
   return function(next) {
-    return notEq11(prev)(next);
+    return notEq16(prev)(next);
   };
 };
 var dispatchable = function(previous) {
@@ -63225,7 +63299,7 @@ var useEffect19 = /* @__PURE__ */ useEffect(eqTrackedProp);
 var for_30 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var partial13 = /* @__PURE__ */ partial();
 var pure133 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty20 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty21 = /* @__PURE__ */ mempty(monoidJSX);
 var effectOnJustFrom = function(seed) {
   return function(dispatch2) {
     return function(mValue) {
@@ -63533,7 +63607,7 @@ var storeUpdater = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComp
                                                                                                                           rfId: v1
                                                                                                                         }));
                                                                                                                       }))(function() {
-                                                                                                                        return pure133(mempty20);
+                                                                                                                        return pure133(mempty21);
                                                                                                                       });
                                                                                                                     });
                                                                                                                   });
@@ -63596,9 +63670,9 @@ var storeUpdater = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComp
 }));
 
 // output/React.Container.ReactFlow/index.js
-var bindFlipped11 = /* @__PURE__ */ bindFlipped(bindMaybe);
+var bindFlipped10 = /* @__PURE__ */ bindFlipped(bindMaybe);
 var bind59 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo10 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useMemo13 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "translateExtent";
   }
@@ -63635,7 +63709,7 @@ var wrapperStyle = {
   zIndex: 0
 };
 var rfIdOf = function(attributes) {
-  var v = bindFlipped11(lookup("id"))(attributes);
+  var v = bindFlipped10(lookup("id"))(attributes);
   var v1 = function(v2) {
     return defaultRfId;
   };
@@ -63719,10 +63793,10 @@ var reactFlow = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompone
       noPanClassName: v.noPanClassName,
       nodeOrigin: v.nodeOrigin
     };
-    return bind59(useMemo10(rawSeeded)(function(v1) {
+    return bind59(useMemo13(rawSeeded)(function(v1) {
       return seededStoreProps(v);
     }))(function(storeSeeded) {
-      return bind59(useMemo10(rawSeeded)(function(v1) {
+      return bind59(useMemo13(rawSeeded)(function(v1) {
         return new Just(resolveSeeded(v).nodeOrigin);
       }))(function(wrapperNodeOrigin) {
         var zoomOnScroll = fromMaybe(true)(v.zoomOnScroll);
@@ -64451,9 +64525,6 @@ var proOptionsIn = function(o) {
     account: fromUndefinable(o.account)
   };
 };
-var keepJusts = /* @__PURE__ */ function() {
-  return runFn2(keepJustsImpl)(new Just(unit));
-}();
 var jsChangeLog = {
   nodeChanges: function(changes) {
     return unsafeToForeign(map76(nodeChangeIdentityOut)(unsafeFromForeign(changes)));
@@ -64627,7 +64698,7 @@ var convertProps = function(p) {
 var reactFlow2 = /* @__PURE__ */ forwardNullableRef("ReactFlow")(function(v) {
   return function(forwarded) {
     return changeLogProvider(jsChangeLog)([element(reactFlow)(function() {
-      var v1 = keepJusts(convertProps(v)(forwarded));
+      var v1 = keepJusts("ReactFlow")(convertProps(v)(forwarded));
       return {
         nodes: v1.nodes,
         edges: v1.edges,
@@ -64787,17 +64858,17 @@ var withNodesInitializedDefaults = (hook) => function useNodesInitialized3(optio
 
 // output/React.Hook.HandleConnections/index.js
 var eq45 = /* @__PURE__ */ eq(eqNodeId);
-var eqMaybe11 = /* @__PURE__ */ eqMaybe(eqString);
-var eq116 = /* @__PURE__ */ eq(eqMaybe11);
+var eqMaybe13 = /* @__PURE__ */ eqMaybe(eqString);
+var eq116 = /* @__PURE__ */ eq(eqMaybe13);
 var coerceHook13 = /* @__PURE__ */ coerceHook();
 var discard33 = /* @__PURE__ */ discard2(ixBindRender);
 var bind61 = /* @__PURE__ */ bind5(ixBindRender);
 var alt8 = /* @__PURE__ */ alt(altMaybe);
-var useStore29 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqArray(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useStore28 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqArray(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "targetHandle";
   }
-})(eqMaybe11))()({
+})(eqMaybe13))()({
   reflectSymbol: function() {
     return "target";
   }
@@ -64805,7 +64876,7 @@ var useStore29 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqArray(/* @__PURE__ *
   reflectSymbol: function() {
     return "sourceHandle";
   }
-})(eqMaybe11))()({
+})(eqMaybe13))()({
   reflectSymbol: function() {
     return "source";
   }
@@ -64864,7 +64935,7 @@ var useHandleConnections = function(params) {
     return bind61(useNodeId)(function(mContextId) {
       var currentNodeId = fromMaybe("")(alt8(params.nodeId)(mContextId));
       var key2 = handleLookupKey(currentNodeId)(params.handleType)(params.id);
-      return bind61(useStore29(function(s) {
+      return bind61(useStore28(function(s) {
         var v = get30(key2)(s.connectionLookup);
         if (v instanceof Nothing) {
           return [];
@@ -64911,7 +64982,7 @@ var useHandleConnections = function(params) {
 // output/React.Hook.Middleware/index.js
 var coerceHook14 = /* @__PURE__ */ coerceHook();
 var bind62 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo11 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo14 = /* @__PURE__ */ useMemo(eqUnit);
 var discard34 = /* @__PURE__ */ discard2(ixBindRender);
 var useEffect21 = /* @__PURE__ */ useEffect(eqUnsafeReference);
 var pure84 = /* @__PURE__ */ pure(applicativeEffect);
@@ -64920,7 +64991,7 @@ var useMiddleware = function(mapOf) {
   return function(set5) {
     return function(fn) {
       return coerceHook14(bind62(useStoreApi)(function(store) {
-        return bind62(useMemo11(unit)(function(v) {
+        return bind62(useMemo14(unit)(function(v) {
           return freshMiddlewareKey(unit);
         }))(function(key2) {
           return discard34(useEffect21(fn)(function __do5() {
@@ -64948,16 +65019,16 @@ var useOnNodesChangeMiddlewareEntry = /* @__PURE__ */ useMiddleware(function(v) 
 
 // output/React.Hook.NodeConnections/index.js
 var eq46 = /* @__PURE__ */ eq(eqNodeId);
-var eqMaybe13 = /* @__PURE__ */ eqMaybe(eqString);
-var eq117 = /* @__PURE__ */ eq(eqMaybe13);
+var eqMaybe14 = /* @__PURE__ */ eqMaybe(eqString);
+var eq117 = /* @__PURE__ */ eq(eqMaybe14);
 var coerceHook15 = /* @__PURE__ */ coerceHook();
 var bind63 = /* @__PURE__ */ bind5(ixBindRender);
 var alt9 = /* @__PURE__ */ alt(altMaybe);
-var useStore30 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqArray(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useStore29 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqArray(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "targetHandle";
   }
-})(eqMaybe13))()({
+})(eqMaybe14))()({
   reflectSymbol: function() {
     return "target";
   }
@@ -64965,7 +65036,7 @@ var useStore30 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqArray(/* @__PURE__ *
   reflectSymbol: function() {
     return "sourceHandle";
   }
-})(eqMaybe13))()({
+})(eqMaybe14))()({
   reflectSymbol: function() {
     return "source";
   }
@@ -65042,7 +65113,7 @@ var useNodeConnections = function(params) {
       throw new Error("Failed pattern match at React.Hook.NodeConnections (line 86, column 21 - line 88, column 49): " + [v.constructor.name]);
     }();
     var key2 = nodeLookupKey(currentNodeId)(params.handleType)(params.handleId);
-    return bind63(useStore30(function(s) {
+    return bind63(useStore29(function(s) {
       var v = get31(key2)(s.connectionLookup);
       if (v instanceof Nothing) {
         return [];
@@ -65131,7 +65202,7 @@ var map77 = /* @__PURE__ */ map(functorEffect);
 var traverse2 = /* @__PURE__ */ traverse(traversableArray)(applicativeEffect);
 var foldl10 = /* @__PURE__ */ foldl(foldableArray);
 var bind126 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo13 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo15 = /* @__PURE__ */ useMemo(eqUnit);
 var pure137 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var Tuple2 = /* @__PURE__ */ function() {
   function Tuple3(value0, value1) {
@@ -65203,7 +65274,7 @@ var mkFn = function(store) {
   };
 };
 var useUpdateNodeInternals = /* @__PURE__ */ coerceHook()(/* @__PURE__ */ bind126(useStoreApi)(function(store) {
-  return bind126(useMemo13(unit)(function(v) {
+  return bind126(useMemo15(unit)(function(v) {
     return mkFn(store);
   }))(function(fn) {
     return pure137(fn);
@@ -65316,7 +65387,7 @@ var useOnViewportChange2 = function(options2) {
   }))();
 };
 var useReactFlow2 = /* @__PURE__ */ map78(instanceOut)(/* @__PURE__ */ runHook(useReactFlow));
-var useStore31 = function(selector4, equalityFn) {
+var useStore30 = function(selector4, equalityFn) {
   var store = runHook(useStoreApi)();
   var view = storeViewOf(store);
   return runHook(useStoreWith(selectorThrough(view)(selector4))(equalityFor(equalityFn)))();
@@ -65533,9 +65604,9 @@ var useEdgesState2 = function(initialEdges2) {
 
 // output/React.Additional.NodeToolbar.Portal/index.js
 var bind65 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore32 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqMaybe(eqUnsafeReference));
+var useStore31 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqMaybe(eqUnsafeReference));
 var pure87 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty21 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty22 = /* @__PURE__ */ mempty(monoidJSX);
 var selectTarget2 = function(s) {
   if (s.domNode instanceof Nothing) {
     return Nothing.value;
@@ -65557,10 +65628,10 @@ var selectTarget2 = function(s) {
   throw new Error("Failed pattern match at React.Additional.NodeToolbar.Portal (line 27, column 18 - line 31, column 41): " + [s.domNode.constructor.name]);
 };
 var nodeToolbarPortal = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponentWithChildren()()("NodeToolbarPortal")(function(v) {
-  return bind65(useStore32(selectTarget2))(function(mTarget) {
+  return bind65(useStore31(selectTarget2))(function(mTarget) {
     return pure87(function() {
       if (mTarget instanceof Nothing) {
-        return mempty21;
+        return mempty22;
       }
       ;
       if (mTarget instanceof Just) {
@@ -65583,7 +65654,7 @@ var map79 = /* @__PURE__ */ map(functorArray);
 var bind66 = /* @__PURE__ */ bind5(ixBindRender);
 var fromFoldable17 = /* @__PURE__ */ fromFoldable(foldableList);
 var pure88 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty22 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty23 = /* @__PURE__ */ mempty(monoidJSX);
 var unwrap23 = /* @__PURE__ */ unwrap();
 var map127 = /* @__PURE__ */ map(functorMaybe);
 var toolbarZIndex = /* @__PURE__ */ function() {
@@ -65693,7 +65764,7 @@ var nodeToolbar = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompo
         }();
         var $46 = !isActive || isEmpty2(nodes3);
         if ($46) {
-          return pure88(mempty22);
+          return pure88(mempty23);
         }
         ;
         var viewport2 = {
@@ -65898,9 +65969,9 @@ var handle2 = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PUR
 
 // output/React.Portal.ViewportPortal/index.js
 var bind67 = /* @__PURE__ */ bind5(ixBindRender);
-var useStore33 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqMaybe(eqUnsafeReference));
+var useStore32 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqMaybe(eqUnsafeReference));
 var pure90 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty23 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty24 = /* @__PURE__ */ mempty(monoidJSX);
 var selectTarget3 = function(s) {
   if (s.domNode instanceof Nothing) {
     return Nothing.value;
@@ -65922,10 +65993,10 @@ var selectTarget3 = function(s) {
   throw new Error("Failed pattern match at React.Portal.ViewportPortal (line 27, column 18 - line 31, column 41): " + [s.domNode.constructor.name]);
 };
 var viewportPortal = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComponentWithChildren()()("ViewportPortal")(function(v) {
-  return bind67(useStore33(selectTarget3))(function(mTarget) {
+  return bind67(useStore32(selectTarget3))(function(mTarget) {
     return pure90(function() {
       if (mTarget instanceof Nothing) {
-        return mempty23;
+        return mempty24;
       }
       ;
       if (mTarget instanceof Just) {
@@ -66485,7 +66556,7 @@ var when29 = /* @__PURE__ */ when(applicativeEffect);
 var eq213 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqNodeId));
 var map129 = /* @__PURE__ */ map(functorMaybe);
 var append30 = /* @__PURE__ */ append(semigroupArray);
-var notEq16 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(eqResizeControlDirection));
+var notEq17 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(eqResizeControlDirection));
 var insert17 = /* @__PURE__ */ insert2({
   reflectSymbol: function() {
     return "direction";
@@ -66715,7 +66786,7 @@ var onDrag = function(params) {
                   width: function() {
                     if (dimensionsChanged) {
                       return new Just(function() {
-                        var $65 = widthChanged && notEq16(optionsMaybe.value0.resizeDirection)(new Just(Vertical3.value));
+                        var $65 = widthChanged && notEq17(optionsMaybe.value0.resizeDirection)(new Just(Vertical3.value));
                         if ($65) {
                           return next.width;
                         }
@@ -66729,7 +66800,7 @@ var onDrag = function(params) {
                   height: function() {
                     if (dimensionsChanged) {
                       return new Just(function() {
-                        var $67 = heightChanged && notEq16(optionsMaybe.value0.resizeDirection)(new Just(Horizontal3.value));
+                        var $67 = heightChanged && notEq17(optionsMaybe.value0.resizeDirection)(new Just(Horizontal3.value));
                         if ($67) {
                           return next.height;
                         }
@@ -66926,15 +66997,15 @@ var createXYResizer = function(params) {
 };
 
 // output/React.Additional.NodeResizer.Control/index.js
-var eqMaybe14 = /* @__PURE__ */ eqMaybe(eqUnsafeReference);
+var eqMaybe15 = /* @__PURE__ */ eqMaybe(eqUnsafeReference);
 var get35 = /* @__PURE__ */ get3(ordNodeId);
-var notEq17 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(eqBoolean));
+var notEq18 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var map82 = /* @__PURE__ */ map(functorArray);
 var pure92 = /* @__PURE__ */ pure(applicativeEffect);
 var append31 = /* @__PURE__ */ append(semigroupArray);
 var bind128 = /* @__PURE__ */ bind5(ixBindRender);
 var eq49 = /* @__PURE__ */ eq(eqResizeControlVariant);
-var useStore34 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqMaybe(eqString));
+var useStore33 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqMaybe(eqString));
 var discard36 = /* @__PURE__ */ discard2(ixBindRender);
 var map130 = /* @__PURE__ */ map(functorEffect);
 var fillOrderKeys4 = /* @__PURE__ */ fillOrderKeys(ordNodeId);
@@ -67005,19 +67076,19 @@ var eqUpdDeps = /* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ *
   reflectSymbol: function() {
     return "shouldResizeRef";
   }
-})(eqMaybe14))()({
+})(eqMaybe15))()({
   reflectSymbol: function() {
     return "onResizeStartRef";
   }
-})(eqMaybe14))()({
+})(eqMaybe15))()({
   reflectSymbol: function() {
     return "onResizeRef";
   }
-})(eqMaybe14))()({
+})(eqMaybe15))()({
   reflectSymbol: function() {
     return "onResizeEndRef";
   }
-})(eqMaybe14))()({
+})(eqMaybe15))()({
   reflectSymbol: function() {
     return "minWidth";
   }
@@ -67072,7 +67143,7 @@ var buildChanges = function(store) {
               }
               ;
               if (mNode instanceof Just) {
-                var $108 = notEq17(mNode.value0.expandParent)(new Just(true));
+                var $108 = notEq18(mNode.value0.expandParent)(new Just(true));
                 if ($108) {
                   return new Tuple([], initialPosition);
                 }
@@ -67220,7 +67291,7 @@ var nodeResizeControl = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo
       var controlPosition = fromMaybe(defaultControlPosition(variant))(v.position);
       var autoScale = fromMaybe(true)(v.autoScale);
       var scaleSelectorActive = isHandle && autoScale;
-      return bind128(useStore34(selectScale(scaleSelectorActive)))(function(mScale) {
+      return bind128(useStore33(selectScale(scaleSelectorActive)))(function(mScale) {
         return bind128(useRef(toNullable(Nothing.value)))(function(divRef) {
           return bind128(useRef(toNullable(Nothing.value)))(function(resizerRef) {
             var deps = {
@@ -67385,7 +67456,7 @@ var nodeResizeControl = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo
 
 // output/React.Additional.NodeResizer/index.js
 var pure93 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
-var mempty24 = /* @__PURE__ */ mempty(monoidJSX);
+var mempty25 = /* @__PURE__ */ mempty(monoidJSX);
 var map83 = /* @__PURE__ */ map(functorArray);
 var append32 = /* @__PURE__ */ append(semigroupArray);
 var mkControl = function(variant) {
@@ -67438,7 +67509,7 @@ var nodeResizer = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompo
   var visible = fromMaybe(true)(v.isVisible);
   var $14 = !visible;
   if ($14) {
-    return pure93(mempty24);
+    return pure93(mempty25);
   }
   ;
   var lineControls = map83(function() {
@@ -68456,7 +68527,7 @@ var hooks = {
     return useOnViewportChange2({ onStart: observe2, onChange: observe2, onEnd: observe2 });
   },
   useReactFlow: () => useReactFlow2(),
-  useStore: () => useStore31(storeSlice),
+  useStore: () => useStore30(storeSlice),
   useStoreApi: () => {
     const api = useStoreApi2();
     installObservationLog(window).registerQuery("getState", () => api.getState());
