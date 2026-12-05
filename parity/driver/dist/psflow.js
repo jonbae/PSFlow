@@ -1114,7 +1114,7 @@ var require_react_development = __commonJS({
           var dispatcher = resolveDispatcher();
           return dispatcher.useCallback(callback3, deps);
         }
-        function useMemo19(create4, deps) {
+        function useMemo22(create4, deps) {
           var dispatcher = resolveDispatcher();
           return dispatcher.useMemo(create4, deps);
         }
@@ -1886,7 +1886,7 @@ var require_react_development = __commonJS({
         exports.useImperativeHandle = useImperativeHandle;
         exports.useInsertionEffect = useInsertionEffect;
         exports.useLayoutEffect = useLayoutEffect3;
-        exports.useMemo = useMemo19;
+        exports.useMemo = useMemo22;
         exports.useReducer = useReducer;
         exports.useRef = useRef3;
         exports.useState = useState6;
@@ -51558,6 +51558,8 @@ var useStore15 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ *
     return "connectionMode";
   }
 })(eqConnectionMode)));
+var useMemo7 = /* @__PURE__ */ useMemo(eqString);
+var useMemo12 = /* @__PURE__ */ useMemo(eqBoolean);
 var map52 = /* @__PURE__ */ map(functorArray);
 var pure46 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var append11 = /* @__PURE__ */ append(semigroupArray);
@@ -51573,35 +51575,43 @@ var selectFlags = function(s) {
 var edgeRenderer = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("EdgeRenderer")(function(v) {
   return bind34(useStore15(selectFlags))(function(flags) {
     return bind34(useVisibleEdgeIds(v.onlyRenderVisibleElements))(function(edgeIds) {
-      var edgeChildren = map52(function(edgeId) {
-        return keyed(edgeId)(element(edgeWrapper)({
-          id: edgeId,
-          edgesFocusable: flags.edgesFocusable,
-          edgesReconnectable: flags.edgesReconnectable,
-          elementsSelectable: flags.elementsSelectable,
-          noPanClassName: v.noPanClassName,
-          onReconnect: v.onReconnect,
-          onContextMenu: v.onEdgeContextMenu,
-          onMouseEnter: v.onEdgeMouseEnter,
-          onMouseMove: v.onEdgeMouseMove,
-          onMouseLeave: v.onEdgeMouseLeave,
-          onClick: v.onEdgeClick,
-          reconnectRadius: v.reconnectRadius,
-          onDoubleClick: v.onEdgeDoubleClick,
-          onReconnectStart: v.onReconnectStart,
-          onReconnectEnd: v.onReconnectEnd,
-          rfId: new Just(v.rfId),
-          onError: flags.onError,
-          edgeTypes: v.edgeTypes,
-          disableKeyboardA11y: new Just(v.disableKeyboardA11y)
-        }));
-      })(edgeIds);
-      return pure46(div_({
-        className: "react-flow__edges"
-      })(append11([element(markerDefinitions)({
-        defaultColor: v.defaultMarkerColor,
-        rfId: new Just(v.rfId)
-      })])(edgeChildren)));
+      return bind34(useMemo7(v.rfId)(function(v1) {
+        return new Just(v.rfId);
+      }))(function(rfId) {
+        return bind34(useMemo12(v.disableKeyboardA11y)(function(v1) {
+          return new Just(v.disableKeyboardA11y);
+        }))(function(disableKeyboardA11y) {
+          var edgeChildren = map52(function(edgeId) {
+            return keyed(edgeId)(element(edgeWrapper)({
+              id: edgeId,
+              edgesFocusable: flags.edgesFocusable,
+              edgesReconnectable: flags.edgesReconnectable,
+              elementsSelectable: flags.elementsSelectable,
+              noPanClassName: v.noPanClassName,
+              onReconnect: v.onReconnect,
+              onContextMenu: v.onEdgeContextMenu,
+              onMouseEnter: v.onEdgeMouseEnter,
+              onMouseMove: v.onEdgeMouseMove,
+              onMouseLeave: v.onEdgeMouseLeave,
+              onClick: v.onEdgeClick,
+              reconnectRadius: v.reconnectRadius,
+              onDoubleClick: v.onEdgeDoubleClick,
+              onReconnectStart: v.onReconnectStart,
+              onReconnectEnd: v.onReconnectEnd,
+              rfId,
+              onError: flags.onError,
+              edgeTypes: v.edgeTypes,
+              disableKeyboardA11y
+            }));
+          })(edgeIds);
+          return pure46(div_({
+            className: "react-flow__edges"
+          })(append11([element(markerDefinitions)({
+            defaultColor: v.defaultMarkerColor,
+            rfId
+          })])(edgeChildren)));
+        });
+      });
     });
   });
 })));
@@ -58214,7 +58224,7 @@ var useStore23 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ *
     return "isParent";
   }
 })(eqBoolean)));
-var useMemo7 = /* @__PURE__ */ useMemo(eqString);
+var useMemo8 = /* @__PURE__ */ useMemo(eqString);
 var eq39 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
 var unless6 = /* @__PURE__ */ unless(applicativeEffect);
 var elem10 = /* @__PURE__ */ elem2(eqString);
@@ -58477,7 +58487,7 @@ var buildNodeClassName = function(p) {
 };
 var nodeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("NodeWrapper")(function(v) {
   return bind123(useStore23(selectNodeSlice(v.id)))(function(slice3) {
-    return bind123(useMemo7(v.id)(function(v1) {
+    return bind123(useMemo8(v.id)(function(v1) {
       return new Just(v.id);
     }))(function(providedId) {
       var nodeTypeInit = fromMaybe("default")(slice3.node.nodeType);
@@ -58786,7 +58796,7 @@ var foldM6 = /* @__PURE__ */ foldM(foldableArray)(monadEffect);
 var pure67 = /* @__PURE__ */ pure(applicativeEffect);
 var when22 = /* @__PURE__ */ when(applicativeEffect);
 var bind124 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo8 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo9 = /* @__PURE__ */ useMemo(eqUnit);
 var discard23 = /* @__PURE__ */ discard2(ixBindRender);
 var pure129 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var useStore24 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
@@ -58810,7 +58820,7 @@ var useStore24 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ *
     return "elementsSelectable";
   }
 })(eqBoolean)));
-var useMemo12 = /* @__PURE__ */ useMemo(eqUnsafeReference);
+var useMemo13 = /* @__PURE__ */ useMemo(eqUnsafeReference);
 var map68 = /* @__PURE__ */ map(functorArray);
 var unwrap22 = /* @__PURE__ */ unwrap();
 var toForeignStyle12 = unsafeCoerce2;
@@ -58852,7 +58862,7 @@ var mkSharedObserver = function(store) {
   });
 };
 var useResizeObserver = /* @__PURE__ */ coerceHook()(/* @__PURE__ */ bind124(useStoreApi)(function(store) {
-  return bind124(useMemo8(unit)(function(v) {
+  return bind124(useMemo9(unit)(function(v) {
     return unsafePerformEffect(mkSharedObserver(store));
   }))(function(observer) {
     return discard23(useEffectOnce(pure67(disconnect(observer))))(function() {
@@ -58871,7 +58881,7 @@ var nodeRenderer = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @
   return bind124(useStore24(selectFlags2))(function(flags) {
     return bind124(useVisibleNodeIds(v.onlyRenderVisibleElements))(function(nodeIds) {
       return bind124(useResizeObserver)(function(observer) {
-        return bind124(useMemo12(observer)(function(v1) {
+        return bind124(useMemo13(observer)(function(v1) {
           return new Just(observer);
         }))(function(resizeObserver) {
           var children3 = map68(function(nodeId) {
@@ -59217,6 +59227,7 @@ var useViewportSync = function(mViewport) {
 var discard25 = /* @__PURE__ */ discard2(ixBindRender);
 var map72 = /* @__PURE__ */ map(functorMaybe);
 var bind52 = /* @__PURE__ */ bind5(ixBindRender);
+var useMemo10 = /* @__PURE__ */ useMemo(eqString);
 var pure73 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var toForeign = unsafeCoerce2;
 var paneScrollAdapter = function(v) {
@@ -59230,7 +59241,7 @@ var paneScrollAdapter = function(v) {
     });
   }
   ;
-  throw new Error("Failed pattern match at React.Container.GraphView (line 178, column 21 - line 180, column 38): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at React.Container.GraphView (line 180, column 21 - line 182, column 38): " + [v.constructor.name]);
 };
 var eqClickDistance = {
   eq: function(v) {
@@ -59239,99 +59250,103 @@ var eqClickDistance = {
     };
   }
 };
-var useMemo9 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqArray(eqClickDistance));
+var useMemo14 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqArray(eqClickDistance));
 var graphView = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("GraphView")(function(v) {
   return discard25(useNodeOrEdgeTypesWarning(map72(toForeign)(v.nodeTypes)))(function() {
     return discard25(useNodeOrEdgeTypesWarning(map72(toForeign)(v.edgeTypes)))(function() {
       return discard25(useStylesLoadedWarning)(function() {
         return discard25(useOnInitHandler(v.onInit))(function() {
           return discard25(useViewportSync(v.viewport))(function() {
-            return bind52(useMemo9([v.nodeClickDistance])(function(v1) {
+            return bind52(useMemo14([v.nodeClickDistance])(function(v1) {
               return new Just(v.nodeClickDistance);
             }))(function(nodeClickDistance) {
-              var viewportChildren = [element(edgeRenderer)({
-                onlyRenderVisibleElements: v.onlyRenderVisibleElements,
-                defaultMarkerColor: new Just(v.defaultMarkerColor),
-                rfId: v.rfId,
-                noPanClassName: v.noPanClassName,
-                disableKeyboardA11y: v.disableKeyboardA11y,
-                reconnectRadius: v.reconnectRadius,
-                edgeTypes: v.edgeTypes,
-                onEdgeClick: v.onEdgeClick,
-                onEdgeDoubleClick: v.onEdgeDoubleClick,
-                onEdgeContextMenu: v.onEdgeContextMenu,
-                onEdgeMouseEnter: v.onEdgeMouseEnter,
-                onEdgeMouseMove: v.onEdgeMouseMove,
-                onEdgeMouseLeave: v.onEdgeMouseLeave,
-                onReconnect: v.onReconnect,
-                onReconnectStart: v.onReconnectStart,
-                onReconnectEnd: v.onReconnectEnd
-              }), element(connectionLine)({
-                connectionLineComponent: v.connectionLineComponent,
-                connectionLineStyle: v.connectionLineStyle,
-                connectionLineType: new Just(v.connectionLineType),
-                connectionLineContainerStyle: v.connectionLineContainerStyle
-              }), div_({
-                className: "react-flow__edgelabel-renderer"
-              })([]), element(nodeRenderer)({
-                onlyRenderVisibleElements: v.onlyRenderVisibleElements,
-                noPanClassName: v.noPanClassName,
-                noDragClassName: v.noDragClassName,
-                rfId: v.rfId,
-                disableKeyboardA11y: v.disableKeyboardA11y,
-                nodeExtent: v.nodeExtent,
-                nodeTypes: v.nodeTypes,
-                nodeClickDistance,
-                onNodeClick: v.onNodeClick,
-                onNodeDoubleClick: v.onNodeDoubleClick,
-                onNodeMouseEnter: v.onNodeMouseEnter,
-                onNodeMouseMove: v.onNodeMouseMove,
-                onNodeMouseLeave: v.onNodeMouseLeave,
-                onNodeContextMenu: v.onNodeContextMenu
-              }), div_({
-                className: "react-flow__viewport-portal"
-              })([])];
-              return pure73(element(flowRenderer)({
-                children: reactChildrenFromArray([element(viewport)({
-                  children: reactChildrenFromArray(viewportChildren)
-                })]),
-                isControlledViewport: isJust(v.viewport),
-                onPaneClick: v.onPaneClick,
-                onPaneMouseEnter: v.onPaneMouseEnter,
-                onPaneMouseMove: v.onPaneMouseMove,
-                onPaneMouseLeave: v.onPaneMouseLeave,
-                onPaneContextMenu: v.onPaneContextMenu,
-                onPaneScroll: paneScrollAdapter(v.onPaneScroll),
-                paneClickDistance: v.paneClickDistance,
-                deleteKeyCode: v.deleteKeyCode,
-                selectionKeyCode: v.selectionKeyCode,
-                selectionOnDrag: v.selectionOnDrag,
-                selectionMode: v.selectionMode,
-                onSelectionStart: v.onSelectionStart,
-                onSelectionEnd: v.onSelectionEnd,
-                onSelectionContextMenu: v.onSelectionContextMenu,
-                multiSelectionKeyCode: v.multiSelectionKeyCode,
-                panActivationKeyCode: v.panActivationKeyCode,
-                zoomActivationKeyCode: v.zoomActivationKeyCode,
-                elementsSelectable: v.elementsSelectable,
-                zoomOnScroll: v.zoomOnScroll,
-                zoomOnPinch: v.zoomOnPinch,
-                panOnScroll: v.panOnScroll,
-                panOnScrollSpeed: v.panOnScrollSpeed,
-                panOnScrollMode: v.panOnScrollMode,
-                zoomOnDoubleClick: v.zoomOnDoubleClick,
-                panOnDrag: v.panOnDrag,
-                autoPanOnSelection: v.autoPanOnSelection,
-                defaultViewport: v.defaultViewport,
-                translateExtent: v.translateExtent,
-                minZoom: v.minZoom,
-                maxZoom: v.maxZoom,
-                preventScrolling: v.preventScrolling,
-                noWheelClassName: v.noWheelClassName,
-                noPanClassName: v.noPanClassName,
-                disableKeyboardA11y: v.disableKeyboardA11y,
-                onViewportChange: v.onViewportChange
-              }));
+              return bind52(useMemo10(v.defaultMarkerColor)(function(v1) {
+                return new Just(v.defaultMarkerColor);
+              }))(function(defaultMarkerColor) {
+                var viewportChildren = [element(edgeRenderer)({
+                  onlyRenderVisibleElements: v.onlyRenderVisibleElements,
+                  defaultMarkerColor,
+                  rfId: v.rfId,
+                  noPanClassName: v.noPanClassName,
+                  disableKeyboardA11y: v.disableKeyboardA11y,
+                  reconnectRadius: v.reconnectRadius,
+                  edgeTypes: v.edgeTypes,
+                  onEdgeClick: v.onEdgeClick,
+                  onEdgeDoubleClick: v.onEdgeDoubleClick,
+                  onEdgeContextMenu: v.onEdgeContextMenu,
+                  onEdgeMouseEnter: v.onEdgeMouseEnter,
+                  onEdgeMouseMove: v.onEdgeMouseMove,
+                  onEdgeMouseLeave: v.onEdgeMouseLeave,
+                  onReconnect: v.onReconnect,
+                  onReconnectStart: v.onReconnectStart,
+                  onReconnectEnd: v.onReconnectEnd
+                }), element(connectionLine)({
+                  connectionLineComponent: v.connectionLineComponent,
+                  connectionLineStyle: v.connectionLineStyle,
+                  connectionLineType: new Just(v.connectionLineType),
+                  connectionLineContainerStyle: v.connectionLineContainerStyle
+                }), div_({
+                  className: "react-flow__edgelabel-renderer"
+                })([]), element(nodeRenderer)({
+                  onlyRenderVisibleElements: v.onlyRenderVisibleElements,
+                  noPanClassName: v.noPanClassName,
+                  noDragClassName: v.noDragClassName,
+                  rfId: v.rfId,
+                  disableKeyboardA11y: v.disableKeyboardA11y,
+                  nodeExtent: v.nodeExtent,
+                  nodeTypes: v.nodeTypes,
+                  nodeClickDistance,
+                  onNodeClick: v.onNodeClick,
+                  onNodeDoubleClick: v.onNodeDoubleClick,
+                  onNodeMouseEnter: v.onNodeMouseEnter,
+                  onNodeMouseMove: v.onNodeMouseMove,
+                  onNodeMouseLeave: v.onNodeMouseLeave,
+                  onNodeContextMenu: v.onNodeContextMenu
+                }), div_({
+                  className: "react-flow__viewport-portal"
+                })([])];
+                return pure73(element(flowRenderer)({
+                  children: reactChildrenFromArray([element(viewport)({
+                    children: reactChildrenFromArray(viewportChildren)
+                  })]),
+                  isControlledViewport: isJust(v.viewport),
+                  onPaneClick: v.onPaneClick,
+                  onPaneMouseEnter: v.onPaneMouseEnter,
+                  onPaneMouseMove: v.onPaneMouseMove,
+                  onPaneMouseLeave: v.onPaneMouseLeave,
+                  onPaneContextMenu: v.onPaneContextMenu,
+                  onPaneScroll: paneScrollAdapter(v.onPaneScroll),
+                  paneClickDistance: v.paneClickDistance,
+                  deleteKeyCode: v.deleteKeyCode,
+                  selectionKeyCode: v.selectionKeyCode,
+                  selectionOnDrag: v.selectionOnDrag,
+                  selectionMode: v.selectionMode,
+                  onSelectionStart: v.onSelectionStart,
+                  onSelectionEnd: v.onSelectionEnd,
+                  onSelectionContextMenu: v.onSelectionContextMenu,
+                  multiSelectionKeyCode: v.multiSelectionKeyCode,
+                  panActivationKeyCode: v.panActivationKeyCode,
+                  zoomActivationKeyCode: v.zoomActivationKeyCode,
+                  elementsSelectable: v.elementsSelectable,
+                  zoomOnScroll: v.zoomOnScroll,
+                  zoomOnPinch: v.zoomOnPinch,
+                  panOnScroll: v.panOnScroll,
+                  panOnScrollSpeed: v.panOnScrollSpeed,
+                  panOnScrollMode: v.panOnScrollMode,
+                  zoomOnDoubleClick: v.zoomOnDoubleClick,
+                  panOnDrag: v.panOnDrag,
+                  autoPanOnSelection: v.autoPanOnSelection,
+                  defaultViewport: v.defaultViewport,
+                  translateExtent: v.translateExtent,
+                  minZoom: v.minZoom,
+                  maxZoom: v.maxZoom,
+                  preventScrolling: v.preventScrolling,
+                  noWheelClassName: v.noWheelClassName,
+                  noPanClassName: v.noPanClassName,
+                  disableKeyboardA11y: v.disableKeyboardA11y,
+                  onViewportChange: v.onViewportChange
+                }));
+              });
             });
           });
         });
@@ -59372,7 +59387,7 @@ var useIsomorphicLayoutEffect = function(dictEq) {
 // output/React.Provider.Batch/index.js
 var bind53 = /* @__PURE__ */ bind5(ixBindRender);
 var when26 = /* @__PURE__ */ when(applicativeEffect);
-var useMemo10 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo11 = /* @__PURE__ */ useMemo(eqUnit);
 var discard26 = /* @__PURE__ */ discard2(ixBindRender);
 var useIsomorphicLayoutEffect2 = /* @__PURE__ */ useIsomorphicLayoutEffect(eqInt);
 var foldl9 = /* @__PURE__ */ foldl(foldableArray);
@@ -59443,10 +59458,10 @@ var batchProvider = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCom
       var bumpSerial = v1.value1(function(v2) {
         return v2 + 1 | 0;
       });
-      return bind53(useMemo10(unit)(function(v2) {
+      return bind53(useMemo11(unit)(function(v2) {
         return unsafePerformEffect(createQueue(bumpSerial));
       }))(function(nodeQueue) {
-        return bind53(useMemo10(unit)(function(v2) {
+        return bind53(useMemo11(unit)(function(v2) {
           return unsafePerformEffect(createQueue(bumpSerial));
         }))(function(edgeQueue) {
           return discard26(useIsomorphicLayoutEffect2(v1.value0)(function __do5() {
@@ -59488,7 +59503,7 @@ var batchProvider = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCom
             })();
             return pure74(unit);
           }))(function() {
-            return bind53(useMemo10(unit)(function(v2) {
+            return bind53(useMemo11(unit)(function(v2) {
               return new Just({
                 nodeQueue: coerceNodeQueue(nodeQueue),
                 edgeQueue: coerceEdgeQueue(edgeQueue)
@@ -62953,7 +62968,7 @@ var createStoreWith = function(changeLog) {
 
 // output/React.Provider/index.js
 var bind54 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo11 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo15 = /* @__PURE__ */ useMemo(eqUnit);
 var pure76 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var storeToOpaque = unsafeCoerce2;
 var reactFlowProvider = /* @__PURE__ */ function() {
@@ -62976,7 +62991,7 @@ var reactFlowProvider = /* @__PURE__ */ function() {
   };
   return unsafePerformEffect(reactComponentWithChildren()()("ReactFlowProvider")(function(v) {
     return bind54(useContext(changeLogContext))(function(changeLog) {
-      return bind54(useMemo11(unit)(function(v1) {
+      return bind54(useMemo15(unit)(function(v1) {
         return new Just(storeToOpaque(unsafePerformEffect(createStoreWith(changeLog)(toInitOptions(v)))));
       }))(function(provided) {
         return pure76(storeProvider(provided)([element(batchProvider)({
@@ -63672,7 +63687,7 @@ var storeUpdater = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComp
 // output/React.Container.ReactFlow/index.js
 var bindFlipped10 = /* @__PURE__ */ bindFlipped(bindMaybe);
 var bind59 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo13 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useMemo16 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "translateExtent";
   }
@@ -63793,10 +63808,10 @@ var reactFlow = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompone
       noPanClassName: v.noPanClassName,
       nodeOrigin: v.nodeOrigin
     };
-    return bind59(useMemo13(rawSeeded)(function(v1) {
+    return bind59(useMemo16(rawSeeded)(function(v1) {
       return seededStoreProps(v);
     }))(function(storeSeeded) {
-      return bind59(useMemo13(rawSeeded)(function(v1) {
+      return bind59(useMemo16(rawSeeded)(function(v1) {
         return new Just(resolveSeeded(v).nodeOrigin);
       }))(function(wrapperNodeOrigin) {
         var zoomOnScroll = fromMaybe(true)(v.zoomOnScroll);
@@ -64982,7 +64997,7 @@ var useHandleConnections = function(params) {
 // output/React.Hook.Middleware/index.js
 var coerceHook14 = /* @__PURE__ */ coerceHook();
 var bind62 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo14 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo17 = /* @__PURE__ */ useMemo(eqUnit);
 var discard34 = /* @__PURE__ */ discard2(ixBindRender);
 var useEffect21 = /* @__PURE__ */ useEffect(eqUnsafeReference);
 var pure84 = /* @__PURE__ */ pure(applicativeEffect);
@@ -64991,7 +65006,7 @@ var useMiddleware = function(mapOf) {
   return function(set5) {
     return function(fn) {
       return coerceHook14(bind62(useStoreApi)(function(store) {
-        return bind62(useMemo14(unit)(function(v) {
+        return bind62(useMemo17(unit)(function(v) {
           return freshMiddlewareKey(unit);
         }))(function(key2) {
           return discard34(useEffect21(fn)(function __do5() {
@@ -65202,7 +65217,7 @@ var map77 = /* @__PURE__ */ map(functorEffect);
 var traverse2 = /* @__PURE__ */ traverse(traversableArray)(applicativeEffect);
 var foldl10 = /* @__PURE__ */ foldl(foldableArray);
 var bind126 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo15 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo18 = /* @__PURE__ */ useMemo(eqUnit);
 var pure137 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var Tuple2 = /* @__PURE__ */ function() {
   function Tuple3(value0, value1) {
@@ -65274,7 +65289,7 @@ var mkFn = function(store) {
   };
 };
 var useUpdateNodeInternals = /* @__PURE__ */ coerceHook()(/* @__PURE__ */ bind126(useStoreApi)(function(store) {
-  return bind126(useMemo15(unit)(function(v) {
+  return bind126(useMemo18(unit)(function(v) {
     return mkFn(store);
   }))(function(fn) {
     return pure137(fn);
