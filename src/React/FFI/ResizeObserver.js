@@ -2,6 +2,8 @@
 // `DOMRectReadOnly`; we expose the eight numeric fields directly so the
 // PS side does not need a separate `DOMRect` import.
 
+export const resizeObserverAvailable = () => typeof ResizeObserver !== "undefined";
+
 export const createResizeObserver = (callback) => () =>
   new ResizeObserver((entries) => {
     const projected = entries.map((entry) => {

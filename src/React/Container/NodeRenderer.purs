@@ -15,7 +15,9 @@
 -- |   * TS's `useState(() => new ResizeObserver(...))` lazy init is
 -- |     translated to `useMemo unit \_ -> unsafePerformEffect …` — PS's
 -- |     `useState` is eager, and `useMemo` with a constant dep runs the
--- |     constructor exactly once per mount.
+-- |     constructor exactly once per mount. Where there is no
+-- |     `ResizeObserver`, as on a server, there is no observer, and the
+-- |     nodes render unobserved, as upstream's do.
 -- |   * `useEffectOnce` registers the `disconnect` cleanup so the
 -- |     observer is torn down on unmount.
 -- |   * The shared observer's callback reads `data-id` per entry via
@@ -28,7 +30,7 @@ module React.Container.NodeRenderer
 
 import Prelude
 
-import Data.Foldable (foldM)
+import Data.Foldable (foldM, for_)
 import Data.Array (null) as Array
 import Data.Maybe (Maybe(..))
 import Data.Newtype (class Newtype, unwrap)
@@ -41,7 +43,7 @@ import React.Basic.Hooks (Hook, UnsafeReference(..), UseEffect, UseMemo, coerceH
 import React.Basic.Hooks as React
 import React.Component.NodeWrapper (nodeWrapper)
 import React.FFI.DOM (div_)
-import React.FFI.ResizeObserver (ResizeObserver, createResizeObserver, disconnect)
+import React.FFI.ResizeObserver (ResizeObserver, createResizeObserver, disconnect, resizeObserverAvailable)
 import React.Hook.Store (UseStoreApi, useStore, useStoreApi)
 import React.Hook.VisibleIds (useVisibleNodeIds)
 import React.Store.Action (Action(..))
@@ -132,7 +134,7 @@ mkSharedObserver store =
 newtype UseResizeObserver hooks =
   UseResizeObserver
     ( UseEffect Unit
-        (UseMemo Unit ResizeObserver
+        (UseMemo Unit (Maybe ResizeObserver)
             (UseStoreApi hooks)
         )
     )
@@ -140,13 +142,14 @@ newtype UseResizeObserver hooks =
 derive instance newtypeUseResizeObserver ::
   Newtype (UseResizeObserver hooks) _
 
-useResizeObserver :: Hook UseResizeObserver ResizeObserver
+useResizeObserver :: Hook UseResizeObserver (Maybe ResizeObserver)
 useResizeObserver = coerceHook React.do
   store <- (useStoreApi :: Hook UseStoreApi _)
-  observer <- useMemo unit \_ ->
-    unsafePerformEffect (mkSharedObserver store)
+  observer <- useMemo unit \_ -> unsafePerformEffect do
+    available <- resizeObserverAvailable
+    if available then Just <$> mkSharedObserver store else pure Nothing
   useEffectOnce do
-    pure (disconnect observer)
+    pure (for_ observer disconnect)
   pure observer
 
 -- ----------------------------------------------------------------------------
@@ -159,11 +162,11 @@ nodeRenderer =
     \(props :: NodeRendererProps n) -> React.do
       flags <- useStore selectFlags
       nodeIds <- useVisibleNodeIds props.onlyRenderVisibleElements
-      observer <- useResizeObserver
-      -- One `Just` for the observer's lifetime. A fresh one per render is a new
-      -- prop to every memoized `<NodeWrapper />`, which then re-renders the
-      -- consumer's node component on each of this component's own updates.
-      resizeObserver <- useMemo (UnsafeReference observer) \_ -> Just observer
+      -- One `Maybe` for the observer's lifetime. A fresh one per render is a
+      -- new prop to every memoized `<NodeWrapper />`, which then re-renders
+      -- the consumer's node component on each of this component's own
+      -- updates.
+      resizeObserver <- useResizeObserver
       let
         UnsafeReference onError = flags.onError
         children :: Array JSX

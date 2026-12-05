@@ -1114,7 +1114,7 @@ var require_react_development = __commonJS({
           var dispatcher = resolveDispatcher();
           return dispatcher.useCallback(callback3, deps);
         }
-        function useMemo22(create4, deps) {
+        function useMemo21(create4, deps) {
           var dispatcher = resolveDispatcher();
           return dispatcher.useMemo(create4, deps);
         }
@@ -1886,7 +1886,7 @@ var require_react_development = __commonJS({
         exports.useImperativeHandle = useImperativeHandle;
         exports.useInsertionEffect = useInsertionEffect;
         exports.useLayoutEffect = useLayoutEffect3;
-        exports.useMemo = useMemo22;
+        exports.useMemo = useMemo21;
         exports.useReducer = useReducer;
         exports.useRef = useRef3;
         exports.useState = useState6;
@@ -24938,10 +24938,10 @@ var map = function(dict) {
   return dict.map;
 };
 var mapFlipped = function(dictFunctor) {
-  var map131 = map(dictFunctor);
+  var map132 = map(dictFunctor);
   return function(fa) {
     return function(f) {
-      return map131(f)(fa);
+      return map132(f)(fa);
     };
   };
 };
@@ -28856,10 +28856,10 @@ var mapExceptT = function(f) {
   };
 };
 var functorExceptT = function(dictFunctor) {
-  var map131 = map(dictFunctor);
+  var map132 = map(dictFunctor);
   return {
     map: function(f) {
-      return mapExceptT(map131(map7(f)));
+      return mapExceptT(map132(map7(f)));
     }
   };
 };
@@ -34239,7 +34239,7 @@ var defaultSize = function(v) {
   throw new Error("Failed pattern match at React.Additional.Background (line 37, column 15 - line 40, column 15): " + [v.constructor.name]);
 };
 var containerStyle = /* @__PURE__ */ function() {
-  return fromFoldable3(foldableArray)([new Tuple("position", "absolute"), new Tuple("top", "0"), new Tuple("left", "0"), new Tuple("width", "100%"), new Tuple("height", "100%")]);
+  return fromFoldable3(foldableArray)([new Tuple("position", "absolute"), new Tuple("width", "100%"), new Tuple("height", "100%"), new Tuple("top", "0"), new Tuple("left", "0")]);
 }();
 var buildStyle = function(userStyle) {
   return function(bgColor) {
@@ -34259,7 +34259,7 @@ var buildStyle = function(userStyle) {
           return insert("--xy-background-color-props")(bgColor.value0)(withContainer);
         }
         ;
-        throw new Error("Failed pattern match at React.Additional.Background (line 82, column 12 - line 84, column 74): " + [bgColor.constructor.name]);
+        throw new Error("Failed pattern match at React.Additional.Background (line 84, column 12 - line 86, column 74): " + [bgColor.constructor.name]);
       }();
       var merged = function() {
         if (patternColor instanceof Nothing) {
@@ -34270,7 +34270,7 @@ var buildStyle = function(userStyle) {
           return insert("--xy-background-pattern-color-props")(patternColor.value0)(withBg);
         }
         ;
-        throw new Error("Failed pattern match at React.Additional.Background (line 85, column 12 - line 87, column 75): " + [patternColor.constructor.name]);
+        throw new Error("Failed pattern match at React.Additional.Background (line 87, column 12 - line 89, column 75): " + [patternColor.constructor.name]);
       }();
       return toForeignStyle(merged);
     };
@@ -50875,7 +50875,7 @@ var fireEdgeHandler = function(mCb) {
         return pure44(unit);
       }
       ;
-      throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 610, column 31 - line 612, column 23): " + [mCb.constructor.name]);
+      throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 611, column 31 - line 613, column 23): " + [mCb.constructor.name]);
     };
   };
 };
@@ -50945,7 +50945,7 @@ var resolveEdgeComponent = function(mTypes) {
   };
 };
 var buildEdgeClassName = function(p) {
-  return joinSpace2(["react-flow__edge", "react-flow__edge-" + p.edgeType, p.noPanClassName, function() {
+  return joinSpace2(["react-flow__edge", "react-flow__edge-" + p.edgeType, p.className, p.noPanClassName, function() {
     if (p.selected) {
       return "selected";
     }
@@ -50975,7 +50975,7 @@ var buildEdgeClassName = function(p) {
     }
     ;
     return "";
-  }(), p.className]);
+  }()]);
 };
 var applyDefaults = function(v) {
   return function(v1) {
@@ -51080,7 +51080,7 @@ var edgeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @_
                     return Nothing.value;
                   }
                   ;
-                  throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 454, column 26 - line 456, column 29): " + [edge.markerStart.constructor.name]);
+                  throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 455, column 26 - line 457, column 29): " + [edge.markerStart.constructor.name]);
                 }();
                 var markerEndUrl = function() {
                   if (edge.markerEnd instanceof Just) {
@@ -51091,7 +51091,7 @@ var edgeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @_
                     return Nothing.value;
                   }
                   ;
-                  throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 457, column 24 - line 459, column 29): " + [edge.markerEnd.constructor.name]);
+                  throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 458, column 24 - line 460, column 29): " + [edge.markerEnd.constructor.name]);
                 }();
                 var isSelectable = fromMaybe(false)(edge.selectable) || v.elementsSelectable && isNothing(edge.selectable);
                 var isReconnectable = function() {
@@ -51120,10 +51120,10 @@ var edgeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @_
                       return Nothing.value;
                     }
                     ;
-                    throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 442, column 21 - line 446, column 87): " + [edge.reconnectable.constructor.name]);
+                    throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 443, column 21 - line 447, column 87): " + [edge.reconnectable.constructor.name]);
                   }
                   ;
-                  throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 440, column 27 - line 446, column 87): " + [v.onReconnect.constructor.name]);
+                  throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 441, column 27 - line 447, column 87): " + [v.onReconnect.constructor.name]);
                 }();
                 var isFocusable = fromMaybe(false)(edge.focusable) || v.edgesFocusable && isNothing(edge.focusable);
                 var hide = eq21(edge.hidden)(new Just(true)) || (isNothing(positionSlice.sourceX) || (isNothing(positionSlice.sourceY) || (isNothing(positionSlice.targetX) || isNothing(positionSlice.targetY))));
@@ -51277,7 +51277,7 @@ var edgeWrapper = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @_
                           return mempty11;
                         }
                         ;
-                        throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 580, column 35 - line 597, column 44): " + [isReconnectable.constructor.name]);
+                        throw new Error("Failed pattern match at React.Component.EdgeWrapper (line 581, column 35 - line 598, column 44): " + [isReconnectable.constructor.name]);
                       }();
                       return [edgeBody, anchors];
                     }
@@ -56587,6 +56587,7 @@ var defaultUseKeyPressOptions = /* @__PURE__ */ function() {
 var checkVisibility = (element2) => element2.checkVisibility?.() ?? true;
 
 // output/React.FFI.ResizeObserver/foreign.js
+var resizeObserverAvailable = () => typeof ResizeObserver !== "undefined";
 var createResizeObserver = (callback3) => () => new ResizeObserver((entries) => {
   const projected = entries.map((entry2) => {
     const r = entry2.contentRect;
@@ -58797,7 +58798,9 @@ var pure67 = /* @__PURE__ */ pure(applicativeEffect);
 var when22 = /* @__PURE__ */ when(applicativeEffect);
 var bind124 = /* @__PURE__ */ bind5(ixBindRender);
 var useMemo9 = /* @__PURE__ */ useMemo(eqUnit);
+var map68 = /* @__PURE__ */ map(functorEffect);
 var discard23 = /* @__PURE__ */ discard2(ixBindRender);
+var for_25 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var pure129 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var useStore24 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
@@ -58820,8 +58823,7 @@ var useStore24 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqRec()(/* @__PURE__ *
     return "elementsSelectable";
   }
 })(eqBoolean)));
-var useMemo13 = /* @__PURE__ */ useMemo(eqUnsafeReference);
-var map68 = /* @__PURE__ */ map(functorArray);
+var map125 = /* @__PURE__ */ map(functorArray);
 var unwrap22 = /* @__PURE__ */ unwrap();
 var toForeignStyle12 = unsafeCoerce2;
 var selectFlags2 = function(s) {
@@ -58863,9 +58865,16 @@ var mkSharedObserver = function(store) {
 };
 var useResizeObserver = /* @__PURE__ */ coerceHook()(/* @__PURE__ */ bind124(useStoreApi)(function(store) {
   return bind124(useMemo9(unit)(function(v) {
-    return unsafePerformEffect(mkSharedObserver(store));
+    return unsafePerformEffect(function __do5() {
+      var available = resizeObserverAvailable();
+      if (available) {
+        return map68(Just.create)(mkSharedObserver(store))();
+      }
+      ;
+      return Nothing.value;
+    });
   }))(function(observer) {
-    return discard23(useEffectOnce(pure67(disconnect(observer))))(function() {
+    return discard23(useEffectOnce(pure67(for_25(observer)(disconnect))))(function() {
       return pure129(observer);
     });
   });
@@ -58880,40 +58889,36 @@ var containerStyle2 = /* @__PURE__ */ toForeignStyle12({
 var nodeRenderer = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("NodeRenderer")(function(v) {
   return bind124(useStore24(selectFlags2))(function(flags) {
     return bind124(useVisibleNodeIds(v.onlyRenderVisibleElements))(function(nodeIds) {
-      return bind124(useResizeObserver)(function(observer) {
-        return bind124(useMemo13(observer)(function(v1) {
-          return new Just(observer);
-        }))(function(resizeObserver) {
-          var children3 = map68(function(nodeId) {
-            var nodeIdStr = unwrap22(nodeId);
-            return keyed(nodeIdStr)(element(nodeWrapper)({
-              id: nodeIdStr,
-              nodeTypes: v.nodeTypes,
-              nodeExtent: v.nodeExtent,
-              onClick: v.onNodeClick,
-              onMouseEnter: v.onNodeMouseEnter,
-              onMouseMove: v.onNodeMouseMove,
-              onMouseLeave: v.onNodeMouseLeave,
-              onContextMenu: v.onNodeContextMenu,
-              onDoubleClick: v.onNodeDoubleClick,
-              noDragClassName: v.noDragClassName,
-              noPanClassName: v.noPanClassName,
-              rfId: v.rfId,
-              disableKeyboardA11y: v.disableKeyboardA11y,
-              resizeObserver,
-              nodesDraggable: flags.nodesDraggable,
-              nodesConnectable: flags.nodesConnectable,
-              nodesFocusable: flags.nodesFocusable,
-              elementsSelectable: flags.elementsSelectable,
-              nodeClickDistance: v.nodeClickDistance,
-              onError: flags.onError
-            }));
-          })(nodeIds);
-          return pure129(div_({
-            className: "react-flow__nodes",
-            style: containerStyle2
-          })(children3));
-        });
+      return bind124(useResizeObserver)(function(resizeObserver) {
+        var children3 = map125(function(nodeId) {
+          var nodeIdStr = unwrap22(nodeId);
+          return keyed(nodeIdStr)(element(nodeWrapper)({
+            id: nodeIdStr,
+            nodeTypes: v.nodeTypes,
+            nodeExtent: v.nodeExtent,
+            onClick: v.onNodeClick,
+            onMouseEnter: v.onNodeMouseEnter,
+            onMouseMove: v.onNodeMouseMove,
+            onMouseLeave: v.onNodeMouseLeave,
+            onContextMenu: v.onNodeContextMenu,
+            onDoubleClick: v.onNodeDoubleClick,
+            noDragClassName: v.noDragClassName,
+            noPanClassName: v.noPanClassName,
+            rfId: v.rfId,
+            disableKeyboardA11y: v.disableKeyboardA11y,
+            resizeObserver,
+            nodesDraggable: flags.nodesDraggable,
+            nodesConnectable: flags.nodesConnectable,
+            nodesFocusable: flags.nodesFocusable,
+            elementsSelectable: flags.elementsSelectable,
+            nodeClickDistance: v.nodeClickDistance,
+            onError: flags.onError
+          }));
+        })(nodeIds);
+        return pure129(div_({
+          className: "react-flow__nodes",
+          style: containerStyle2
+        })(children3));
       });
     });
   });
@@ -59171,7 +59176,7 @@ var useStylesLoadedWarning = /* @__PURE__ */ coerceHook()(/* @__PURE__ */ bind50
 }));
 
 // output/React.Hook.ViewportSync/index.js
-var for_25 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
+var for_26 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var partial11 = /* @__PURE__ */ partial();
 var coerceHook10 = /* @__PURE__ */ coerceHook();
 var bind51 = /* @__PURE__ */ bind5(ixBindRender);
@@ -59193,9 +59198,9 @@ var map71 = /* @__PURE__ */ map(functorMaybe);
 var pure72 = /* @__PURE__ */ pure(applicativeEffect);
 var runViewportSync = function(sync) {
   return function(mViewport) {
-    return for_25(mViewport)(function(vp) {
+    return for_26(mViewport)(function(vp) {
       return function __do5() {
-        for_25(sync.syncViewport)(function(f) {
+        for_26(sync.syncViewport)(function(f) {
           return f(vp);
         })();
         return sync.dispatch(new Assign(partial11({
@@ -59250,14 +59255,14 @@ var eqClickDistance = {
     };
   }
 };
-var useMemo14 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqArray(eqClickDistance));
+var useMemo13 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqArray(eqClickDistance));
 var graphView = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo(/* @__PURE__ */ reactComponent()()()("GraphView")(function(v) {
   return discard25(useNodeOrEdgeTypesWarning(map72(toForeign)(v.nodeTypes)))(function() {
     return discard25(useNodeOrEdgeTypesWarning(map72(toForeign)(v.edgeTypes)))(function() {
       return discard25(useStylesLoadedWarning)(function() {
         return discard25(useOnInitHandler(v.onInit))(function() {
           return discard25(useViewportSync(v.viewport))(function() {
-            return bind52(useMemo14([v.nodeClickDistance])(function(v1) {
+            return bind52(useMemo13([v.nodeClickDistance])(function(v1) {
               return new Just(v.nodeClickDistance);
             }))(function(nodeClickDistance) {
               return bind52(useMemo10(v.defaultMarkerColor)(function(v1) {
@@ -59391,7 +59396,7 @@ var useMemo11 = /* @__PURE__ */ useMemo(eqUnit);
 var discard26 = /* @__PURE__ */ discard2(ixBindRender);
 var useIsomorphicLayoutEffect2 = /* @__PURE__ */ useIsomorphicLayoutEffect(eqInt);
 var foldl9 = /* @__PURE__ */ foldl(foldableArray);
-var for_26 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
+var for_27 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var $$void12 = /* @__PURE__ */ $$void(functorEffect);
 var pure74 = /* @__PURE__ */ pure(applicativeEffect);
 var pure130 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
@@ -59474,11 +59479,11 @@ var batchProvider = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCom
               when26(!$$null(nodeItems))(function() {
                 var plan = planNodeQueue(s)(nextNodes);
                 return function __do7() {
-                  for_26(plan.setNodes)(function($40) {
+                  for_27(plan.setNodes)(function($40) {
                     return store.dispatch(SetNodes.create($40));
                   })();
-                  for_26(plan.onNodesChange)(function(changes) {
-                    return for_26(s.onNodesChange)(function(v2) {
+                  for_27(plan.onNodesChange)(function(changes) {
+                    return for_27(s.onNodesChange)(function(v2) {
                       return v2(changes);
                     });
                   })();
@@ -59489,11 +59494,11 @@ var batchProvider = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCom
               return when26(!$$null(edgeItems))(function() {
                 var plan = planEdgeQueue(s)(nextEdges);
                 return function __do7() {
-                  for_26(plan.setEdges)(function($41) {
+                  for_27(plan.setEdges)(function($41) {
                     return store.dispatch(SetEdges.create($41));
                   })();
-                  for_26(plan.onEdgesChange)(function(changes) {
-                    return for_26(s.onEdgesChange)(function(cb) {
+                  for_27(plan.onEdgesChange)(function(changes) {
+                    return for_27(s.onEdgesChange)(function(cb) {
                       return when26(isTruthy(cb))(cb(changes));
                     });
                   })();
@@ -62558,12 +62563,12 @@ var unsafeIndex2 = /* @__PURE__ */ unsafeIndex();
 var div2 = /* @__PURE__ */ div(euclideanRingInt);
 var discard27 = /* @__PURE__ */ discard(discardUnit);
 var unless7 = /* @__PURE__ */ unless(applicativeEffect);
-var for_27 = /* @__PURE__ */ for_(applicativeEffect);
-var for_110 = /* @__PURE__ */ for_27(foldableArray);
+var for_28 = /* @__PURE__ */ for_(applicativeEffect);
+var for_110 = /* @__PURE__ */ for_28(foldableArray);
 var tailRecM3 = /* @__PURE__ */ tailRecM(monadRecEffect);
 var pure75 = /* @__PURE__ */ pure(applicativeEffect);
 var map74 = /* @__PURE__ */ map(functorMaybe);
-var for_28 = /* @__PURE__ */ for_27(foldableMaybe);
+var for_29 = /* @__PURE__ */ for_28(foldableMaybe);
 var $$void13 = /* @__PURE__ */ $$void(functorAff);
 var bind125 = /* @__PURE__ */ bind(bindAff);
 var discard28 = /* @__PURE__ */ discard27(bindAff);
@@ -62780,7 +62785,7 @@ var createStoreWith = function(changeLog) {
           if (eff instanceof RunSetCenter) {
             return function __do6() {
               var s = readState();
-              return for_28(s.panZoom)(function(pz) {
+              return for_29(s.panZoom)(function(pz) {
                 var zoom = fromMaybe(s.maxZoom)(eff.value2.zoom);
                 return launchAff_($$void13(pz.setViewport({
                   x: s.width / 2 - eff.value0 * zoom,
@@ -62796,13 +62801,13 @@ var createStoreWith = function(changeLog) {
           }
           ;
           if (eff instanceof RunSetScaleExtent) {
-            return for_28(eff.value0)(function(pz) {
+            return for_29(eff.value0)(function(pz) {
               return pz.setScaleExtent(eff.value1)(eff.value2);
             });
           }
           ;
           if (eff instanceof RunSetTranslateExtent) {
-            return for_28(eff.value0)(function(pz) {
+            return for_29(eff.value0)(function(pz) {
               return pz.setTranslateExtent(eff.value1);
             });
           }
@@ -62968,7 +62973,7 @@ var createStoreWith = function(changeLog) {
 
 // output/React.Provider/index.js
 var bind54 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo15 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo14 = /* @__PURE__ */ useMemo(eqUnit);
 var pure76 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var storeToOpaque = unsafeCoerce2;
 var reactFlowProvider = /* @__PURE__ */ function() {
@@ -62991,7 +62996,7 @@ var reactFlowProvider = /* @__PURE__ */ function() {
   };
   return unsafePerformEffect(reactComponentWithChildren()()("ReactFlowProvider")(function(v) {
     return bind54(useContext(changeLogContext))(function(changeLog) {
-      return bind54(useMemo15(unit)(function(v1) {
+      return bind54(useMemo14(unit)(function(v1) {
         return new Just(storeToOpaque(unsafePerformEffect(createStoreWith(changeLog)(toInitOptions(v)))));
       }))(function(provided) {
         return pure76(storeProvider(provided)([element(batchProvider)({
@@ -63151,7 +63156,7 @@ var bind57 = /* @__PURE__ */ bind5(ixBindRender);
 var discard30 = /* @__PURE__ */ discard2(ixBindRender);
 var useEffect18 = /* @__PURE__ */ useEffect(eqUnsafeReference);
 var pure79 = /* @__PURE__ */ pure(applicativeEffect);
-var for_29 = /* @__PURE__ */ for_(applicativeEffect)(foldableArray);
+var for_30 = /* @__PURE__ */ for_(applicativeEffect)(foldableArray);
 var pure132 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var mempty20 = /* @__PURE__ */ mempty(monoidJSX);
 var useStore27 = /* @__PURE__ */ useStore(eqBoolean);
@@ -63228,7 +63233,7 @@ var selectionListenerInner = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */
           ;
           throw new Error("Failed pattern match at React.Provider.SelectionListener (line 85, column 9 - line 87, column 31): " + [v.onSelectionChange.constructor.name]);
         })();
-        for_29(forEachItems(s.onSelectionChangeHandlers))(function(fn) {
+        for_30(forEachItems(s.onSelectionChangeHandlers))(function(fn) {
           return fn(selected3);
         })();
         return pure79(unit);
@@ -63311,7 +63316,7 @@ var bind58 = /* @__PURE__ */ bind5(ixBindRender);
 var discard31 = /* @__PURE__ */ discard2(ixBindRender);
 var pure80 = /* @__PURE__ */ pure(applicativeEffect);
 var useEffect19 = /* @__PURE__ */ useEffect(eqTrackedProp);
-var for_30 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
+var for_31 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var partial13 = /* @__PURE__ */ partial();
 var pure133 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var mempty21 = /* @__PURE__ */ mempty(monoidJSX);
@@ -63324,7 +63329,7 @@ var effectOnJustFrom = function(seed) {
             return useEffect19(mValue)(function __do5() {
               var prev = readRef(previous)();
               writeRef(previous)(mValue)();
-              for_30(dispatchable(prev)(mValue))(function($22) {
+              for_31(dispatchable(prev)(mValue))(function($22) {
                 return dispatch2(mkAction($22));
               })();
               return pure80(unit);
@@ -63687,7 +63692,7 @@ var storeUpdater = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactComp
 // output/React.Container.ReactFlow/index.js
 var bindFlipped10 = /* @__PURE__ */ bindFlipped(bindMaybe);
 var bind59 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo16 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
+var useMemo15 = /* @__PURE__ */ useMemo(/* @__PURE__ */ eqRec()(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(eqRowNil)()({
   reflectSymbol: function() {
     return "translateExtent";
   }
@@ -63753,7 +63758,7 @@ var mergeStyle = function(v) {
     return wrapperStyle;
   }
   ;
-  throw new Error("Failed pattern match at React.Container.ReactFlow (line 116, column 14 - line 118, column 26): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at React.Container.ReactFlow (line 117, column 14 - line 119, column 26): " + [v.constructor.name]);
 };
 var isMacOsCached = /* @__PURE__ */ unsafePerformEffect(isMacOs);
 var defaultSelectionKeyCode = /* @__PURE__ */ function() {
@@ -63789,7 +63794,7 @@ var colorModeClass = function(v) {
     return "dark";
   }
   ;
-  throw new Error("Failed pattern match at React.Container.ReactFlow (line 125, column 18 - line 127, column 17): " + [v.constructor.name]);
+  throw new Error("Failed pattern match at React.Container.ReactFlow (line 126, column 18 - line 128, column 17): " + [v.constructor.name]);
 };
 var buildOuterClass = function(cmc) {
   return function(userClass) {
@@ -63808,10 +63813,10 @@ var reactFlow = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompone
       noPanClassName: v.noPanClassName,
       nodeOrigin: v.nodeOrigin
     };
-    return bind59(useMemo16(rawSeeded)(function(v1) {
+    return bind59(useMemo15(rawSeeded)(function(v1) {
       return seededStoreProps(v);
     }))(function(storeSeeded) {
-      return bind59(useMemo16(rawSeeded)(function(v1) {
+      return bind59(useMemo15(rawSeeded)(function(v1) {
         return new Just(resolveSeeded(v).nodeOrigin);
       }))(function(wrapperNodeOrigin) {
         var zoomOnScroll = fromMaybe(true)(v.zoomOnScroll);
@@ -63819,7 +63824,7 @@ var reactFlow = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompone
         var zoomOnDoubleClick = fromMaybe(true)(v.zoomOnDoubleClick);
         var zoomActivationKeyCode = alt7(v.zoomActivationKeyCode)(defaultMultiSelectionKeyCode);
         var wrapperOnScroll = scrollResetHandler(fromMaybe($$const(pure81(unit)))(v.onScroll));
-        var wrapperAttributes = union2(fromMaybe(empty2)(v.wrapperAttributes))(singleton6("data-testid")(unsafeToForeign("rf__wrapper")));
+        var wrapperAttributes = $$delete("id")(union2(fromMaybe(empty2)(v.wrapperAttributes))(singleton6("data-testid")(unsafeToForeign("rf__wrapper"))));
         var selectionOnDrag = fromMaybe(false)(v.selectionOnDrag);
         var selectionMode2 = fromMaybe(Full.value)(v.selectionMode);
         var selectionKeyCode = alt7(v.selectionKeyCode)(defaultSelectionKeyCode);
@@ -64001,6 +64006,7 @@ var reactFlow = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompone
         return pure134(div_(spreadUnder2(new Just(wrapperAttributes))({
           style: mergeStyle(v.style),
           className: outerClass,
+          id: toNullable(bindFlipped10(lookup("id"))(v.wrapperAttributes)),
           role: "application",
           ref: v.innerRef,
           onScroll: wrapperOnScroll
@@ -64014,7 +64020,7 @@ var reactFlow = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompone
 var bind60 = /* @__PURE__ */ bind5(ixBindRender);
 var pure82 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var map76 = /* @__PURE__ */ map(functorArray);
-var map125 = /* @__PURE__ */ map(functorMaybe);
+var map126 = /* @__PURE__ */ map(functorMaybe);
 var restOf3 = /* @__PURE__ */ restOf()(/* @__PURE__ */ rowLabelsCons({
   reflectSymbol: function() {
     return "ariaLabelConfig";
@@ -64550,19 +64556,19 @@ var jsChangeLog = {
 };
 var convertProvider = function(p) {
   return {
-    initialNodes: map125(remembering(map76(nodeIn)))(fromUndefinable(p.initialNodes)),
-    initialEdges: map125(remembering(map76(edgeIn)))(fromUndefinable(p.initialEdges)),
-    defaultNodes: map125(remembering(map76(nodeIn)))(fromUndefinable(p.defaultNodes)),
-    defaultEdges: map125(remembering(map76(edgeIn)))(fromUndefinable(p.defaultEdges)),
+    initialNodes: map126(remembering(map76(nodeIn)))(fromUndefinable(p.initialNodes)),
+    initialEdges: map126(remembering(map76(edgeIn)))(fromUndefinable(p.initialEdges)),
+    defaultNodes: map126(remembering(map76(nodeIn)))(fromUndefinable(p.defaultNodes)),
+    defaultEdges: map126(remembering(map76(edgeIn)))(fromUndefinable(p.defaultEdges)),
     initialWidth: fromUndefinable(p.initialWidth),
     initialHeight: fromUndefinable(p.initialHeight),
     fitView: fromUndefinable(p.fitView),
-    initialFitViewOptions: map125(fitViewOptionsIn)(fromUndefinable(p.initialFitViewOptions)),
+    initialFitViewOptions: map126(fitViewOptionsIn)(fromUndefinable(p.initialFitViewOptions)),
     initialMinZoom: fromUndefinable(p.initialMinZoom),
     initialMaxZoom: fromUndefinable(p.initialMaxZoom),
-    nodeOrigin: map125(nodeOriginIn("ReactFlowProvider.nodeOrigin"))(fromUndefinable(p.nodeOrigin)),
-    nodeExtent: map125(coordinateExtentIn("ReactFlowProvider.nodeExtent"))(fromUndefinable(p.nodeExtent)),
-    zIndexMode: map125(zIndexModeIn("ReactFlowProvider.zIndexMode"))(fromUndefinable(p.zIndexMode)),
+    nodeOrigin: map126(nodeOriginIn("ReactFlowProvider.nodeOrigin"))(fromUndefinable(p.nodeOrigin)),
+    nodeExtent: map126(coordinateExtentIn("ReactFlowProvider.nodeExtent"))(fromUndefinable(p.nodeExtent)),
+    zIndexMode: map126(zIndexModeIn("ReactFlowProvider.zIndexMode"))(fromUndefinable(p.zIndexMode)),
     children: p.children
   };
 };
@@ -64573,87 +64579,87 @@ var convertProps = function(p) {
   return function(forwarded) {
     return {
       children: p.children,
-      nodes: map125(stably("nodes")(remembering(map76(nodeIn))))(fromUndefinable(p.nodes)),
-      edges: map125(stably("edges")(remembering(map76(edgeIn))))(fromUndefinable(p.edges)),
-      defaultNodes: map125(stably("defaultNodes")(remembering(map76(nodeIn))))(fromUndefinable(p.defaultNodes)),
-      defaultEdges: map125(stably("defaultEdges")(remembering(map76(edgeIn))))(fromUndefinable(p.defaultEdges)),
-      defaultEdgeOptions: map125(stably("defaultEdgeOptions")(defaultEdgeOptionsIn))(fromUndefinable(p.defaultEdgeOptions)),
-      onNodeClick: map125(stably("onNodeClick")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeClick)),
-      onNodeDoubleClick: map125(stably("onNodeDoubleClick")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeDoubleClick)),
-      onNodeMouseEnter: map125(stably("onNodeMouseEnter")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeMouseEnter)),
-      onNodeMouseMove: map125(stably("onNodeMouseMove")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeMouseMove)),
-      onNodeMouseLeave: map125(stably("onNodeMouseLeave")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeMouseLeave)),
-      onNodeContextMenu: map125(stably("onNodeContextMenu")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeContextMenu)),
-      onNodeDragStart: map125(stably("onNodeDragStart")(remembering(onNodeDragIn)))(fromUndefinable(p.onNodeDragStart)),
-      onNodeDrag: map125(stably("onNodeDrag")(remembering(onNodeDragIn)))(fromUndefinable(p.onNodeDrag)),
-      onNodeDragStop: map125(stably("onNodeDragStop")(remembering(onNodeDragIn)))(fromUndefinable(p.onNodeDragStop)),
-      onEdgeClick: map125(stably("onEdgeClick")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeClick)),
-      onEdgeContextMenu: map125(stably("onEdgeContextMenu")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeContextMenu)),
-      onEdgeMouseEnter: map125(stably("onEdgeMouseEnter")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeMouseEnter)),
-      onEdgeMouseMove: map125(stably("onEdgeMouseMove")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeMouseMove)),
-      onEdgeMouseLeave: map125(stably("onEdgeMouseLeave")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeMouseLeave)),
-      onEdgeDoubleClick: map125(stably("onEdgeDoubleClick")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeDoubleClick)),
-      onReconnect: map125(stably("onReconnect")(onReconnectIn))(fromUndefinable(p.onReconnect)),
-      onReconnectStart: map125(stably("onReconnectStart")(onReconnectStartIn))(fromUndefinable(p.onReconnectStart)),
-      onReconnectEnd: map125(stably("onReconnectEnd")(onReconnectEndIn))(fromUndefinable(p.onReconnectEnd)),
-      onNodesChange: map125(stably("onNodesChange")(remembering(onNodesChangeIn)))(fromUndefinable(p.onNodesChange)),
-      onEdgesChange: map125(stably("onEdgesChange")(remembering(onEdgesChangeIn)))(fromUndefinable(p.onEdgesChange)),
-      onNodesDelete: map125(stably("onNodesDelete")(remembering(onNodesDeleteIn)))(fromUndefinable(p.onNodesDelete)),
-      onEdgesDelete: map125(stably("onEdgesDelete")(remembering(onEdgesDeleteIn)))(fromUndefinable(p.onEdgesDelete)),
-      onDelete: map125(stably("onDelete")(remembering(onDeleteIn)))(fromUndefinable(p.onDelete)),
-      onSelectionDragStart: map125(stably("onSelectionDragStart")(remembering(selectionDragHandlerIn)))(fromUndefinable(p.onSelectionDragStart)),
-      onSelectionDrag: map125(stably("onSelectionDrag")(remembering(selectionDragHandlerIn)))(fromUndefinable(p.onSelectionDrag)),
-      onSelectionDragStop: map125(stably("onSelectionDragStop")(remembering(selectionDragHandlerIn)))(fromUndefinable(p.onSelectionDragStop)),
-      onSelectionStart: map125(stably("onSelectionStart")(mouseEventHandlerIn))(fromUndefinable(p.onSelectionStart)),
-      onSelectionEnd: map125(stably("onSelectionEnd")(mouseEventHandlerIn))(fromUndefinable(p.onSelectionEnd)),
-      onSelectionContextMenu: map125(stably("onSelectionContextMenu")(selectionDragHandlerIn))(fromUndefinable(p.onSelectionContextMenu)),
-      onSelectionChange: map125(stably("onSelectionChange")(onSelectionChangeIn))(fromUndefinable(p.onSelectionChange)),
-      onConnect: map125(stably("onConnect")(remembering(onConnectIn)))(fromUndefinable(p.onConnect)),
-      onConnectStart: map125(stably("onConnectStart")(remembering(onConnectStartIn)))(fromUndefinable(p.onConnectStart)),
-      onConnectEnd: map125(stably("onConnectEnd")(remembering(onConnectEndIn)))(fromUndefinable(p.onConnectEnd)),
-      onClickConnectStart: map125(stably("onClickConnectStart")(remembering(onConnectStartIn)))(fromUndefinable(p.onClickConnectStart)),
-      onClickConnectEnd: map125(stably("onClickConnectEnd")(remembering(onConnectEndIn)))(fromUndefinable(p.onClickConnectEnd)),
-      onInit: map125(stably("onInit")(onInitIn))(fromUndefinable(p.onInit)),
-      onMove: map125(stably("onMove")(remembering(onMoveIn)))(fromUndefinable(p.onMove)),
-      onMoveStart: map125(stably("onMoveStart")(remembering(onMoveIn)))(fromUndefinable(p.onMoveStart)),
-      onMoveEnd: map125(stably("onMoveEnd")(remembering(onMoveIn)))(fromUndefinable(p.onMoveEnd)),
+      nodes: map126(stably("nodes")(remembering(map76(nodeIn))))(fromUndefinable(p.nodes)),
+      edges: map126(stably("edges")(remembering(map76(edgeIn))))(fromUndefinable(p.edges)),
+      defaultNodes: map126(stably("defaultNodes")(remembering(map76(nodeIn))))(fromUndefinable(p.defaultNodes)),
+      defaultEdges: map126(stably("defaultEdges")(remembering(map76(edgeIn))))(fromUndefinable(p.defaultEdges)),
+      defaultEdgeOptions: map126(stably("defaultEdgeOptions")(defaultEdgeOptionsIn))(fromUndefinable(p.defaultEdgeOptions)),
+      onNodeClick: map126(stably("onNodeClick")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeClick)),
+      onNodeDoubleClick: map126(stably("onNodeDoubleClick")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeDoubleClick)),
+      onNodeMouseEnter: map126(stably("onNodeMouseEnter")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeMouseEnter)),
+      onNodeMouseMove: map126(stably("onNodeMouseMove")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeMouseMove)),
+      onNodeMouseLeave: map126(stably("onNodeMouseLeave")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeMouseLeave)),
+      onNodeContextMenu: map126(stably("onNodeContextMenu")(nodeMouseHandlerIn))(fromUndefinable(p.onNodeContextMenu)),
+      onNodeDragStart: map126(stably("onNodeDragStart")(remembering(onNodeDragIn)))(fromUndefinable(p.onNodeDragStart)),
+      onNodeDrag: map126(stably("onNodeDrag")(remembering(onNodeDragIn)))(fromUndefinable(p.onNodeDrag)),
+      onNodeDragStop: map126(stably("onNodeDragStop")(remembering(onNodeDragIn)))(fromUndefinable(p.onNodeDragStop)),
+      onEdgeClick: map126(stably("onEdgeClick")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeClick)),
+      onEdgeContextMenu: map126(stably("onEdgeContextMenu")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeContextMenu)),
+      onEdgeMouseEnter: map126(stably("onEdgeMouseEnter")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeMouseEnter)),
+      onEdgeMouseMove: map126(stably("onEdgeMouseMove")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeMouseMove)),
+      onEdgeMouseLeave: map126(stably("onEdgeMouseLeave")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeMouseLeave)),
+      onEdgeDoubleClick: map126(stably("onEdgeDoubleClick")(edgeMouseHandlerIn))(fromUndefinable(p.onEdgeDoubleClick)),
+      onReconnect: map126(stably("onReconnect")(onReconnectIn))(fromUndefinable(p.onReconnect)),
+      onReconnectStart: map126(stably("onReconnectStart")(onReconnectStartIn))(fromUndefinable(p.onReconnectStart)),
+      onReconnectEnd: map126(stably("onReconnectEnd")(onReconnectEndIn))(fromUndefinable(p.onReconnectEnd)),
+      onNodesChange: map126(stably("onNodesChange")(remembering(onNodesChangeIn)))(fromUndefinable(p.onNodesChange)),
+      onEdgesChange: map126(stably("onEdgesChange")(remembering(onEdgesChangeIn)))(fromUndefinable(p.onEdgesChange)),
+      onNodesDelete: map126(stably("onNodesDelete")(remembering(onNodesDeleteIn)))(fromUndefinable(p.onNodesDelete)),
+      onEdgesDelete: map126(stably("onEdgesDelete")(remembering(onEdgesDeleteIn)))(fromUndefinable(p.onEdgesDelete)),
+      onDelete: map126(stably("onDelete")(remembering(onDeleteIn)))(fromUndefinable(p.onDelete)),
+      onSelectionDragStart: map126(stably("onSelectionDragStart")(remembering(selectionDragHandlerIn)))(fromUndefinable(p.onSelectionDragStart)),
+      onSelectionDrag: map126(stably("onSelectionDrag")(remembering(selectionDragHandlerIn)))(fromUndefinable(p.onSelectionDrag)),
+      onSelectionDragStop: map126(stably("onSelectionDragStop")(remembering(selectionDragHandlerIn)))(fromUndefinable(p.onSelectionDragStop)),
+      onSelectionStart: map126(stably("onSelectionStart")(mouseEventHandlerIn))(fromUndefinable(p.onSelectionStart)),
+      onSelectionEnd: map126(stably("onSelectionEnd")(mouseEventHandlerIn))(fromUndefinable(p.onSelectionEnd)),
+      onSelectionContextMenu: map126(stably("onSelectionContextMenu")(selectionDragHandlerIn))(fromUndefinable(p.onSelectionContextMenu)),
+      onSelectionChange: map126(stably("onSelectionChange")(onSelectionChangeIn))(fromUndefinable(p.onSelectionChange)),
+      onConnect: map126(stably("onConnect")(remembering(onConnectIn)))(fromUndefinable(p.onConnect)),
+      onConnectStart: map126(stably("onConnectStart")(remembering(onConnectStartIn)))(fromUndefinable(p.onConnectStart)),
+      onConnectEnd: map126(stably("onConnectEnd")(remembering(onConnectEndIn)))(fromUndefinable(p.onConnectEnd)),
+      onClickConnectStart: map126(stably("onClickConnectStart")(remembering(onConnectStartIn)))(fromUndefinable(p.onClickConnectStart)),
+      onClickConnectEnd: map126(stably("onClickConnectEnd")(remembering(onConnectEndIn)))(fromUndefinable(p.onClickConnectEnd)),
+      onInit: map126(stably("onInit")(onInitIn))(fromUndefinable(p.onInit)),
+      onMove: map126(stably("onMove")(remembering(onMoveIn)))(fromUndefinable(p.onMove)),
+      onMoveStart: map126(stably("onMoveStart")(remembering(onMoveIn)))(fromUndefinable(p.onMoveStart)),
+      onMoveEnd: map126(stably("onMoveEnd")(remembering(onMoveIn)))(fromUndefinable(p.onMoveEnd)),
       className: fromUndefinable(p.className),
-      style: map125(stably("style")(asCssStyle))(fromUndefinable(p.style)),
-      onScroll: map125(stably("onScroll")(onScrollIn))(fromUndefinable(p.onScroll)),
-      onPaneScroll: map125(stably("onPaneScroll")(onPaneScrollIn))(fromUndefinable(p.onPaneScroll)),
-      onPaneClick: map125(stably("onPaneClick")(mouseEventHandlerIn))(fromUndefinable(p.onPaneClick)),
-      onPaneContextMenu: map125(stably("onPaneContextMenu")(mouseEventHandlerIn))(fromUndefinable(p.onPaneContextMenu)),
-      onPaneMouseEnter: map125(stably("onPaneMouseEnter")(mouseEventHandlerIn))(fromUndefinable(p.onPaneMouseEnter)),
-      onPaneMouseMove: map125(stably("onPaneMouseMove")(mouseEventHandlerIn))(fromUndefinable(p.onPaneMouseMove)),
-      onPaneMouseLeave: map125(stably("onPaneMouseLeave")(mouseEventHandlerIn))(fromUndefinable(p.onPaneMouseLeave)),
+      style: map126(stably("style")(asCssStyle))(fromUndefinable(p.style)),
+      onScroll: map126(stably("onScroll")(onScrollIn))(fromUndefinable(p.onScroll)),
+      onPaneScroll: map126(stably("onPaneScroll")(onPaneScrollIn))(fromUndefinable(p.onPaneScroll)),
+      onPaneClick: map126(stably("onPaneClick")(mouseEventHandlerIn))(fromUndefinable(p.onPaneClick)),
+      onPaneContextMenu: map126(stably("onPaneContextMenu")(mouseEventHandlerIn))(fromUndefinable(p.onPaneContextMenu)),
+      onPaneMouseEnter: map126(stably("onPaneMouseEnter")(mouseEventHandlerIn))(fromUndefinable(p.onPaneMouseEnter)),
+      onPaneMouseMove: map126(stably("onPaneMouseMove")(mouseEventHandlerIn))(fromUndefinable(p.onPaneMouseMove)),
+      onPaneMouseLeave: map126(stably("onPaneMouseLeave")(mouseEventHandlerIn))(fromUndefinable(p.onPaneMouseLeave)),
       paneClickDistance: fromUndefinable(p.paneClickDistance),
       nodeClickDistance: fromUndefinable(p.nodeClickDistance),
-      onBeforeDelete: map125(stably("onBeforeDelete")(remembering(onBeforeDeleteIn)))(fromUndefinable(p.onBeforeDelete)),
-      isValidConnection: map125(stably("isValidConnection")(remembering(isValidConnectionIn)))(fromUndefinable(p.isValidConnection)),
-      onError: map125(stably("onError")(remembering(onErrorIn)))(fromUndefinable(p.onError)),
-      nodeTypes: map125(stably("nodeTypes")(nodeTypesIn))(fromUndefinable(p.nodeTypes)),
-      edgeTypes: map125(stably("edgeTypes")(edgeTypesIn))(fromUndefinable(p.edgeTypes)),
-      connectionLineType: map125(stably("connectionLineType")(connectionLineTypeIn("connectionLineType")))(fromUndefinable(p.connectionLineType)),
-      connectionLineStyle: map125(stably("connectionLineStyle")(asCssStyle))(fromUndefinable(p.connectionLineStyle)),
-      connectionLineComponent: map125(stably("connectionLineComponent")(connectionLineComponentIn))(fromUndefinable(p.connectionLineComponent)),
-      connectionLineContainerStyle: map125(stably("connectionLineContainerStyle")(asCssStyle))(fromUndefinable(p.connectionLineContainerStyle)),
-      connectionMode: map125(stably("connectionMode")(connectionModeIn("connectionMode")))(fromUndefinable(p.connectionMode)),
+      onBeforeDelete: map126(stably("onBeforeDelete")(remembering(onBeforeDeleteIn)))(fromUndefinable(p.onBeforeDelete)),
+      isValidConnection: map126(stably("isValidConnection")(remembering(isValidConnectionIn)))(fromUndefinable(p.isValidConnection)),
+      onError: map126(stably("onError")(remembering(onErrorIn)))(fromUndefinable(p.onError)),
+      nodeTypes: map126(stably("nodeTypes")(nodeTypesIn))(fromUndefinable(p.nodeTypes)),
+      edgeTypes: map126(stably("edgeTypes")(edgeTypesIn))(fromUndefinable(p.edgeTypes)),
+      connectionLineType: map126(stably("connectionLineType")(connectionLineTypeIn("connectionLineType")))(fromUndefinable(p.connectionLineType)),
+      connectionLineStyle: map126(stably("connectionLineStyle")(asCssStyle))(fromUndefinable(p.connectionLineStyle)),
+      connectionLineComponent: map126(stably("connectionLineComponent")(connectionLineComponentIn))(fromUndefinable(p.connectionLineComponent)),
+      connectionLineContainerStyle: map126(stably("connectionLineContainerStyle")(asCssStyle))(fromUndefinable(p.connectionLineContainerStyle)),
+      connectionMode: map126(stably("connectionMode")(connectionModeIn("connectionMode")))(fromUndefinable(p.connectionMode)),
       deleteKeyCode: stablyValue("deleteKeyCode")(keyCodeIn("deleteKeyCode"))(p.deleteKeyCode),
       selectionKeyCode: stablyValue("selectionKeyCode")(keyCodeIn("selectionKeyCode"))(p.selectionKeyCode),
       selectionOnDrag: fromUndefinable(p.selectionOnDrag),
-      selectionMode: map125(stably("selectionMode")(selectionModeIn("selectionMode")))(fromUndefinable(p.selectionMode)),
+      selectionMode: map126(stably("selectionMode")(selectionModeIn("selectionMode")))(fromUndefinable(p.selectionMode)),
       panActivationKeyCode: stablyValue("panActivationKeyCode")(keyCodeIn("panActivationKeyCode"))(p.panActivationKeyCode),
       multiSelectionKeyCode: stablyValue("multiSelectionKeyCode")(keyCodeIn("multiSelectionKeyCode"))(p.multiSelectionKeyCode),
       zoomActivationKeyCode: stablyValue("zoomActivationKeyCode")(keyCodeIn("zoomActivationKeyCode"))(p.zoomActivationKeyCode),
       snapToGrid: fromUndefinable(p.snapToGrid),
-      snapGrid: map125(stably("snapGrid")(snapGridIn("snapGrid")))(fromUndefinable(p.snapGrid)),
+      snapGrid: map126(stably("snapGrid")(snapGridIn("snapGrid")))(fromUndefinable(p.snapGrid)),
       onlyRenderVisibleElements: fromUndefinable(p.onlyRenderVisibleElements),
       nodesDraggable: fromUndefinable(p.nodesDraggable),
       nodesConnectable: fromUndefinable(p.nodesConnectable),
       nodesFocusable: fromUndefinable(p.nodesFocusable),
       nodeDragThreshold: fromUndefinable(p.nodeDragThreshold),
-      nodeOrigin: map125(stably("nodeOrigin")(nodeOriginIn("nodeOrigin")))(fromUndefinable(p.nodeOrigin)),
-      nodeExtent: map125(stably("nodeExtent")(coordinateExtentIn("nodeExtent")))(fromUndefinable(p.nodeExtent)),
+      nodeOrigin: map126(stably("nodeOrigin")(nodeOriginIn("nodeOrigin")))(fromUndefinable(p.nodeOrigin)),
+      nodeExtent: map126(stably("nodeExtent")(coordinateExtentIn("nodeExtent")))(fromUndefinable(p.nodeExtent)),
       autoPanOnNodeFocus: fromUndefinable(p.autoPanOnNodeFocus),
       autoPanOnNodeDrag: fromUndefinable(p.autoPanOnNodeDrag),
       noDragClassName: fromUndefinable(p.noDragClassName),
@@ -64665,22 +64671,22 @@ var convertProps = function(p) {
       selectNodesOnDrag: fromUndefinable(p.selectNodesOnDrag),
       elevateNodesOnSelect: fromUndefinable(p.elevateNodesOnSelect),
       elevateEdgesOnSelect: fromUndefinable(p.elevateEdgesOnSelect),
-      panOnDrag: map125(stably("panOnDrag")(panOnDragIn))(fromUndefinable(p.panOnDrag)),
+      panOnDrag: map126(stably("panOnDrag")(panOnDragIn))(fromUndefinable(p.panOnDrag)),
       minZoom: fromUndefinable(p.minZoom),
       maxZoom: fromUndefinable(p.maxZoom),
-      translateExtent: map125(stably("translateExtent")(coordinateExtentIn("translateExtent")))(fromUndefinable(p.translateExtent)),
+      translateExtent: map126(stably("translateExtent")(coordinateExtentIn("translateExtent")))(fromUndefinable(p.translateExtent)),
       zoomOnScroll: fromUndefinable(p.zoomOnScroll),
       zoomOnPinch: fromUndefinable(p.zoomOnPinch),
       zoomOnDoubleClick: fromUndefinable(p.zoomOnDoubleClick),
       panOnScroll: fromUndefinable(p.panOnScroll),
       panOnScrollSpeed: fromUndefinable(p.panOnScrollSpeed),
-      panOnScrollMode: map125(stably("panOnScrollMode")(panOnScrollModeIn("panOnScrollMode")))(fromUndefinable(p.panOnScrollMode)),
+      panOnScrollMode: map126(stably("panOnScrollMode")(panOnScrollModeIn("panOnScrollMode")))(fromUndefinable(p.panOnScrollMode)),
       preventScrolling: fromUndefinable(p.preventScrolling),
-      viewport: map125(stably("viewport")(viewportIn))(fromUndefinable(p.viewport)),
-      defaultViewport: map125(stably("defaultViewport")(viewportIn))(fromUndefinable(p.defaultViewport)),
-      onViewportChange: map125(stably("onViewportChange")(remembering(onViewportChangeIn)))(fromUndefinable(p.onViewportChange)),
+      viewport: map126(stably("viewport")(viewportIn))(fromUndefinable(p.viewport)),
+      defaultViewport: map126(stably("defaultViewport")(viewportIn))(fromUndefinable(p.defaultViewport)),
+      onViewportChange: map126(stably("onViewportChange")(remembering(onViewportChangeIn)))(fromUndefinable(p.onViewportChange)),
       fitView: fromUndefinable(p.fitView),
-      fitViewOptions: map125(stably("fitViewOptions")(remembering(fitViewOptionsIn)))(fromUndefinable(p.fitViewOptions)),
+      fitViewOptions: map126(stably("fitViewOptions")(remembering(fitViewOptionsIn)))(fromUndefinable(p.fitViewOptions)),
       defaultMarkerColor: function() {
         var $398 = isNull2(p.defaultMarkerColor);
         if ($398) {
@@ -64691,20 +64697,20 @@ var convertProps = function(p) {
       }(),
       width: fromUndefinable(p.width),
       height: fromUndefinable(p.height),
-      colorMode: map125(stably("colorMode")(colorModeIn("colorMode")))(fromUndefinable(p.colorMode)),
-      attributionPosition: map125(stably("attributionPosition")(panelPositionIn("attributionPosition")))(fromUndefinable(p.attributionPosition)),
-      proOptions: map125(stably("proOptions")(proOptionsIn))(fromUndefinable(p.proOptions)),
+      colorMode: map126(stably("colorMode")(colorModeIn("colorMode")))(fromUndefinable(p.colorMode)),
+      attributionPosition: map126(stably("attributionPosition")(panelPositionIn("attributionPosition")))(fromUndefinable(p.attributionPosition)),
+      proOptions: map126(stably("proOptions")(proOptionsIn))(fromUndefinable(p.proOptions)),
       noWheelClassName: fromUndefinable(p.noWheelClassName),
       noPanClassName: fromUndefinable(p.noPanClassName),
       disableKeyboardA11y: fromUndefinable(p.disableKeyboardA11y),
-      ariaLabelConfig: map125(stably("ariaLabelConfig")(ariaLabelConfigIn))(fromUndefinable(p.ariaLabelConfig)),
+      ariaLabelConfig: map126(stably("ariaLabelConfig")(ariaLabelConfigIn))(fromUndefinable(p.ariaLabelConfig)),
       autoPanOnConnect: fromUndefinable(p.autoPanOnConnect),
       autoPanSpeed: fromUndefinable(p.autoPanSpeed),
       autoPanOnSelection: fromUndefinable(p.autoPanOnSelection),
       connectOnClick: fromUndefinable(p.connectOnClick),
       connectionRadius: fromUndefinable(p.connectionRadius),
       debug: fromUndefinable(p.debug),
-      zIndexMode: map125(stably("zIndexMode")(zIndexModeIn("zIndexMode")))(fromUndefinable(p.zIndexMode)),
+      zIndexMode: map126(stably("zIndexMode")(zIndexModeIn("zIndexMode")))(fromUndefinable(p.zIndexMode)),
       innerRef: orNullable(p.ref)(forwarded),
       wrapperAttributes: restOf3(p)
     };
@@ -64904,7 +64910,7 @@ var get30 = /* @__PURE__ */ get3(ordString);
 var useEffect20 = /* @__PURE__ */ useEffect(eqUnsafeReference);
 var pure83 = /* @__PURE__ */ pure(applicativeEffect);
 var when27 = /* @__PURE__ */ when(applicativeEffect);
-var for_31 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
+var for_33 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var pure135 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var notIn = function(xs) {
   return function(x) {
@@ -64973,10 +64979,10 @@ var useHandleConnections = function(params) {
               if (v instanceof Just) {
                 var droppedConns = filter(notIn(connections))(v.value0);
                 var addedConns = filter(notIn(v.value0))(connections);
-                when27(!$$null(droppedConns))(for_31(params.onDisconnect)(function(cb) {
+                when27(!$$null(droppedConns))(for_33(params.onDisconnect)(function(cb) {
                   return cb(droppedConns);
                 }))();
-                return when27(!$$null(addedConns))(for_31(params.onConnect)(function(cb) {
+                return when27(!$$null(addedConns))(for_33(params.onConnect)(function(cb) {
                   return cb(addedConns);
                 }))();
               }
@@ -64997,7 +65003,7 @@ var useHandleConnections = function(params) {
 // output/React.Hook.Middleware/index.js
 var coerceHook14 = /* @__PURE__ */ coerceHook();
 var bind62 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo17 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo16 = /* @__PURE__ */ useMemo(eqUnit);
 var discard34 = /* @__PURE__ */ discard2(ixBindRender);
 var useEffect21 = /* @__PURE__ */ useEffect(eqUnsafeReference);
 var pure84 = /* @__PURE__ */ pure(applicativeEffect);
@@ -65006,7 +65012,7 @@ var useMiddleware = function(mapOf) {
   return function(set5) {
     return function(fn) {
       return coerceHook14(bind62(useStoreApi)(function(store) {
-        return bind62(useMemo17(unit)(function(v) {
+        return bind62(useMemo16(unit)(function(v) {
           return freshMiddlewareKey(unit);
         }))(function(key2) {
           return discard34(useEffect21(fn)(function __do5() {
@@ -65065,7 +65071,7 @@ var discard35 = /* @__PURE__ */ discard2(ixBindRender);
 var useEffect22 = /* @__PURE__ */ useEffect(eqUnsafeReference);
 var pure85 = /* @__PURE__ */ pure(applicativeEffect);
 var when28 = /* @__PURE__ */ when(applicativeEffect);
-var for_33 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
+var for_34 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var pure136 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var notIn2 = function(xs) {
   return function(x) {
@@ -65151,10 +65157,10 @@ var useNodeConnections = function(params) {
             if (v instanceof Just) {
               var droppedConns = filter(notIn2(connections))(v.value0);
               var addedConns = filter(notIn2(v.value0))(connections);
-              when28(!$$null(droppedConns))(for_33(params.onDisconnect)(function(cb) {
+              when28(!$$null(droppedConns))(for_34(params.onDisconnect)(function(cb) {
                 return cb(droppedConns);
               }))();
-              return when28(!$$null(addedConns))(for_33(params.onConnect)(function(cb) {
+              return when28(!$$null(addedConns))(for_34(params.onConnect)(function(cb) {
                 return cb(addedConns);
               }))();
             }
@@ -65217,7 +65223,7 @@ var map77 = /* @__PURE__ */ map(functorEffect);
 var traverse2 = /* @__PURE__ */ traverse(traversableArray)(applicativeEffect);
 var foldl10 = /* @__PURE__ */ foldl(foldableArray);
 var bind126 = /* @__PURE__ */ bind5(ixBindRender);
-var useMemo18 = /* @__PURE__ */ useMemo(eqUnit);
+var useMemo17 = /* @__PURE__ */ useMemo(eqUnit);
 var pure137 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var Tuple2 = /* @__PURE__ */ function() {
   function Tuple3(value0, value1) {
@@ -65289,7 +65295,7 @@ var mkFn = function(store) {
   };
 };
 var useUpdateNodeInternals = /* @__PURE__ */ coerceHook()(/* @__PURE__ */ bind126(useStoreApi)(function(store) {
-  return bind126(useMemo18(unit)(function(v) {
+  return bind126(useMemo17(unit)(function(v) {
     return mkFn(store);
   }))(function(fn) {
     return pure137(fn);
@@ -65298,7 +65304,7 @@ var useUpdateNodeInternals = /* @__PURE__ */ coerceHook()(/* @__PURE__ */ bind12
 
 // output/Boundary.Hooks/index.js
 var map78 = /* @__PURE__ */ map(functorEffect);
-var map126 = /* @__PURE__ */ map(functorMaybe);
+var map127 = /* @__PURE__ */ map(functorMaybe);
 var get32 = /* @__PURE__ */ get3(ordNodeId);
 var wrap8 = /* @__PURE__ */ wrap();
 var map211 = /* @__PURE__ */ map(functorArray);
@@ -65379,7 +65385,7 @@ var useConnection = /* @__PURE__ */ function() {
 var useInternalNode = /* @__PURE__ */ function() {
   var selectInternalNode = function(id3) {
     return function(s) {
-      return toUndefinable(map126(function($49) {
+      return toUndefinable(map127(function($49) {
         return internalNodeOutCached($49);
       })(get32(id3)(s.nodeLookup)));
     };
@@ -65391,14 +65397,14 @@ var useInternalNode = /* @__PURE__ */ function() {
 var useNodeId2 = /* @__PURE__ */ map78(toNullable)(/* @__PURE__ */ runHook(useNodeId));
 var useOnSelectionChange2 = function(options2) {
   return runHook(useOnSelectionChange({
-    onChange: map126(stableSelectionChangeIn)(fromUndefinable(options2.onChange))
+    onChange: map127(stableSelectionChangeIn)(fromUndefinable(options2.onChange))
   }))();
 };
 var useOnViewportChange2 = function(options2) {
   return runHook(useOnViewportChange({
-    onStart: map126(stableViewportChangeIn)(fromUndefinable(options2.onStart)),
-    onChange: map126(stableViewportChangeIn)(fromUndefinable(options2.onChange)),
-    onEnd: map126(stableViewportChangeIn)(fromUndefinable(options2.onEnd))
+    onStart: map127(stableViewportChangeIn)(fromUndefinable(options2.onStart)),
+    onChange: map127(stableViewportChangeIn)(fromUndefinable(options2.onChange)),
+    onEnd: map127(stableViewportChangeIn)(fromUndefinable(options2.onEnd))
   }))();
 };
 var useReactFlow2 = /* @__PURE__ */ map78(instanceOut)(/* @__PURE__ */ runHook(useReactFlow));
@@ -65466,8 +65472,8 @@ var useHandleConnections2 = function(params) {
     handleType: handleTypeIn("useHandleConnections.type")(params.type),
     id: fromUndefinable(params.id),
     nodeId: fromUndefinable(params.nodeId),
-    onConnect: map126(nodeConnectionsHandler)(fromUndefinable(params.onConnect)),
-    onDisconnect: map126(nodeConnectionsHandler)(fromUndefinable(params.onDisconnect))
+    onConnect: map127(nodeConnectionsHandler)(fromUndefinable(params.onConnect)),
+    onDisconnect: map127(nodeConnectionsHandler)(fromUndefinable(params.onDisconnect))
   })))();
 };
 var member11 = function(bag) {
@@ -65482,16 +65488,16 @@ var useNodeConnections2 = /* @__PURE__ */ withNodeConnectionsDefaults(function(p
     nodeId: member11(params)(function(v) {
       return v.id;
     }),
-    handleType: map126(handleTypeIn("useNodeConnections.handleType"))(member11(params)(function(v) {
+    handleType: map127(handleTypeIn("useNodeConnections.handleType"))(member11(params)(function(v) {
       return v.handleType;
     })),
     handleId: member11(params)(function(v) {
       return v.handleId;
     }),
-    onConnect: map126(nodeConnectionsHandler)(member11(params)(function(v) {
+    onConnect: map127(nodeConnectionsHandler)(member11(params)(function(v) {
       return v.onConnect;
     })),
-    onDisconnect: map126(nodeConnectionsHandler)(member11(params)(function(v) {
+    onDisconnect: map127(nodeConnectionsHandler)(member11(params)(function(v) {
       return v.onDisconnect;
     }))
   })))();
@@ -65533,7 +65539,7 @@ var keyPressOptionsIn = function(o) {
   };
 };
 var useKeyPress2 = /* @__PURE__ */ withKeyPressDefaults(function(keyCode, options2) {
-  return runHook(useKeyPress(map126(keyCodeValueIn("useKeyPress"))(fromUndefinable(keyCode)))(maybe(defaultUseKeyPressOptions)(keyPressOptionsIn)(fromUndefinable(options2))))();
+  return runHook(useKeyPress(map127(keyCodeValueIn("useKeyPress"))(fromUndefinable(keyCode)))(maybe(defaultUseKeyPressOptions)(keyPressOptionsIn)(fromUndefinable(options2))))();
 });
 var experimental_useOnNodesChangeMiddleware = function(middleware) {
   registerChangeConvertersForJs();
@@ -65671,7 +65677,7 @@ var fromFoldable17 = /* @__PURE__ */ fromFoldable(foldableList);
 var pure88 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var mempty23 = /* @__PURE__ */ mempty(monoidJSX);
 var unwrap23 = /* @__PURE__ */ unwrap();
-var map127 = /* @__PURE__ */ map(functorMaybe);
+var map128 = /* @__PURE__ */ map(functorMaybe);
 var toolbarZIndex = /* @__PURE__ */ function() {
   return foldl2(function(m) {
     return function(z) {
@@ -65809,7 +65815,7 @@ var nodeToolbar = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompo
         var wrapperStyle2 = toolbarWrapperStyle(v.style)(transformStr)(toolbarZIndex(map79(function(v1) {
           return v1.internals.z;
         })(nodesArr)));
-        var toolbarDiv = div_(spreadUnder2(new Just(spreadOver(map127(unsafeToForeign)(v.restAttributes))({
+        var toolbarDiv = div_(spreadUnder2(new Just(spreadOver(map128(unsafeToForeign)(v.restAttributes))({
           style: toForeignStyle14(wrapperStyle2),
           className: className3
         })))({
@@ -65825,7 +65831,7 @@ var nodeToolbar = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompo
 
 // output/Boundary.NodeChrome/index.js
 var map80 = /* @__PURE__ */ map(functorArray);
-var map128 = /* @__PURE__ */ map(functorMaybe);
+var map129 = /* @__PURE__ */ map(functorMaybe);
 var restOf4 = /* @__PURE__ */ restOf();
 var rowLabelsCons10 = /* @__PURE__ */ rowLabelsCons({
   reflectSymbol: function() {
@@ -65941,12 +65947,12 @@ var nodeIdIn = function(raw) {
 };
 var convertNodeToolbar = function(p) {
   return {
-    nodeId: map128(nodeIdIn)(fromUndefinable(p.nodeId)),
+    nodeId: map129(nodeIdIn)(fromUndefinable(p.nodeId)),
     isVisible: fromUndefinable(p.isVisible),
-    position: map128(positionIn("NodeToolbar.position"))(fromUndefinable(p.position)),
+    position: map129(positionIn("NodeToolbar.position"))(fromUndefinable(p.position)),
     offset: fromUndefinable(p.offset),
-    align: map128(alignIn("NodeToolbar.align"))(fromUndefinable(p.align)),
-    style: map128(asCssObject)(fromUndefinable(p.style)),
+    align: map129(alignIn("NodeToolbar.align"))(fromUndefinable(p.align)),
+    style: map129(asCssObject)(fromUndefinable(p.style)),
     className: fromUndefinable(p.className),
     children: p.children,
     restAttributes: restOf12(p)
@@ -65965,10 +65971,10 @@ var convertHandle = function(p) {
       isConnectable: fromUndefinable(p.isConnectable),
       isConnectableStart: fromUndefinable(p.isConnectableStart),
       isConnectableEnd: fromUndefinable(p.isConnectableEnd),
-      onConnect: map128(onConnectIn)(fromUndefinable(p.onConnect)),
-      isValidConnection: map128(isValidConnectionIn)(fromUndefinable(p.isValidConnection)),
+      onConnect: map129(onConnectIn)(fromUndefinable(p.onConnect)),
+      isValidConnection: map129(isValidConnectionIn)(fromUndefinable(p.isValidConnection)),
       className: fromUndefinable(p.className),
-      style: map128(asCssStyle)(fromUndefinable(p.style)),
+      style: map129(asCssStyle)(fromUndefinable(p.style)),
       innerRef: orNullable(p.ref)(forwarded),
       onMouseDown: fromUndefinable(p.onMouseDown),
       onTouchStart: fromUndefinable(p.onTouchStart),
@@ -66561,15 +66567,15 @@ var getControlDirection = function(cp) {
 
 // output/System.XYResizer/index.js
 var get34 = /* @__PURE__ */ get3(ordNodeId);
-var for_34 = /* @__PURE__ */ for_(applicativeEffect);
-var for_111 = /* @__PURE__ */ for_34(foldableMaybe);
+var for_35 = /* @__PURE__ */ for_(applicativeEffect);
+var for_111 = /* @__PURE__ */ for_35(foldableMaybe);
 var map81 = /* @__PURE__ */ map(functorEffect);
 var eq48 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqNodeExtent));
 var eq118 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqBoolean));
-var for_210 = /* @__PURE__ */ for_34(foldableArray);
+var for_210 = /* @__PURE__ */ for_35(foldableArray);
 var when29 = /* @__PURE__ */ when(applicativeEffect);
 var eq213 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqNodeId));
-var map129 = /* @__PURE__ */ map(functorMaybe);
+var map130 = /* @__PURE__ */ map(functorMaybe);
 var append30 = /* @__PURE__ */ append(semigroupArray);
 var notEq17 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(eqResizeControlDirection));
 var insert17 = /* @__PURE__ */ insert2({
@@ -66667,7 +66673,7 @@ var onStart2 = function(params) {
               write(Nothing.value)(state3.childExtent)();
               for_210(store.nodeOrder)(function(childId) {
                 return for_111(get34(childId)(store.nodeLookup))(function(child) {
-                  return when29(eq213(map129(parentToNode)(child.parentId))(new Just(params.nodeId)))(function() {
+                  return when29(eq213(map130(parentToNode)(child.parentId))(new Just(params.nodeId)))(function() {
                     var record2 = {
                       id: childId,
                       position: {
@@ -67022,10 +67028,10 @@ var bind128 = /* @__PURE__ */ bind5(ixBindRender);
 var eq49 = /* @__PURE__ */ eq(eqResizeControlVariant);
 var useStore33 = /* @__PURE__ */ useStore(/* @__PURE__ */ eqMaybe(eqString));
 var discard36 = /* @__PURE__ */ discard2(ixBindRender);
-var map130 = /* @__PURE__ */ map(functorEffect);
+var map131 = /* @__PURE__ */ map(functorEffect);
 var fillOrderKeys4 = /* @__PURE__ */ fillOrderKeys(ordNodeId);
 var when30 = /* @__PURE__ */ when(applicativeEffect);
-var for_35 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
+var for_36 = /* @__PURE__ */ for_(applicativeEffect)(foldableMaybe);
 var foldl11 = /* @__PURE__ */ foldl(foldableArray);
 var pure138 = /* @__PURE__ */ pure(/* @__PURE__ */ applicativeRender(refl));
 var variantString = function(v) {
@@ -67328,13 +67334,13 @@ var nodeResizeControl = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo
               ;
               if (nodeId instanceof Just) {
                 return function __do5() {
-                  var mDom = map130(toMaybe)(readRef(divRef))();
+                  var mDom = map131(toMaybe)(readRef(divRef))();
                   if (mDom instanceof Nothing) {
                     return pure92(unit);
                   }
                   ;
                   if (mDom instanceof Just) {
-                    var mExisting = map130(toMaybe)(readRef(resizerRef))();
+                    var mExisting = map131(toMaybe)(readRef(resizerRef))();
                     var inst = function() {
                       if (mExisting instanceof Just) {
                         return mExisting.value0;
@@ -67399,8 +67405,8 @@ var nodeResizeControl = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ memo
                       shouldResize: v.shouldResize
                     })();
                     return function __do6() {
-                      var mFinal = map130(toMaybe)(readRef(resizerRef))();
-                      return for_35(mFinal)(function(v1) {
+                      var mFinal = map131(toMaybe)(readRef(resizerRef))();
+                      return for_36(mFinal)(function(v1) {
                         return v1.destroy;
                       })();
                     };
