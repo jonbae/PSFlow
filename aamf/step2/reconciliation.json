@@ -18860,7 +18860,7 @@
     "src/React/Container/Pane.purs": "87ee8f6efadaf3b89bd1b82204936aea66b0ce7667614ddda68d1b8a88125075",
     "src/React/Container/Pane/Internal.purs": "e168af4f4ab42af3cfeeaa1684cdc3c56db588081dd38d8edc45eebd56c003e8",
     "src/React/Container/ReactFlow.js": "84962aae1df22c6ac91e2a97397f3a0f7e0565a6a69b26473677000888afbce4",
-    "src/React/Container/ReactFlow.purs": "dc4a517c13d8d0a226c60f76a899f1395148ea69a536d9ccee44ba5b95aa7ff0",
+    "src/React/Container/ReactFlow.purs": "d48366305ed884b0c3591b963e6b51113d1c528d1755223358448142d213b45b",
     "src/React/Container/Viewport.purs": "9bf708a6e36ad08833fbd903fc98e0233caa1c7869800009bb7344c586d32d44",
     "src/React/Container/Wrapper.purs": "73e59a4f02f449d81ea41b12b85ef2465093708594af9313aac2a14717683c72",
     "src/React/Container/ZoomPane.js": "c92615eab1cc93cc076113950772a63bfd5d1062981472669d26e333792e4bea",

@@ -401,8 +401,12 @@ reactFlow =
         wrapperEl = element wrapper
           { initialNodes: props.nodes
           , initialEdges: props.edges
-          , defaultNodes: props.defaultNodes
-          , defaultEdges: props.defaultEdges
+          -- Upstream's `<ReactFlow />` hands `<Wrapper />` neither default, so
+          -- an uncontrolled flow's store starts with no nodes or edges, and
+          -- `<StoreUpdater />` seeds them in its mount effect. A component
+          -- reading the store on the first render reads none.
+          , defaultNodes: Nothing
+          , defaultEdges: Nothing
           , initialWidth: props.width
           , initialHeight: props.height
           , fitView: props.fitView
