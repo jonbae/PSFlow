@@ -10,6 +10,8 @@
 // of the flow's nodes and edges.
 //
 // The cases run through `browser/harness.mjs` with `render-counts.cases.mjs`.
+// A case that counts more of the consumer's components, such as the nodes
+// a minimap draws with the consumer's component, names them in `alsoCounted`.
 // Each case reads the counts after every step, as `[step, counts]` pairs,
 // and an object's key order is the order the components first rendered in,
 // so the comparison goes through `inOrder`.
@@ -33,7 +35,7 @@ before(async () => {
 });
 after(() => harness?.close());
 
-for (const { name } of cases) {
+for (const { name, alsoCounted = [] } of cases) {
   test(`after mount: ${name} renders the consumer's components as upstream does`, async () => {
     const { upstream: up, psflow: ps } = await harness.run(name);
     // Every component rendered at mount, and the steps were driven.
@@ -47,7 +49,8 @@ for (const { name } of cases) {
       'useNodes',
       'useStore node count',
       'useViewport',
-    ]);
+      ...alsoCounted,
+    ].sort());
     assert.deepEqual(inOrder(ps), inOrder(up));
   });
 }

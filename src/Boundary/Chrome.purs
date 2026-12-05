@@ -72,6 +72,7 @@ import Boundary.Callbacks
 import Boundary.Elements (asCssObject, fromCssObject, nodeOut)
 import Boundary.Enums (backgroundVariantIn, orientationIn, panelPositionIn)
 import Boundary.FitView (JsFitViewOptions, fitViewOptionsIn)
+import Boundary.Original (keepJusts, stablyValue)
 import Boundary.Undefined
   ( Undefinable
   , fromUndefinable
@@ -316,11 +317,11 @@ type JsMiniMapProps =
 
 convertMiniMap :: JsMiniMapProps -> MiniMapProps Foreign
 convertMiniMap p =
-  { nodeColor: map (nodeAttributeIn "MiniMap.nodeColor") (fromUndefinable p.nodeColor)
+  { nodeColor: map (nodeAttributeStably "MiniMap.nodeColor") (fromUndefinable p.nodeColor)
   , nodeStrokeColor:
-      map (nodeAttributeIn "MiniMap.nodeStrokeColor") (fromUndefinable p.nodeStrokeColor)
+      map (nodeAttributeStably "MiniMap.nodeStrokeColor") (fromUndefinable p.nodeStrokeColor)
   , nodeClassName:
-      map (nodeAttributeIn "MiniMap.nodeClassName") (fromUndefinable p.nodeClassName)
+      map (nodeAttributeStably "MiniMap.nodeClassName") (fromUndefinable p.nodeClassName)
   , nodeBorderRadius: fromUndefinable p.nodeBorderRadius
   , nodeStrokeWidth: fromUndefinable p.nodeStrokeWidth
   , nodeComponent: map wrapMiniMapNodeComponent (fromUndefinable p.nodeComponent)
@@ -351,6 +352,11 @@ convertMiniMap p =
 -- | returns nodes through, so what they see is upstream's shape. Upstream's
 -- | `getAttrFunction` returns any value that is not a function as it is, and
 -- | a function's result is used as it comes back.
+-- | `nodeAttributeIn`, made once per consumer value: a string the consumer
+-- | passes again, or the same function, is the same attribute.
+nodeAttributeStably :: String -> Foreign -> MiniMapNodeAttribute Foreign
+nodeAttributeStably field = stablyValue field (nodeAttributeIn field)
+
 nodeAttributeIn :: String -> Foreign -> MiniMapNodeAttribute Foreign
 nodeAttributeIn field raw = case asFunction raw of
   Just f -> AttributeOf \node -> readString (f (unsafeCoerce (nodeOut node)))
@@ -371,7 +377,12 @@ nodeAttributeIn field raw = case asFunction raw of
 miniMap :: ReactComponent JsMiniMapProps
 miniMap =
   unsafePerformEffect $ memo $ reactComponentWithChildren "MiniMap"
-    \(props :: JsMiniMapProps) -> pure (element PS.miniMap (convertMiniMap props))
+    \(props :: JsMiniMapProps) ->
+      -- A prop the consumer passes again converts to the value it did last
+      -- time, so that `<MiniMapNodes />`, a `memo`, re-renders when one of
+      -- its own props changed, as upstream's does, and not on every change
+      -- to the minimap's other props.
+      pure (element PS.miniMap (keepJusts "MiniMap" (convertMiniMap props)))
 
 -- ────────────────────────────────────────────────────────────────────────
 -- ControlButton
