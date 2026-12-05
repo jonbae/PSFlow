@@ -302,7 +302,8 @@ resolveEdgeComponent mTypes mOnError edgeType = do
               Nothing -> (unsafeCoerce bezierEdgeInternal) :: ReactComponent (EdgeProps Foreign)
           }
 
--- | TS `cc(['react-flow__edge', `react-flow__edge-${type}`, …flags, edge.className])`.
+-- | TS `cc(['react-flow__edge', `react-flow__edge-${type}`, edge.className,
+-- | noPanClassName, …flags])`.
 buildEdgeClassName
   :: { edgeType :: String
      , noPanClassName :: String
@@ -317,13 +318,13 @@ buildEdgeClassName
 buildEdgeClassName p = joinSpace
   [ "react-flow__edge"
   , "react-flow__edge-" <> p.edgeType
+  , p.className
   , p.noPanClassName
   , if p.selected then "selected" else ""
   , if p.animated then "animated" else ""
   , if p.inactive then "inactive" else ""
   , if p.updating then "updating" else ""
   , if p.selectable then "selectable" else ""
-  , p.className
   ]
 
 -- | Concatenate the non-empty entries of `xs` with single-space

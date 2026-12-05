@@ -59,13 +59,15 @@ selector s = BgSlice
 toForeignStyle :: Object String -> Foreign
 toForeignStyle = unsafeCoerce
 
+-- | TS `containerStyle`, in its order: the order of the declarations in the
+-- | element's `style` attribute.
 containerStyle :: Object String
 containerStyle = Object.fromFoldable
   [ Tuple "position" "absolute"
-  , Tuple "top" "0"
-  , Tuple "left" "0"
   , Tuple "width" "100%"
   , Tuple "height" "100%"
+  , Tuple "top" "0"
+  , Tuple "left" "0"
   ]
 
 buildStyle

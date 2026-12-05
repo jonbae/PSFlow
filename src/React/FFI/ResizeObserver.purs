@@ -10,6 +10,7 @@ module React.FFI.ResizeObserver
   ( ResizeObserver
   , ResizeObserverEntry
   , createResizeObserver
+  , resizeObserverAvailable
   , observe
   , unobserve
   , disconnect
@@ -43,6 +44,10 @@ type ResizeObserverEntry =
       }
   , target :: Element
   }
+
+-- | TS `typeof ResizeObserver !== 'undefined'`: false on a server, where
+-- | React renders without a DOM.
+foreign import resizeObserverAvailable :: Effect Boolean
 
 foreign import createResizeObserver
   :: (Array ResizeObserverEntry -> Effect Unit) -> Effect ResizeObserver

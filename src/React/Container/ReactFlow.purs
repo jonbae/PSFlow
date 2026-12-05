@@ -66,10 +66,11 @@ import Prelude
 
 import Control.Alt ((<|>))
 import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Nullable (toNullable)
 import Effect.Unsafe (unsafePerformEffect)
 import Foreign (Foreign, typeOf, unsafeFromForeign, unsafeToForeign)
 import Foreign.Object (Object)
-import Foreign.Object (empty, lookup, singleton, union) as Object
+import Foreign.Object (delete, empty, lookup, singleton, union) as Object
 import React.Basic (JSX, ReactComponent, element)
 import React.Basic.Hooks (UnsafeReference(..), reactChildrenFromArray, reactChildrenToArray, reactComponentWithChildren, useMemo)
 import React.Basic.Hooks as React
@@ -422,15 +423,20 @@ reactFlow =
         wrapperOnScroll = scrollResetHandler (fromMaybe (const (pure unit)) props.onScroll)
         -- Upstream's `<div data-testid="rf__wrapper" {...rest} onScroll …>`:
         -- the rest replaces the test id, and the attributes set after it
-        -- replace the rest.
+        -- replace the rest. `id` is one of those, set after the class, as
+        -- upstream names it among its props rather than leaving it in the
+        -- rest.
         wrapperAttributes =
-          Object.union (fromMaybe Object.empty props.wrapperAttributes)
-            (Object.singleton "data-testid" (unsafeToForeign "rf__wrapper"))
+          Object.delete "id" $
+            Object.union (fromMaybe Object.empty props.wrapperAttributes)
+              (Object.singleton "data-testid" (unsafeToForeign "rf__wrapper"))
       pure $
         div_
           ( spreadUnder (Just wrapperAttributes)
               { style: mergeStyle props.style
               , className: outerClass
+              -- TS `id={id}`: React writes no attribute for a missing one.
+              , id: toNullable (Object.lookup "id" =<< props.wrapperAttributes)
               , role: "application"
               -- Straight through, `null` included: React reads a null ref as no
               -- ref, which is exactly what the caller who passed none meant.
