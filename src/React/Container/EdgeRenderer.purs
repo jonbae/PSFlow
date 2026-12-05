@@ -21,7 +21,7 @@ import Prelude
 import Data.Maybe (Maybe(..))
 import Effect.Unsafe (unsafePerformEffect)
 import React.Basic (JSX, ReactComponent, element, keyed)
-import React.Basic.Hooks (UnsafeReference(..), memo, reactComponent)
+import React.Basic.Hooks (UnsafeReference(..), memo, reactComponent, useMemo)
 import React.Basic.Hooks as React
 import React.Component.EdgeWrapper (edgeWrapper)
 import React.Container.MarkerDefinitions (markerDefinitions)
@@ -64,6 +64,12 @@ edgeRenderer =
     \(props :: EdgeRendererProps n e) -> React.do
       flags <- useStore selectFlags
       edgeIds <- useVisibleEdgeIds props.onlyRenderVisibleElements
+      -- Upstream hands each `<EdgeWrapper />` the id and the flag themselves.
+      -- Their optional representation is one `Just` per value: a new one on
+      -- each render is a new prop to every memoized wrapper, which then
+      -- re-renders the consumer's edge component whenever this one renders.
+      rfId <- useMemo props.rfId \_ -> Just props.rfId
+      disableKeyboardA11y <- useMemo props.disableKeyboardA11y \_ -> Just props.disableKeyboardA11y
       let
         UnsafeReference onError = flags.onError
         edgeChildren :: Array JSX
@@ -85,10 +91,10 @@ edgeRenderer =
                 , onDoubleClick: props.onEdgeDoubleClick
                 , onReconnectStart: props.onReconnectStart
                 , onReconnectEnd: props.onReconnectEnd
-                , rfId: Just props.rfId
+                , rfId
                 , onError
                 , edgeTypes: props.edgeTypes
-                , disableKeyboardA11y: Just props.disableKeyboardA11y
+                , disableKeyboardA11y
                 }
           )
           edgeIds
@@ -97,7 +103,7 @@ edgeRenderer =
           { className: "react-flow__edges" }
           ( [ element markerDefinitions
                 { defaultColor: props.defaultMarkerColor
-                , rfId: Just props.rfId
+                , rfId
                 }
             ] <> edgeChildren
           )

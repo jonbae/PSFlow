@@ -217,6 +217,28 @@ const cases = [
     observe: (result) => result.driven,
   },
   {
+    // The flow is given its nodes and edges and ignores each change, so the
+    // nodes keep the dimensions and handles they predefine. Upstream draws
+    // each edge from those handles at mount, and again once it measures
+    // them.
+    name: 'a flow that ignores its changes, whose nodes predefine their dimensions and handles',
+    props: (c) => {
+      const { nodeTypes, edgeTypes, readers } = components(c);
+      c.readers = readers;
+      return {
+        nodes: nodes({ dimensions: true, handles: true }),
+        edges: edges(),
+        onNodesChange: () => {},
+        onEdgesChange: () => {},
+        nodeTypes,
+        edgeTypes,
+      };
+    },
+    children: (c) => c.readers,
+    drive: steps,
+    observe: (result) => result.driven,
+  },
+  {
     // The consumer's component re-renders with nothing new to give the flow:
     // the same nodes, edges, callbacks and types.
     name: 'a parent re-render that changes nothing the flow is given',

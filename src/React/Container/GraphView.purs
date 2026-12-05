@@ -74,12 +74,14 @@ graphView =
       -- Upstream passes the number itself. Keep its optional representation
       -- stable too, so a parent render does not invalidate NodeWrapper's memo.
       nodeClickDistance <- useMemo [ ClickDistance props.nodeClickDistance ] \_ -> Just props.nodeClickDistance
+      -- The same for `<EdgeRenderer />`'s marker colour.
+      defaultMarkerColor <- useMemo props.defaultMarkerColor \_ -> Just props.defaultMarkerColor
       let
         viewportChildren :: Array JSX
         viewportChildren =
           [ element edgeRenderer
               { onlyRenderVisibleElements: props.onlyRenderVisibleElements
-              , defaultMarkerColor: Just props.defaultMarkerColor
+              , defaultMarkerColor
               , rfId: props.rfId
               , noPanClassName: props.noPanClassName
               , disableKeyboardA11y: props.disableKeyboardA11y
