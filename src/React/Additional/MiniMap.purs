@@ -17,18 +17,17 @@ import System.Utils.Lookup as Lookup
 import System.Utils.Number as JsNumber
 
 import Data.Foldable (for_)
-import Data.Maybe (Maybe(..), fromMaybe)
+import Data.Maybe (Maybe(..), fromMaybe, isJust)
 import Data.Newtype (class Newtype)
 import System.Utils.Number (toString) as NumberFormat
 import Data.Nullable (Nullable, null, toMaybe, toNullable)
-import Effect (Effect)
 import Effect.Unsafe (unsafePerformEffect)
 import Foreign (Foreign, unsafeToForeign)
 import Foreign.Object (Object)
 import Foreign.Object as Object
 import React.Basic (ReactComponent, element)
 import React.Basic.Events (handler, handler_, syntheticEvent)
-import React.Basic.Hooks (UnsafeReference(..), memo, reactChildrenFromArray, reactComponentWithChildren, readRef, useEffect, useEffectAlways, useRef, writeRef)
+import React.Basic.Hooks (UnsafeReference(..), memo, reactChildrenFromArray, reactComponentWithChildren, readRef, useEffect, useEffectAlways, useMemo, useRef, writeRef)
 import React.Basic.Hooks as React
 import React.Additional.MiniMap.Nodes (miniMapNodes)
 import React.FFI.DOM (path_, svg_, title_)
@@ -276,6 +275,19 @@ miniMap =
           }
         pure (pure unit)
 
+      -- TS `onNodeClick ? useCallback(..., []) : undefined`: one handler for
+      -- the minimap's life, so that `<MiniMapNodes />`, a `memo`, sees the
+      -- same one on each render. Like upstream's, it calls the `onNodeClick`
+      -- the minimap first had. Upstream's hook count changes when
+      -- `onNodeClick` comes or goes, which React throws on; ps-flow makes the
+      -- handler again instead.
+      onNodeClickHandler <- useMemo (isJust props.onNodeClick) \_ ->
+        props.onNodeClick <#> \cb me nid -> do
+          st <- store.getState
+          case Lookup.get (NodeId nid) st.nodeLookup of
+            Nothing -> pure unit
+            Just internal -> cb me (unsafeCoerce internal)
+
       let
         onSvgClick = case props.onClick of
           Nothing -> handler_ (pure unit)
@@ -290,15 +302,6 @@ miniMap =
                   Just svg -> do
                     pos' <- inst.pointer svg (unsafeCoerce e)
                     cb (unsafeCoerce e :: MouseEvent) pos'
-
-        onNodeClickHandler :: Maybe (MouseEvent -> String -> Effect Unit)
-        onNodeClickHandler = case props.onNodeClick of
-          Nothing -> Nothing
-          Just cb -> Just \me nid -> do
-            st <- store.getState
-            case Lookup.get (NodeId nid) st.nodeLookup of
-              Nothing -> pure unit
-              Just internal -> cb me (unsafeCoerce internal)
 
         nodesElement = element miniMapNodes
           { nodeColor: props.nodeColor

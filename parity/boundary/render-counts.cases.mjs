@@ -82,25 +82,41 @@ const components = (c) => {
     library.useNodes();
     return null;
   }
+  function CountedMiniMapNode(props) {
+    count(`minimap node ${props.id}`);
+    return h('rect', { x: props.x, y: props.y, width: props.width, height: props.height });
+  }
+  const onMiniMapNodeClick = () => {};
   return {
     nodeTypes: { counted: CountedNode },
     edgeTypes: { counted: CountedEdge },
     readers: [h(NodeCount, { key: 'count' }), h(Viewport, { key: 'viewport' }), h(Nodes, { key: 'nodes' })],
+    // A minimap that draws each node with the consumer's component. A colour
+    // given as a string, and a click handler, are props upstream's minimap
+    // hands each node's `memo` wrapper.
+    miniMap: (props) =>
+      h(library.MiniMap, {
+        key: 'minimap',
+        nodeComponent: CountedMiniMapNode,
+        nodeColor: 'red',
+        onNodeClick: onMiniMapNodeClick,
+        ...props,
+      }),
   };
 };
 
-// With `predefined`, each node gives its dimensions and its handles, which
-// upstream reads instead of measuring the node first.
-const nodes = ({ predefined = false } = {}) =>
+// With `dimensions`, each node gives its width and height, and with
+// `handles`, its handles, which upstream reads instead of measuring the node
+// first.
+const nodes = ({ dimensions = false, handles = false } = {}) =>
   ['a', 'b', 'c'].map((id, i) => ({
     id,
     type: 'counted',
     data: { label: id },
     position: { x: i * 200, y: i * 80 },
-    ...(predefined
+    ...(dimensions ? { width: 150, height: 40 } : {}),
+    ...(handles
       ? {
-          width: 150,
-          height: 40,
           handles: [
             { type: 'target', position: 'left', x: 0, y: 20 },
             { type: 'source', position: 'right', x: 150, y: 20 },
@@ -155,8 +171,9 @@ async function steps(c) {
 // An uncontrolled flow: the store holds the nodes and edges, seeded from
 // `defaultNodes` and `defaultEdges`.
 const uncontrolled = (c, options) => {
-  const { nodeTypes, edgeTypes, readers } = components(c);
+  const { nodeTypes, edgeTypes, readers, miniMap } = components(c);
   c.readers = readers;
+  c.miniMap = miniMap;
   return {
     nodes: undefined,
     edges: undefined,
@@ -167,7 +184,24 @@ const uncontrolled = (c, options) => {
   };
 };
 
+const miniMapNodes = ['minimap node a', 'minimap node b', 'minimap node c'];
+
 const cases = [
+  {
+    // Upstream's minimap subscribes to the node ids, and a `memo` wrapper per
+    // node to that node's drawing, so a step re-renders only the minimap
+    // nodes it changed.
+    name: 'an uncontrolled flow with a minimap',
+    alsoCounted: miniMapNodes,
+    props: (c) => {
+      const props = uncontrolled(c);
+      c.readers = [...c.readers, c.miniMap()];
+      return props;
+    },
+    children: (c) => c.readers,
+    drive: steps,
+    observe: (result) => result.driven,
+  },
   {
     name: 'an uncontrolled flow',
     props: (c) => uncontrolled(c),
@@ -177,7 +211,7 @@ const cases = [
   },
   {
     name: 'an uncontrolled flow whose nodes predefine their dimensions and handles',
-    props: (c) => uncontrolled(c, { predefined: true }),
+    props: (c) => uncontrolled(c, { dimensions: true, handles: true }),
     children: (c) => c.readers,
     drive: steps,
     observe: (result) => result.driven,
@@ -198,6 +232,46 @@ const cases = [
         const [, setTick] = useState(0);
         c.rerender = () => setTick((tick) => tick + 1);
         return h(c.library.ReactFlow, { ...props, ...c.given }, children, h(Probe));
+      },
+    drive: async (c) => {
+      const counts = [['mount', { ...c.renders }]];
+      for (const label of ['first re-render', 'second re-render']) {
+        c.rerender();
+        await c.settle();
+        counts.push([label, { ...c.renders }]);
+      }
+      return counts;
+    },
+    observe: (result) => result.driven,
+  },
+  {
+    // The consumer's component re-renders and gives the minimap a new
+    // `style`, and every other prop again. Upstream's minimap re-renders, and
+    // no minimap node does.
+    name: 'a parent re-render that gives the minimap only a new style',
+    alsoCounted: miniMapNodes,
+    props: (c) => {
+      const { nodeTypes, edgeTypes, readers, miniMap } = components(c);
+      c.readers = readers;
+      c.miniMap = miniMap;
+      // The flow ignores its changes, so its nodes give their dimensions,
+      // without which the minimap draws none.
+      c.given = {
+        nodes: nodes({ dimensions: true }),
+        edges: edges(),
+        onNodesChange: () => {},
+        onEdgesChange: () => {},
+        nodeTypes,
+        edgeTypes,
+      };
+      return {};
+    },
+    children: (c) => c.readers,
+    root: (c) =>
+      function Parent({ props, children, Probe }) {
+        const [tick, setTick] = useState(0);
+        c.rerender = () => setTick((current) => current + 1);
+        return h(c.library.ReactFlow, { ...props, ...c.given }, children, c.miniMap({ style: { zIndex: 5 + tick } }), h(Probe));
       },
     drive: async (c) => {
       const counts = [['mount', { ...c.renders }]];

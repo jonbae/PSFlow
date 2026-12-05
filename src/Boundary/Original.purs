@@ -11,12 +11,13 @@ module Boundary.Original
   , originalOf
   , stably
   , stablyValue
+  , keepJusts
   ) where
 
 import Prelude
 
 import Data.Function.Uncurried (Fn2, Fn3, runFn2, runFn3)
-import Data.Maybe (Maybe)
+import Data.Maybe (Maybe(..))
 import Data.Nullable (Nullable, toMaybe)
 import Foreign (Foreign, unsafeToForeign)
 
@@ -24,6 +25,7 @@ foreign import rememberOriginal :: forall a. Fn2 Foreign a a
 foreign import originalOf_ :: forall a. a -> Nullable Foreign
 foreign import stablyImpl :: forall js ps. Fn3 String (js -> ps) js ps
 foreign import stablyValueImpl :: forall js ps. Fn3 String (js -> ps) js ps
+foreign import keepJustsImpl :: forall r. Fn3 (Maybe Unit) String (Record r) (Record r)
 
 -- | Convert, and keep the original beside the result.
 remembering :: forall js ps. (js -> ps) -> js -> ps
@@ -46,3 +48,9 @@ stably key convert js = runFn3 stablyImpl key convert js
 -- | it afresh would be a new object each time.
 stablyValue :: forall js ps. String -> (js -> ps) -> js -> ps
 stablyValue key convert js = runFn3 stablyValueImpl key convert js
+
+-- | The record a converter made for `component`, with each `Just` swapped
+-- | for the one made the last time that prop held the same value. See
+-- | `Boundary.Original.js`.
+keepJusts :: forall r. String -> Record r -> Record r
+keepJusts component record = runFn3 keepJustsImpl (Just unit) component record
