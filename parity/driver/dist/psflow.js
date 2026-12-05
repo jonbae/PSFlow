@@ -63896,8 +63896,8 @@ var reactFlow = /* @__PURE__ */ unsafePerformEffect(/* @__PURE__ */ reactCompone
         var wrapperEl = element(wrapper)({
           initialNodes: v.nodes,
           initialEdges: v.edges,
-          defaultNodes: v.defaultNodes,
-          defaultEdges: v.defaultEdges,
+          defaultNodes: Nothing.value,
+          defaultEdges: Nothing.value,
           initialWidth: v.width,
           initialHeight: v.height,
           fitView: v.fitView,
