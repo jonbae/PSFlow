@@ -35,3 +35,19 @@ export const stablyImpl = (key, convert, value) => {
   if (!cache.has(value)) cache.set(value, convert(value));
   return cache.get(value);
 };
+
+// `stablyImpl`, and for a primitive the conversion made the last time this
+// prop held the same value. A key code is a string upstream, which compares
+// equal on each render; its conversion is an object, which would not.
+const lastPrimitives = new Map();
+
+export const stablyValueImpl = (key, convert, value) => {
+  if ((typeof value === "object" && value !== null) || typeof value === "function") {
+    return stablyImpl(key, convert, value);
+  }
+  const last = lastPrimitives.get(key);
+  if (last !== undefined && Object.is(last.value, value)) return last.converted;
+  const converted = convert(value);
+  lastPrimitives.set(key, { value, converted });
+  return converted;
+};

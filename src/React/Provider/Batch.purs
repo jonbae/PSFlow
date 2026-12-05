@@ -166,11 +166,13 @@ batchProvider =
               when (isTruthy cb) (cb changes)
             edgeQueue.reset
         pure (pure unit)
-      let
-        ctxValue :: BatchContext
-        ctxValue =
-          { nodeQueue: coerceNodeQueue nodeQueue
-          , edgeQueue: coerceEdgeQueue edgeQueue
-          }
-      pure $ provider batchContext (Just ctxValue)
+      -- Made once, as upstream memoizes its value: a new one on each render
+      -- would re-render every component that reads the context.
+      ctxValue <- useMemo unit \_ ->
+        Just
+          ( { nodeQueue: coerceNodeQueue nodeQueue
+            , edgeQueue: coerceEdgeQueue edgeQueue
+            } :: BatchContext
+          )
+      pure $ provider batchContext ctxValue
         (reactChildrenToArray props.children)

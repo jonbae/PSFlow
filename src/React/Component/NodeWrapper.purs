@@ -64,7 +64,7 @@ import Foreign.Object (Object)
 import Foreign.Object (lookup) as Object
 import React.Basic (ReactComponent, element)
 import React.Basic.Events (EventHandler, handler, handler_, syntheticEvent)
-import React.Basic.Hooks (UnsafeReference(..), memo, reactComponent)
+import React.Basic.Hooks (UnsafeReference(..), memo, reactComponent, useMemo)
 import React.Basic.Hooks as React
 import React.Component.NodeWrapper.Util (arrowKeyDiffs, builtinNodeTypes, getNodeInlineStyleDimensions, nodeTransform)
 import React.Container.A11yDescriptions (ariaNodeDescKey)
@@ -331,6 +331,10 @@ nodeWrapper =
   unsafePerformEffect $ memo $ reactComponent "NodeWrapper"
     \(props :: NodeWrapperProps n) -> React.do
       slice <- useStore (selectNodeSlice (NodeId props.id))
+      -- Upstream provides the id itself, which compares equal on each render.
+      -- A new `Just` would re-render every component inside the node that
+      -- reads the context, so it is made once per id.
+      providedId <- useMemo props.id \_ -> Just props.id
       let
         UnsafeReference node = slice.node
         nodeTypeInit = fromMaybe "default" node.nodeType
@@ -568,7 +572,7 @@ nodeWrapper =
             , "aria-label": opt node.ariaLabel
             }
             )
-            [ nodeIdProvider (Just props.id)
+            [ nodeIdProvider providedId
                 [ element userComponent
                     (mkNodeProps node nodeType isSelectable isDraggable isConnectable dragging)
                 ]

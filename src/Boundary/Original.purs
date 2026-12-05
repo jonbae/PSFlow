@@ -10,6 +10,7 @@ module Boundary.Original
   ( remembering
   , originalOf
   , stably
+  , stablyValue
   ) where
 
 import Prelude
@@ -22,6 +23,7 @@ import Foreign (Foreign, unsafeToForeign)
 foreign import rememberOriginal :: forall a. Fn2 Foreign a a
 foreign import originalOf_ :: forall a. a -> Nullable Foreign
 foreign import stablyImpl :: forall js ps. Fn3 String (js -> ps) js ps
+foreign import stablyValueImpl :: forall js ps. Fn3 String (js -> ps) js ps
 
 -- | Convert, and keep the original beside the result.
 remembering :: forall js ps. (js -> ps) -> js -> ps
@@ -37,3 +39,10 @@ originalOf = toMaybe <<< originalOf_
 -- | The conversion must depend on nothing but the value it is handed.
 stably :: forall js ps. String -> (js -> ps) -> js -> ps
 stably key convert js = runFn3 stablyImpl key convert js
+
+-- | `stably`, and for a primitive the conversion made the last time the prop
+-- | `key` held the same value. Upstream compares a string prop, such as a key
+-- | code, by value, so it is unchanged on each render; a conversion made from
+-- | it afresh would be a new object each time.
+stablyValue :: forall js ps. String -> (js -> ps) -> js -> ps
+stablyValue key convert js = runFn3 stablyValueImpl key convert js

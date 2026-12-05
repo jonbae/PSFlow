@@ -123,7 +123,13 @@ window.contract = {
 
     root = createRoot(container);
     try {
-      flushSync(() => root.render(h(library.ReactFlow, props, children, h(Probe))));
+      // A case may mount its own component around the flow, such as one that
+      // holds controlled nodes in state. It is handed the flow's props and
+      // children, and renders the flow with `Probe` among the children.
+      const flowElement = contract.root
+        ? h(contract.root(context), { props, children, Probe })
+        : h(library.ReactFlow, props, children, h(Probe));
+      flushSync(() => root.render(flowElement));
     } catch (error) {
       printed.push({ level: 'threw', text: error.message });
     }

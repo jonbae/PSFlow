@@ -71,7 +71,7 @@ import Foreign (Foreign, typeOf, unsafeFromForeign, unsafeToForeign)
 import Foreign.Object (Object)
 import Foreign.Object (empty, lookup, singleton, union) as Object
 import React.Basic (JSX, ReactComponent, element)
-import React.Basic.Hooks (reactChildrenFromArray, reactChildrenToArray, reactComponentWithChildren)
+import React.Basic.Hooks (UnsafeReference(..), reactChildrenFromArray, reactChildrenToArray, reactComponentWithChildren, useMemo)
 import React.Basic.Hooks as React
 import React.Container.A11yDescriptions (a11yDescriptions)
 import React.Container.Attribution (attribution)
@@ -156,6 +156,24 @@ defaultMultiSelKey :: KeyCode
 defaultMultiSelKey =
   SingleKey (if isMacOsCached then "Meta" else "Control")
 
+-- | Upstream's defaults are literals, which compare equal on each render. These
+-- | are made once, so a default handed to a `memo` boundary or an effect's
+-- | dependencies is the same value each render too.
+defaultDeleteKeyCode :: Maybe KeyCode
+defaultDeleteKeyCode = Just (SingleKey "Backspace")
+
+defaultSelectionKeyCode :: Maybe KeyCode
+defaultSelectionKeyCode = Just (SingleKey "Shift")
+
+defaultPanActivationKeyCode :: Maybe KeyCode
+defaultPanActivationKeyCode = Just (SingleKey "Space")
+
+defaultMultiSelectionKeyCode :: Maybe KeyCode
+defaultMultiSelectionKeyCode = Just defaultMultiSelKey
+
+defaultReconnectRadius :: Maybe Number
+defaultReconnectRadius = Just 10.0
+
 -- ────────────────────────────────────────────────────────────────────────
 -- The component
 --
@@ -172,6 +190,20 @@ reactFlow =
     \(props :: ReactFlowProps n e) -> React.do
       -- TS destructures `colorMode = 'light'`.
       colorModeCls <- useColorModeClass (fromMaybe LightMode props.colorMode)
+      -- The six seeded props as `<StoreUpdater />` and `<Wrapper />` take them,
+      -- made once for each set of values, as upstream hands both components
+      -- the props it was given.
+      let
+        rawSeeded =
+          { minZoom: UnsafeReference props.minZoom
+          , maxZoom: UnsafeReference props.maxZoom
+          , translateExtent: UnsafeReference props.translateExtent
+          , elementsSelectable: UnsafeReference props.elementsSelectable
+          , noPanClassName: UnsafeReference props.noPanClassName
+          , nodeOrigin: UnsafeReference props.nodeOrigin
+          }
+      storeSeeded <- useMemo rawSeeded \_ -> Init.seededStoreProps props
+      wrapperNodeOrigin <- useMemo rawSeeded \_ -> Just (Init.resolveSeeded props).nodeOrigin
       let
         rfId = rfIdOf props.wrapperAttributes
         -- The six `<ReactFlow />` resolves and then hands to two components,
@@ -179,18 +211,16 @@ reactFlow =
         -- `<StoreUpdater />`; `React.Container.InitValues.seededStoreProps`
         -- says why they cannot be the raw props.
         seeded = Init.resolveSeeded props
-        storeSeeded = Init.seededStoreProps props
         -- Resolved defaults — matches TS destructure-with-defaults.
         connectionLineType = fromMaybe BezierLine props.connectionLineType
-        deleteKeyCode = props.deleteKeyCode <|> Just (SingleKey "Backspace")
-        selectionKeyCode = props.selectionKeyCode <|> Just (SingleKey "Shift")
+        deleteKeyCode = props.deleteKeyCode <|> defaultDeleteKeyCode
+        selectionKeyCode = props.selectionKeyCode <|> defaultSelectionKeyCode
         selectionOnDrag = fromMaybe false props.selectionOnDrag
         selectionMode = fromMaybe Full props.selectionMode
-        panActivationKeyCode = props.panActivationKeyCode <|> Just (SingleKey "Space")
-        multiSelectionKeyCode = props.multiSelectionKeyCode <|> Just defaultMultiSelKey
-        zoomActivationKeyCode = props.zoomActivationKeyCode <|> Just defaultMultiSelKey
+        panActivationKeyCode = props.panActivationKeyCode <|> defaultPanActivationKeyCode
+        multiSelectionKeyCode = props.multiSelectionKeyCode <|> defaultMultiSelectionKeyCode
+        zoomActivationKeyCode = props.zoomActivationKeyCode <|> defaultMultiSelectionKeyCode
         onlyRenderVisibleElements = fromMaybe false props.onlyRenderVisibleElements
-        nodeOrigin = seeded.nodeOrigin
         elementsSelectable = seeded.elementsSelectable
         defaultViewport = fromMaybe Init.defaultViewport props.defaultViewport
         minZoom = seeded.minZoom
@@ -207,7 +237,7 @@ reactFlow =
         panOnDrag = fromMaybe PanAlways props.panOnDrag
         paneClickDistance = fromMaybe 1.0 props.paneClickDistance
         nodeClickDistance = fromMaybe 0.0 props.nodeClickDistance
-        reconnectRadius = props.reconnectRadius <|> Just 10.0
+        reconnectRadius = props.reconnectRadius <|> defaultReconnectRadius
         noDragClassName = fromMaybe "nodrag" props.noDragClassName
         noWheelClassName = fromMaybe "nowheel" props.noWheelClassName
         noPanClassName = seeded.noPanClassName
@@ -379,7 +409,7 @@ reactFlow =
           , initialFitViewOptions: props.fitViewOptions
           , initialMinZoom: props.minZoom
           , initialMaxZoom: props.maxZoom
-          , nodeOrigin: Just nodeOrigin
+          , nodeOrigin: wrapperNodeOrigin
           , nodeExtent: props.nodeExtent
           , zIndexMode: props.zIndexMode
           , children: reactChildrenFromArray innerChildren
