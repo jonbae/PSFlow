@@ -89,8 +89,25 @@ const components = (c) => {
   };
 };
 
-const nodes = () =>
-  ['a', 'b', 'c'].map((id, i) => ({ id, type: 'counted', data: { label: id }, position: { x: i * 200, y: i * 80 } }));
+// With `predefined`, each node gives its dimensions and its handles, which
+// upstream reads instead of measuring the node first.
+const nodes = ({ predefined = false } = {}) =>
+  ['a', 'b', 'c'].map((id, i) => ({
+    id,
+    type: 'counted',
+    data: { label: id },
+    position: { x: i * 200, y: i * 80 },
+    ...(predefined
+      ? {
+          width: 150,
+          height: 40,
+          handles: [
+            { type: 'target', position: 'left', x: 0, y: 20 },
+            { type: 'source', position: 'right', x: 150, y: 20 },
+          ],
+        }
+      : {}),
+  }));
 
 const edges = () => [
   { id: 'a-b', type: 'counted', source: 'a', target: 'b' },
@@ -135,7 +152,36 @@ async function steps(c) {
   return counts;
 }
 
+// An uncontrolled flow: the store holds the nodes and edges, seeded from
+// `defaultNodes` and `defaultEdges`.
+const uncontrolled = (c, options) => {
+  const { nodeTypes, edgeTypes, readers } = components(c);
+  c.readers = readers;
+  return {
+    nodes: undefined,
+    edges: undefined,
+    defaultNodes: nodes(options),
+    defaultEdges: edges(),
+    nodeTypes,
+    edgeTypes,
+  };
+};
+
 const cases = [
+  {
+    name: 'an uncontrolled flow',
+    props: (c) => uncontrolled(c),
+    children: (c) => c.readers,
+    drive: steps,
+    observe: (result) => result.driven,
+  },
+  {
+    name: 'an uncontrolled flow whose nodes predefine their dimensions and handles',
+    props: (c) => uncontrolled(c, { predefined: true }),
+    children: (c) => c.readers,
+    drive: steps,
+    observe: (result) => result.driven,
+  },
   {
     // The consumer's component re-renders with nothing new to give the flow:
     // the same nodes, edges, callbacks and types.
