@@ -23,6 +23,16 @@ const CLI = join(here, "..", "compare.mjs");
 const committed = (name) => JSON.parse(readFileSync(join(here, "..", name), "utf8"));
 const COMMITTED_RULES = committed("normalization.json").rules;
 
+// The sort rules the committed ruleset held until the net compared class token
+// order and style declaration order. It holds none: React writes both in the
+// order the code composes them, a consumer reads that order in `className` and
+// in the `style` attribute, and the net compares it as it compares key and
+// attribute order. The machinery stays, and these exercise it.
+const SORTING_RULES = [
+  { kind: "sort", at: "dom/**/attrs/class", as: "tokens", reason: "exercises token sorting" },
+  { kind: "sort", at: "dom/**/attrs/style", as: "declarations", reason: "exercises declaration sorting" },
+];
+
 test("the report leads with the driving log, because inputs that differed frame everything after", () => {
   assert.equal(REPORT_ORDER[0], "driving");
   // A section added to the format and not to the report order would be captured
@@ -60,7 +70,7 @@ test("comparing two different scenarios is a mistake, not a difference", () => {
 
 test("normalization runs before comparison, so reordering never reaches the report", () => {
   const result = compareTraces(fixture("baseline.upstream.json"), fixture("precise-coordinate.psflow.json"), {
-    rules: COMMITTED_RULES,
+    rules: [...COMMITTED_RULES, ...SORTING_RULES],
   });
 
   assert.equal(result.ok, false);
@@ -111,7 +121,7 @@ test("a difference claimed by a region does not fail the run", () => {
 
 test("a driving divergence is reported first and frames the rest as consequences, suppressing none of them", () => {
   const result = compareTraces(fixture("baseline.upstream.json"), fixture("missed-target.psflow.json"), {
-    rules: COMMITTED_RULES,
+    rules: [...COMMITTED_RULES, ...SORTING_RULES],
   });
   const report = renderReport(result);
 

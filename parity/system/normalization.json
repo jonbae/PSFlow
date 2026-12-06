@@ -6,25 +6,17 @@
     "regions.json, where it carries a name and a reason.",
     "",
     "The delete list is near-empty on purpose: the spike (#16) went looking for React-internal churn",
-    "and found none. A deleted field counts as unobserved in coverage, not as passing."
+    "and found none. A deleted field counts as unobserved in coverage, not as passing.",
+    "",
+    "It sorts nothing. React writes class tokens and style declarations in the order the code composes",
+    "them, a consumer reads that order in `className` and in the `style` attribute, and the net compares",
+    "it as it compares key and attribute order."
   ],
   "rules": [
     {
       "kind": "delete",
       "at": "callbacks/**/timeStamp",
       "reason": "a DOM event's timeStamp is a clock reading — milliseconds since its document was created — so it differs between a side's own two captures of one scenario. Self-consistency is the one comparison no region and no weakening may claim, and there is nothing for either to say about a clock: neither implementation computes this number, the browser stamps it. Measured rather than assumed — with the pointer parked, upstream's whole drag reproduces itself exactly once this field is gone. Deleting is what the noise policy has for it, and a deleted field is unobserved rather than passing"
-    },
-    {
-      "kind": "sort",
-      "at": "dom/**/attrs/class",
-      "as": "tokens",
-      "reason": "class token order never affects CSS matching, and React emits them in composition order"
-    },
-    {
-      "kind": "sort",
-      "at": "dom/**/attrs/style",
-      "as": "declarations",
-      "reason": "declaration order is not semantic unless a property repeats, which the sort refuses to touch"
     }
   ]
 }
