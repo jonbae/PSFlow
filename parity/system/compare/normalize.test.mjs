@@ -17,6 +17,16 @@ const fixture = (name) => readTrace(join(here, "fixtures", name));
 // what the "cannot collapse" criterion has to hold against.
 const COMMITTED_RULES = JSON.parse(readFileSync(join(here, "../normalization.json"), "utf8")).rules;
 
+// The sort rules the committed ruleset held until the net compared class token
+// order and style declaration order. It holds none: React writes both in the
+// order the code composes them, a consumer reads that order in `className` and
+// in the `style` attribute, and the net compares it as it compares key and
+// attribute order. The machinery stays, and these exercise it.
+const SORTING_RULES = [
+  { kind: "sort", at: "dom/**/attrs/class", as: "tokens", reason: "exercises token sorting" },
+  { kind: "sort", at: "dom/**/attrs/style", as: "declarations", reason: "exercises declaration sorting" },
+];
+
 const sectionsOf = (trace) => trace.sections;
 
 test("delete-by-name removes a field from a side regardless of its value", () => {
@@ -39,8 +49,26 @@ test("a deleted field is recorded as unobserved rather than silently dropped", (
   assert.ok(deleted.every((d) => d.rule.reason === "not today"));
 });
 
+test("the committed ruleset sorts nothing, so class token order and declaration order are compared", () => {
+  assert.equal(COMMITTED_RULES.some((rule) => rule.kind === "sort"), false);
+
+  const upstream = normalize(sectionsOf(fixture("baseline.upstream.json")), COMMITTED_RULES).value;
+  const psflow = normalize(sectionsOf(fixture("precise-coordinate.psflow.json")), COMMITTED_RULES).value;
+  const paths = diffValues(upstream.dom, psflow.dom, ["dom"]).map((d) => formatPath(d.path));
+
+  assert.deepEqual(paths, [
+    "dom/root/children/div[0]/children/1/attrs/style",
+    "dom/root/children/div[0]/children/2/attrs/class",
+  ]);
+  assert.equal(
+    normalize(sectionsOf(fixture("precise-coordinate.psflow.json")), COMMITTED_RULES).value.dom.root.children[0].children[1].attrs.class,
+    "react-flow__node-default react-flow__node",
+    "the class reaches the comparison in the order it was written"
+  );
+});
+
 test("sorting reorders class tokens and style declarations without touching anything else", () => {
-  const { value } = normalize(sectionsOf(fixture("precise-coordinate.psflow.json")), COMMITTED_RULES);
+  const { value } = normalize(sectionsOf(fixture("precise-coordinate.psflow.json")), [...COMMITTED_RULES, ...SORTING_RULES]);
   const nodes = value.dom.root.children[0].children;
 
   assert.equal(nodes[1].attrs.class, "react-flow__node react-flow__node-default");
@@ -88,13 +116,14 @@ test("the rule reaches only the callbacks section, since that is where it is aim
 });
 
 test("normalization cannot collapse two distinct values into one", () => {
-  const upstream = normalize(sectionsOf(fixture("baseline.upstream.json")), COMMITTED_RULES).value;
-  const psflow = normalize(sectionsOf(fixture("precise-coordinate.psflow.json")), COMMITTED_RULES).value;
+  const rules = [...COMMITTED_RULES, ...SORTING_RULES];
+  const upstream = normalize(sectionsOf(fixture("baseline.upstream.json")), rules).value;
+  const psflow = normalize(sectionsOf(fixture("precise-coordinate.psflow.json")), rules).value;
 
   const differences = diffValues(upstream.dom, psflow.dom, ["dom"]);
 
-  // The class-token and declaration-order noise is gone; the layout number the
-  // two implementations genuinely disagree about is still here.
+  // The class-token and declaration orders are sorted away; the layout number
+  // the two implementations genuinely disagree about is still here.
   assert.equal(differences.length, 1);
   assert.equal(formatPath(differences[0].path), "dom/root/children/div[0]/children/1/attrs/style");
   assert.match(differences[0].right, /75\.00017302302994px/);

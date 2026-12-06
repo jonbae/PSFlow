@@ -12,6 +12,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const fixture = (name) => readTrace(join(here, "fixtures", name));
 const COMMITTED_RULES = JSON.parse(readFileSync(join(here, "..", "normalization.json"), "utf8")).rules;
 
+// The sort rules the committed ruleset held until the net compared class token
+// order and style declaration order. It holds none: React writes both in the
+// order the code composes them, a consumer reads that order in `className` and
+// in the `style` attribute, and the net compares it as it compares key and
+// attribute order. The machinery stays, and these exercise it.
+const SORTING_RULES = [
+  { kind: "sort", at: "dom/**/attrs/class", as: "tokens", reason: "exercises token sorting" },
+  { kind: "sort", at: "dom/**/attrs/style", as: "declarations", reason: "exercises declaration sorting" },
+];
+
 test("two captures of one side that agree are self-consistent", () => {
   const result = checkSelfConsistency(fixture("baseline.psflow.json"), fixture("baseline.psflow.capture2.json"), {
     rules: COMMITTED_RULES,
@@ -62,11 +72,15 @@ test("every other section normalizes exactly as it does across the sides", () =>
   const node = restyled.sections.dom.root.children[0].children[0];
   node.attrs.class = node.attrs.class.split(" ").reverse().join(" ");
 
-  const forgiven = checkSelfConsistency(fixture("baseline.psflow.json"), restyled, { rules: COMMITTED_RULES });
+  const forgiven = checkSelfConsistency(fixture("baseline.psflow.json"), restyled, {
+    rules: [...COMMITTED_RULES, ...SORTING_RULES],
+  });
   const unforgiven = checkSelfConsistency(fixture("baseline.psflow.json"), restyled, { rules: [] });
+  const committed = checkSelfConsistency(fixture("baseline.psflow.json"), restyled, { rules: COMMITTED_RULES });
 
-  assert.equal(forgiven.consistent, true, "class token order is noise within a side as much as across two");
+  assert.equal(forgiven.consistent, true, "a sort rule forgives token order within a side as across two");
   assert.equal(unforgiven.consistent, false, "and it is the ruleset doing the forgiving, not the check");
+  assert.equal(committed.consistent, false, "the committed ruleset compares token order within a side too");
 });
 
 test("a rule broad enough to reach the driving log still normalizes the sections it may touch", () => {
